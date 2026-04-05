@@ -1,0 +1,16 @@
+quest:
+  id: farmer
+  type: INDIVIDUAL
+
+  objectives:
+    - action: place
+      target: wheat_seeds
+      amount: 100
+
+    - action: break
+      target: wheat_crop
+      amount: 100
+
+rewards:
+  - "/give %player% wheat --quantity=32"
+  - "/give %player% bread --quantity=16"

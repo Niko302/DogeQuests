@@ -1,0 +1,16 @@
+quest:
+  id: woodcutter
+  type: INDIVIDUAL
+
+  objectives:
+    - action: break
+      target: wood_pine
+      amount: 200
+
+    - action: break
+      target: wood_oak
+      amount: 100
+
+rewards:
+  - "/give %player% wood_pine --quantity=20"
+  - "/give %player% wood_oak --quantity=10"

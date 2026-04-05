@@ -6,15 +6,16 @@ Action-based quest system for Hytale. Quests are defined by what players **do** 
 
 ## Installation
 
-1. Drop `DogeQuests-1.0.0.jar` into your server's `mods/` folder.
-2. Start the server. A `DogeQuests/quests/` folder is created in your plugin data directory, with `miner_bob.yml` as an example.
-3. Edit or add quest files, then restart.
+1. Drop `DogeQuests-1.1.0.jar` into your server's `mods/` folder.
+2. Optionally drop `HyCitizens-*.jar` into `mods/` as well to enable NPC linking.
+3. Start the server. A `DogeQuests/quests/` folder is created in your plugin data directory, with `miner_bob.yml` as an example.
+4. Edit or add quest YAML files, then link them to NPCs using the command below.
 
 ---
 
 ## How quests work
 
-Each quest is defined in a YAML file inside the `quests/` folder. One file = one quest, bound to one NPC. When a player interacts with that NPC they can see their progress and claim their reward once complete.
+Each quest is defined in a YAML file inside the `quests/` folder. One file = one quest. You then link that quest to any HyCitizens NPC using `/dq link`. When a player interacts with a linked NPC they see their progress and can claim their reward once complete.
 
 ### Quest types
 
@@ -27,15 +28,47 @@ Each quest is defined in a YAML file inside the `quests/` folder. One file = one
 
 ## Linking a quest to an NPC
 
-Set the `npc` field at the top of the YAML file to the NPC's asset ID (the string identifier used in the Hytale asset editor, e.g. `miner_bob`).
+NPC linking uses **HyCitizens**. If HyCitizens is not installed the plugin still loads and all quest tracking still works — NPC interaction just won't be available.
 
-```yaml
-npc: miner_bob   # ← NPC asset ID
+**To link a quest to an NPC:**
+
+1. Run `/dq link <questId>` in-game as an admin.
+2. Right-click any HyCitizens NPC within **30 seconds**.
+3. Done — the link is saved to `npc_links.json` and persists across restarts.
+
+```
+/dq link stone_master
+> Right-click any NPC within 30 seconds to link it to quest "stone_master".
+[right-click NPC]
+> Linked NPC "Miner Bob" to quest "stone_master".
 ```
 
-When a player talks to that NPC, DogeQuests looks up quests where `npc` matches and shows progress / handles reward claiming.
+A single NPC can only be linked to one quest. A quest can have multiple NPCs linked to it. When a player interacts with a linked NPC they automatically see their quest progress. If the quest is complete, the reward is granted on the spot.
 
-> One NPC = one quest file. If you want an NPC to offer multiple quests, create multiple files with the same `npc` value.
+---
+
+## Commands
+
+| Command | Permission | Description |
+|---|---|---|
+| `/dq progress` | — | Show your progress on all active quests |
+| `/dq link <questId>` | `dogequests.admin` | Start a 30s NPC link session |
+| `/dq unlink <questId>` | `dogequests.admin` | Remove all NPC links for a quest |
+| `/dq links` | `dogequests.admin` | List all current NPC → quest links |
+
+`/dogequests` also works. `/dq` is the short alias.
+
+**Example `/dq progress` output:**
+
+```
+=== Quest Progress ===
+
+[stone_master] (GLOBAL)
+  - Break rock stone: 320 / 10000
+  - Place torch: 40 / 500
+  Your contribution: 360 / 100 required
+  *** COMPLETE — find the linked NPC to claim your reward! ***
+```
 
 ---
 
@@ -51,10 +84,8 @@ quests/
 ### Full example
 
 ```yaml
-npc: miner_bob
-
 quest:
-  id: stone_master          # Unique ID — used internally for progress tracking
+  id: stone_master          # Unique ID — used for /dq link and progress tracking
   type: GLOBAL              # GLOBAL or INDIVIDUAL
   participation-min: 100    # Only for GLOBAL — minimum personal actions to claim reward
 
@@ -72,26 +103,27 @@ rewards:
   - "give %player% xp 500"
 ```
 
+> The `npc` field is no longer required. NPC linking is done in-game with `/dq link`.
+
 ### Fields reference
 
 | Field | Required | Description |
 |---|---|---|
-| `npc` | Yes | NPC asset ID this quest belongs to |
 | `quest.id` | Yes | Unique string identifier for this quest |
 | `quest.type` | Yes | `GLOBAL` or `INDIVIDUAL` |
-| `quest.participation-min` | GLOBAL only | How many total actions a player must personally contribute before they can claim |
+| `quest.participation-min` | GLOBAL only | Minimum personal actions a player must contribute before they can claim |
 | `quest.objectives` | Yes | List of objectives (see below) |
-| `rewards` | No | List of server commands run on reward claim. `%player%` is replaced with the player's name |
+| `rewards` | No | Server commands run on reward claim. `%player%` is replaced with the player's name |
 
 ### Objective fields
 
 | Field | Description |
 |---|---|
 | `action` | `break`, `place`, `craft` (see [Supported Actions](#supported-actions)) |
-| `target` | The asset ID to match. For `break`/`place` this is the block type ID. For `craft` this is the recipe ID |
+| `target` | Asset ID to match. For `break`/`place` this is the block type ID. For `craft` this is the recipe ID |
 | `amount` | How many times the action must occur |
 
-All objectives must be completed for the quest to be complete.
+All objectives must be completed for the quest to be considered complete.
 
 ---
 
@@ -111,7 +143,7 @@ All objectives must be completed for the quest to be complete.
 
 ## Progress tracking
 
-Progress is saved to JSON files in the plugin data directory and loaded on startup, so progress survives server restarts.
+Progress is saved to JSON files in the plugin data directory and reloaded on startup.
 
 | File | Contents |
 |---|---|
@@ -119,26 +151,7 @@ Progress is saved to JSON files in the plugin data directory and loaded on start
 | `progress_global.json` | Server-wide per-quest, per-objective counts |
 | `progress_participation.json` | Per-player contribution totals for GLOBAL quests |
 | `claimed_rewards.json` | Which players have already claimed each quest's reward |
-
----
-
-## Commands
-
-| Command | Description |
-|---|---|
-| `/dogequests progress` | Shows your current progress on all active quests |
-
-Example output:
-
-```
-=== Quest Progress ===
-
-[stone_master] (GLOBAL)
-  - Break rock stone: 320 / 10000
-  - Place torch: 40 / 500
-  Your contribution: 360 / 100 required
-  *** COMPLETE — speak to NPC 'miner_bob' to claim your reward! ***
-```
+| `npc_links.json` | Citizen ID → quest ID links set via `/dq link` |
 
 ---
 
@@ -152,21 +165,18 @@ Example output:
 
 2. Create a listener that calls the dispatcher:
    ```java
-   // In your new listener or via registerGlobal:
    dispatcher.dispatch(playerUUID, QuestAction.SMELT, itemId);
    ```
 
 3. Register it in `DogeQuestsPlugin.start()`.
 
-That's it — any quest config using `action: smelt` will automatically start tracking.
+Any quest config using `action: smelt` will automatically start tracking.
 
 ---
 
 ## Example: individual quest
 
 ```yaml
-npc: crafting_npc
-
 quest:
   id: iron_crafter
   type: INDIVIDUAL
@@ -180,15 +190,13 @@ rewards:
   - "give %player% emerald 3"
 ```
 
-Every player must personally craft 5 iron pickaxes to complete this quest.
+Every player must personally craft 5 iron pickaxes. Link it to an NPC with `/dq link iron_crafter`.
 
 ---
 
 ## Example: global event quest
 
 ```yaml
-npc: town_elder
-
 quest:
   id: defend_the_town
   type: GLOBAL
@@ -204,4 +212,4 @@ rewards:
   - "give %player% reputation 10"
 ```
 
-The whole server must kill 5000 goblin warriors together. Each player who personally contributed at least 50 kills can claim the reward.
+The whole server must kill 5000 goblin warriors together. Each player who contributed at least 50 kills can claim the reward.

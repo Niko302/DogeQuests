@@ -1,0 +1,11 @@
+quest:
+  id: iron_crafter
+  type: INDIVIDUAL
+
+  objectives:
+    - action: craft
+      target: pickaxe_iron
+      amount: 5
+
+rewards:
+  - "/give %player% iron_ingot --quantity=10"

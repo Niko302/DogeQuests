@@ -83,38 +83,38 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                                 Store<EntityStore> store,
                                 Ref<EntityStore> ref) {
         UUID playerUUID = playerRef.getUuid();
-        StringBuilder sb = new StringBuilder("=== Quest Progress ===\n");
+        playerRef.sendMessage(Message.raw("=== Quest Progress ===").color(new Color(0xFFAA00)));
 
         for (Quest quest : quests) {
-            sb.append("\n[").append(quest.getId()).append("] (").append(quest.getType()).append(")\n");
+            playerRef.sendMessage(Message.raw("[" + quest.getId() + "] (" + quest.getType() + ")").color(new Color(0xFFAA00)));
 
             for (QuestObjective obj : quest.getObjectives()) {
                 int current = quest.getType() == QuestType.GLOBAL
                     ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                     : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
 
-                sb.append("  - ").append(obj.getDescription())
-                  .append(": ").append(current).append(" / ").append(obj.getAmount())
-                  .append("\n");
+                boolean done = current >= obj.getAmount();
+                playerRef.sendMessage(
+                    Message.raw("  - " + obj.getDescription() + ": " + current + " / " + obj.getAmount())
+                           .color(done ? Color.GREEN : Color.GRAY));
             }
 
             if (quest.getType() == QuestType.GLOBAL) {
                 int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
-                sb.append("  Your contribution: ").append(contribution)
-                  .append(" / ").append(quest.getParticipationMin()).append(" required\n");
+                playerRef.sendMessage(
+                    Message.raw("  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
+                           .color(Color.LIGHT_GRAY));
             }
 
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
             boolean claimed  = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
 
             if (complete && !claimed) {
-                sb.append("  *** COMPLETE — find the linked NPC to claim your reward! ***\n");
+                playerRef.sendMessage(Message.raw("  *** COMPLETE — find the linked NPC to claim your reward! ***").color(Color.GREEN));
             } else if (claimed) {
-                sb.append("  [Reward claimed]\n");
+                playerRef.sendMessage(Message.raw("  [Reward claimed]").color(Color.GREEN));
             }
         }
-
-        playerRef.sendMessage(Message.raw(sb.toString()));
     }
 
     // ── /dogequests link <questId> ────────────────────────────────────────────

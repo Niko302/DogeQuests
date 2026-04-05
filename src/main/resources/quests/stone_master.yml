@@ -1,5 +1,3 @@
-npc: miner_bob
-
 quest:
   id: stone_master
   type: GLOBAL
@@ -15,4 +13,5 @@ quest:
       amount: 500
 
 rewards:
-  - "give %player% gold 100"
+  - "/give %player% rock_stone_aqua --quantity=5"
+  - "/give %player% gold_ingot --quantity=1"

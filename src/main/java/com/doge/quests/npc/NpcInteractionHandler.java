@@ -78,8 +78,7 @@ public class NpcInteractionHandler {
 
     private void sendProgressMessage(PlayerRef playerRef, Quest quest,
                                      ProgressTracker progressTracker, UUID playerUUID) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("§e=== ").append(quest.getId()).append(" ===§r\n");
+        playerRef.sendMessage(Message.raw("=== " + quest.getId() + " ===").color(new Color(0xFFAA00)));
 
         for (QuestObjective obj : quest.getObjectives()) {
             int current = quest.getType() == QuestType.GLOBAL
@@ -87,33 +86,31 @@ public class NpcInteractionHandler {
                 : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
 
             boolean done = current >= obj.getAmount();
-            String color = done ? "§a" : "§7";
-            sb.append(color).append("- ").append(obj.getDescription())
-              .append(": ").append(current).append(" / ").append(obj.getAmount())
-              .append("§r\n");
+            playerRef.sendMessage(
+                Message.raw("- " + obj.getDescription() + ": " + current + " / " + obj.getAmount())
+                       .color(done ? Color.GREEN : Color.GRAY));
         }
 
         if (quest.getType() == QuestType.GLOBAL) {
             int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
-            sb.append("§7Your contribution: §f").append(contribution)
-              .append("§7 / §f").append(quest.getParticipationMin()).append(" required§r\n");
+            playerRef.sendMessage(
+                Message.raw("Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
+                       .color(Color.LIGHT_GRAY));
         }
 
         boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
         boolean claimed = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
 
         if (claimed) {
-            sb.append("§a[Reward already claimed]");
+            playerRef.sendMessage(Message.raw("[Reward already claimed]").color(Color.GREEN));
         } else if (complete) {
             progressTracker.markRewardClaimed(quest.getId(), playerUUID);
-            sb.append("§a§lQuest complete! Reward granted.");
+            playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
             // TODO: execute quest.getRewardCommands() via server command dispatcher
             // e.g. for each cmd: Server.get().dispatchCommand(cmd.replace("%player%", playerRef.getUsername()))
         } else {
-            sb.append("§7Keep going!");
+            playerRef.sendMessage(Message.raw("Keep going!").color(Color.GRAY));
         }
-
-        playerRef.sendMessage(Message.raw(sb.toString()));
     }
 
     private void refreshCitizen(CitizenData citizen) {

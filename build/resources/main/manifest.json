@@ -1,7 +1,7 @@
 {
-  "Group": "com.doge",
+  "Group": "Doge",
   "Name": "DogeQuests",
-  "Version": "1.0.0",
+  "Version": "1.2.0",
   "Description": "Action-based quest system for Hytale",
   "Authors": [
     {

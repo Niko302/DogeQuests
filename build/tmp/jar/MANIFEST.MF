@@ -1,6 +1,6 @@
 Manifest-Version: 1.0
 Specification-Title: DogeQuests
-Specification-Version: 1.0.0
+Specification-Version: 1.2.0
 Implementation-Title: DogeQuests
-Implementation-Version: 1.0.0
+Implementation-Version: 1.2.0
 

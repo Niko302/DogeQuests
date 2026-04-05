@@ -4,6 +4,7 @@ import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.progress.ProgressTracker;
+import com.doge.quests.progress.QuestAcceptStore;
 import com.hypixel.hytale.logger.HytaleLogger;
 
 import java.util.ArrayList;
@@ -31,9 +32,11 @@ public class ActionDispatcher {
     /** Pre-built index: action → all objectives that care about it. */
     private final Map<QuestAction, List<IndexEntry>> actionIndex = new EnumMap<>(QuestAction.class);
     private final ProgressTracker progressTracker;
+    private final QuestAcceptStore acceptStore;
 
-    public ActionDispatcher(List<Quest> quests, ProgressTracker progressTracker) {
+    public ActionDispatcher(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
         this.progressTracker = progressTracker;
+        this.acceptStore = acceptStore;
         buildIndex(quests);
     }
 
@@ -51,6 +54,9 @@ public class ActionDispatcher {
 
             Quest quest = entry.quest();
             QuestObjective objective = entry.objective();
+
+            // Only track progress for quests the player has accepted
+            if (!acceptStore.hasAccepted(playerUUID, quest.getId())) continue;
 
             if (quest.getType() == com.doge.quests.model.QuestType.GLOBAL) {
                 progressTracker.incrementGlobal(quest.getId(), objective.getId());

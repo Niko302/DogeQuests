@@ -4,6 +4,7 @@ import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
+import com.doge.quests.progress.QuestAcceptStore;
 import com.electro.hycitizens.HyCitizensPlugin;
 import com.electro.hycitizens.models.CitizenData;
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
@@ -34,6 +35,7 @@ public class NpcInteractionHandler {
     public NpcInteractionHandler(NpcBindManager bindManager,
                                  NpcLinkStore linkStore,
                                  ProgressTracker progressTracker,
+                                 QuestAcceptStore acceptStore,
                                  List<Quest> quests) {
 
         PluginIdentifier hyCitizensId = new PluginIdentifier("com.electro", "HyCitizens");
@@ -62,7 +64,7 @@ public class NpcInteractionHandler {
                 return;
             }
 
-            // ── Normal interact: show quest progress ───────────────────────────
+            // ── Normal interact: accept quest or show progress ────────────────
             String questId = linkStore.getQuestId(citizen.getId());
             if (questId == null) return;
 
@@ -72,12 +74,30 @@ public class NpcInteractionHandler {
                 .orElse(null);
             if (quest == null) return;
 
-            sendProgressMessage(playerRef, quest, progressTracker, playerUUID);
+            if (!acceptStore.hasAccepted(playerUUID, quest.getId())) {
+                acceptStore.accept(playerUUID, quest.getId());
+                sendAcceptMessage(playerRef, quest);
+            } else {
+                sendProgressMessage(playerRef, quest, progressTracker, acceptStore, playerUUID);
+            }
         });
     }
 
+    private void sendAcceptMessage(PlayerRef playerRef, Quest quest) {
+        playerRef.sendMessage(Message.raw("=== Quest Accepted: " + quest.getId() + " ===").color(new Color(0xFFAA00)));
+        playerRef.sendMessage(Message.raw("Objectives:").color(Color.LIGHT_GRAY));
+        for (QuestObjective obj : quest.getObjectives()) {
+            playerRef.sendMessage(
+                Message.raw("  - " + obj.getDescription() + ": 0 / " + obj.getAmount())
+                       .color(Color.GRAY));
+        }
+        playerRef.sendMessage(Message.raw("Come back when you're done to claim your reward!").color(Color.LIGHT_GRAY));
+    }
+
     private void sendProgressMessage(PlayerRef playerRef, Quest quest,
-                                     ProgressTracker progressTracker, UUID playerUUID) {
+                                     ProgressTracker progressTracker,
+                                     QuestAcceptStore acceptStore,
+                                     UUID playerUUID) {
         playerRef.sendMessage(Message.raw("=== " + quest.getId() + " ===").color(new Color(0xFFAA00)));
 
         for (QuestObjective obj : quest.getObjectives()) {

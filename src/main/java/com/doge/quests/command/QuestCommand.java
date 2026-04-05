@@ -1,0 +1,87 @@
+package com.doge.quests.command;
+
+import com.doge.quests.model.Quest;
+import com.doge.quests.model.QuestObjective;
+import com.doge.quests.model.QuestType;
+import com.doge.quests.progress.ProgressTracker;
+import com.doge.quests.progress.QuestAcceptStore;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+import javax.annotation.Nonnull;
+import java.awt.Color;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * /quest — lists all quests the player has accepted that are not yet claimed.
+ */
+public class QuestCommand extends AbstractPlayerCommand {
+
+    private final List<Quest> quests;
+    private final ProgressTracker progressTracker;
+    private final QuestAcceptStore acceptStore;
+
+    public QuestCommand(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
+        super("quest", "View your active quests");
+        this.quests = quests;
+        this.progressTracker = progressTracker;
+        this.acceptStore = acceptStore;
+        this.addAliases("quests");
+    }
+
+    @Override
+    protected void execute(@Nonnull CommandContext context,
+                           @Nonnull Store<EntityStore> store,
+                           @Nonnull Ref<EntityStore> ref,
+                           @Nonnull PlayerRef playerRef,
+                           @Nonnull World world) {
+
+        UUID playerUUID = playerRef.getUuid();
+        Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
+
+        List<Quest> activeQuests = quests.stream()
+            .filter(q -> accepted.contains(q.getId()))
+            .filter(q -> !progressTracker.hasClaimedReward(q.getId(), playerUUID))
+            .toList();
+
+        if (activeQuests.isEmpty()) {
+            playerRef.sendMessage(Message.raw("You have no active quests. Find a quest NPC to get started!").color(Color.GRAY));
+            return;
+        }
+
+        playerRef.sendMessage(Message.raw("=== Your Active Quests ===").color(new Color(0xFFAA00)));
+
+        for (Quest quest : activeQuests) {
+            boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
+            Color headerColor = complete ? Color.GREEN : new Color(0xFFAA00);
+            String completeSuffix = complete ? " [COMPLETE - find the NPC!]" : "";
+            playerRef.sendMessage(Message.raw("[" + quest.getId() + "]" + completeSuffix).color(headerColor));
+
+            for (QuestObjective obj : quest.getObjectives()) {
+                int current = quest.getType() == QuestType.GLOBAL
+                    ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
+                    : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
+
+                boolean done = current >= obj.getAmount();
+                playerRef.sendMessage(
+                    Message.raw("  - " + obj.getDescription() + ": " + current + " / " + obj.getAmount())
+                           .color(done ? Color.GREEN : Color.GRAY));
+            }
+
+            if (quest.getType() == QuestType.GLOBAL) {
+                int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
+                playerRef.sendMessage(
+                    Message.raw("  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
+                           .color(Color.LIGHT_GRAY));
+            }
+        }
+    }
+}

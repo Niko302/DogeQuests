@@ -119,15 +119,18 @@ public class QuestConfigLoader {
         }
     }
 
-    /** Copies the bundled example quest file if no quests exist yet. */
+    /** Copies the bundled default quest files on first boot. */
     private void copyDefaultConfigs() {
-        try (InputStream in = getClass().getResourceAsStream("/quests/miner_bob.yml")) {
-            if (in != null) {
-                Files.copy(in, questsDir.resolve("miner_bob.yml"));
-                LOGGER.at(Level.INFO).log("DogeQuests: Created example quest: miner_bob.yml");
+        String[] defaults = {"miner.yml", "farmer.yml", "woodcutter.yml", "builder.yml", "hunter.yml"};
+        for (String name : defaults) {
+            try (InputStream in = getClass().getResourceAsStream("/quests/" + name)) {
+                if (in != null) {
+                    Files.copy(in, questsDir.resolve(name));
+                    LOGGER.at(Level.INFO).log("DogeQuests: Created default quest: " + name);
+                }
+            } catch (IOException e) {
+                LOGGER.at(Level.WARNING).log("DogeQuests: Could not copy default quest file " + name + ": " + e.getMessage());
             }
-        } catch (IOException e) {
-            LOGGER.at(Level.WARNING).log("DogeQuests: Could not copy default quest file: " + e.getMessage());
         }
     }
 }

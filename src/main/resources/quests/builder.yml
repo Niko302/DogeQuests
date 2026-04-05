@@ -5,16 +5,7 @@ quest:
   objectives:
     - action: place
       target: wood_pine_plank
-      amount: 300
-
-    - action: place
-      target: stone_brick
-      amount: 200
-
-    - action: craft
-      target: door_pine
-      amount: 5
+      amount: 10
 
 rewards:
-  - "/give %player% stone_brick --quantity=64"
-  - "/give %player% wood_pine_plank --quantity=64"
+  - "/give %player% stone_brick --quantity=10"

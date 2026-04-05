@@ -5,12 +5,7 @@ quest:
   objectives:
     - action: kill
       target: goblin_warrior
-      amount: 30
-
-    - action: kill
-      target: goblin_archer
-      amount: 20
+      amount: 3
 
 rewards:
-  - "/give %player% gold_ingot --quantity=5"
-  - "/give %player% leather_armor_chest --quantity=1"
+  - "/give %player% gold_ingot --quantity=3"

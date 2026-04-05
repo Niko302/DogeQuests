@@ -5,12 +5,7 @@ quest:
   objectives:
     - action: break
       target: rock_stone
-      amount: 500
-
-    - action: break
-      target: ore_copper_basalt
-      amount: 50
+      amount: 10
 
 rewards:
-  - "/give %player% ore_copper_basalt --quantity=10"
-  - "/give %player% gold_ingot --quantity=2"
+  - "/give %player% ore_copper_basalt --quantity=5"

@@ -5,12 +5,7 @@ quest:
   objectives:
     - action: place
       target: wheat_seeds
-      amount: 100
-
-    - action: break
-      target: wheat_crop
-      amount: 100
+      amount: 5
 
 rewards:
-  - "/give %player% wheat --quantity=32"
-  - "/give %player% bread --quantity=16"
+  - "/give %player% wheat --quantity=10"

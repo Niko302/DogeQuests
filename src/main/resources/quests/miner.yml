@@ -8,4 +8,4 @@ quest:
       amount: 10
 
 rewards:
-  - "/give %player% ore_copper_basalt --quantity=5"
+  - "give %player% ore_copper_basalt --quantity=5"

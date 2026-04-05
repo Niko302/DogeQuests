@@ -8,4 +8,4 @@ quest:
       amount: 10
 
 rewards:
-  - "/give %player% stone_brick --quantity=10"
+  - "give %player% stone_brick --quantity=10"

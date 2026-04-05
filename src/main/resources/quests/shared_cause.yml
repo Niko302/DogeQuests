@@ -9,4 +9,4 @@ quest:
       amount: 50
 
 rewards:
-  - "/give %player% gold_ingot --quantity=5"
+  - "give %player% gold_ingot --quantity=5"

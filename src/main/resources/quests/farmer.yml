@@ -8,4 +8,4 @@ quest:
       amount: 5
 
 rewards:
-  - "/give %player% wheat --quantity=10"
+  - "give %player% wheat --quantity=10"

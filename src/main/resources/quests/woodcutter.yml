@@ -8,4 +8,4 @@ quest:
       amount: 10
 
 rewards:
-  - "/give %player% wood_pine --quantity=5"
+  - "give %player% wood_pine --quantity=5"

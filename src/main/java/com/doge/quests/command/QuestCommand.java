@@ -72,7 +72,7 @@ public class QuestCommand extends AbstractPlayerCommand {
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
             playerRef.sendMessage(Message.raw(
-                "[" + quest.getId() + "]" + (complete ? " [COMPLETE - find the NPC!]" : ""))
+                quest.getDisplayName() + (complete ? " [COMPLETE - find the NPC!]" : ""))
                 .color(complete ? Color.GREEN : new Color(0xFFAA00)));
 
             for (QuestObjective obj : quest.getObjectives()) {

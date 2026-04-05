@@ -3,6 +3,7 @@ package com.doge.quests.config;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.QuestObjective;
+import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.hypixel.hytale.logger.HytaleLogger;
 import org.yaml.snakeyaml.Yaml;
@@ -13,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
@@ -22,19 +22,20 @@ import java.util.stream.Stream;
 /**
  * Loads quest definitions from YAML files in the quests/ data directory.
  *
- * Each file defines one quest bound to one NPC:
  * <pre>
- * npc: miner_bob
  * quest:
- *   id: stone_master
- *   type: GLOBAL          # GLOBAL or INDIVIDUAL
+ *   id: miner
+ *   name: "The Miner's Task"
+ *   name-color: "#FFAA00"
+ *   type: INDIVIDUAL
  *   participation-min: 100
  *   objectives:
  *     - action: break
  *       target: rock_stone
- *       amount: 10000
+ *       amount: 10
  * rewards:
- *   - "give %player% gold 100"
+ *   - command: "give %player% ore_copper_basalt --quantity=5"
+ *     display: "5x Copper Ore"
  * </pre>
  */
 public class QuestConfigLoader {
@@ -89,6 +90,8 @@ public class QuestConfigLoader {
             }
 
             String id = (String) questMap.get("id");
+            String displayName = (String) questMap.get("name");
+            String nameColor = (String) questMap.get("name-color");
             String typeStr = (String) questMap.getOrDefault("type", "INDIVIDUAL");
             QuestType type = QuestType.valueOf(typeStr.toUpperCase());
             int participationMin = (int) questMap.getOrDefault("participation-min", 0);
@@ -110,9 +113,25 @@ public class QuestConfigLoader {
                 }
             }
 
-            List<String> rewards = (List<String>) root.getOrDefault("rewards", Collections.emptyList());
+            List<QuestReward> rewards = new ArrayList<>();
+            List<?> rawRewards = (List<?>) root.get("rewards");
+            if (rawRewards != null) {
+                for (Object entry : rawRewards) {
+                    if (entry instanceof Map<?, ?> map) {
+                        // New format: { command: "...", display: "..." }
+                        String command = (String) map.get("command");
+                        String display = (String) map.get("display");
+                        if (command != null) {
+                            rewards.add(new QuestReward(command, display));
+                        }
+                    } else if (entry instanceof String str) {
+                        // Legacy format: plain string command
+                        rewards.add(new QuestReward(str, null));
+                    }
+                }
+            }
 
-            return new Quest(id, type, npcId, objectives, participationMin, rewards);
+            return new Quest(id, displayName, nameColor, type, npcId, objectives, participationMin, rewards);
         } catch (Exception e) {
             LOGGER.at(Level.SEVERE).log("DogeQuests: Failed to load " + file.getFileName() + ": " + e.getMessage());
             return null;

@@ -1,5 +1,7 @@
 quest:
   id: woodcutter
+  name: "Timber!"
+  name-color: "#AA7722"
   type: INDIVIDUAL
 
   objectives:
@@ -8,4 +10,5 @@ quest:
       amount: 10
 
 rewards:
-  - "give %player% wood_pine --quantity=5"
+  - command: "give %player% wood_pine --quantity=5"
+    display: "5x Pine Wood"

@@ -1,5 +1,7 @@
 quest:
   id: hunter
+  name: "The Hunt"
+  name-color: "#FF5555"
   type: INDIVIDUAL
 
   objectives:
@@ -8,4 +10,5 @@ quest:
       amount: 3
 
 rewards:
-  - "give %player% gold_ingot --quantity=3"
+  - command: "give %player% gold_ingot --quantity=3"
+    display: "3x Gold Ingot"

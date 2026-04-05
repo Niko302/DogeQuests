@@ -1,5 +1,7 @@
 quest:
   id: shared_cause
+  name: "The Shared Cause"
+  name-color: "#FF55FF"
   type: GLOBAL
   participation-min: 5
 
@@ -9,4 +11,5 @@ quest:
       amount: 50
 
 rewards:
-  - "give %player% gold_ingot --quantity=5"
+  - command: "give %player% gold_ingot --quantity=5"
+    display: "5x Gold Ingot"

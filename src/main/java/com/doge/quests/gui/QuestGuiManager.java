@@ -2,6 +2,7 @@ package com.doge.quests.gui;
 
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
+import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
@@ -54,26 +55,51 @@ public class QuestGuiManager {
         List<Map<String, Object>> objectives = new ArrayList<>();
         for (QuestObjective obj : quest.getObjectives()) {
             Map<String, Object> o = new HashMap<>();
-            o.put("text", "  • " + obj.getDescription() + "  ×" + obj.getAmount());
+            o.put("text", "  * " + obj.getDescription() + "  x" + obj.getAmount());
             objectives.add(o);
         }
 
         List<Map<String, Object>> rewards = new ArrayList<>();
-        for (String r : quest.getRewardCommands()) {
+        for (QuestReward r : quest.getRewards()) {
             Map<String, Object> row = new HashMap<>();
-            row.put("text", "  • " + r);
+            row.put("text", "  * " + r.getDisplay());
             rewards.add(row);
         }
 
         GuiContext context = GuiContext.builder()
             .forPlayer(playerRef.getUuid())
             .set("quest_id", quest.getId())
+            .set("quest_display_name", quest.getDisplayName())
+            .set("quest_name_color", quest.getNameColor())
             .set("quest_type", quest.getType().toString())
             .set("objectives", objectives)
             .set("rewards", rewards)
             .build();
 
         DogeGuiAPI.get().openGui("quest_accept", playerRef, store, context);
+    }
+
+    // ── Open: quest claim GUI (NPC interact when quest is complete) ───────────
+
+    public void openClaimGui(PlayerRef playerRef, Store<EntityStore> store, Quest quest) {
+        if (!available) return;
+
+        List<Map<String, Object>> rewards = new ArrayList<>();
+        for (QuestReward r : quest.getRewards()) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("text", "  * " + r.getDisplay());
+            rewards.add(row);
+        }
+
+        GuiContext context = GuiContext.builder()
+            .forPlayer(playerRef.getUuid())
+            .set("quest_id", quest.getId())
+            .set("quest_display_name", quest.getDisplayName())
+            .set("quest_name_color", quest.getNameColor())
+            .set("rewards", rewards)
+            .build();
+
+        DogeGuiAPI.get().openGui("quest_claim", playerRef, store, context);
     }
 
     // ── Open: quest list GUI (/quest command and NPC progress) ────────────────
@@ -89,7 +115,6 @@ public class QuestGuiManager {
             .filter(q -> !progressTracker.hasClaimedReward(q.getId(), playerUUID))
             .toList();
 
-        // Flatten all quests into a single list of text rows
         List<Map<String, Object>> rows = new ArrayList<>();
 
         for (Quest quest : activeQuests) {
@@ -97,14 +122,14 @@ public class QuestGuiManager {
 
             // Quest header row
             Map<String, Object> header = new HashMap<>();
-            header.put("text", "[" + quest.getId() + "]  (" + quest.getType() + ")");
-            header.put("color", complete ? "#55FF55" : "#FFAA00");
+            header.put("text", quest.getDisplayName() + "  (" + quest.getType() + ")");
+            header.put("color", complete ? "#55FF55" : quest.getNameColor());
             rows.add(header);
 
             // Complete status row
             if (complete) {
                 Map<String, Object> status = new HashMap<>();
-                status.put("text", "  ★ COMPLETE — return to the NPC to claim!");
+                status.put("text", "  Return to the NPC to claim your reward!");
                 status.put("color", "#55FF55");
                 rows.add(status);
             }
@@ -117,7 +142,7 @@ public class QuestGuiManager {
                 boolean done = current >= obj.getAmount();
 
                 Map<String, Object> objRow = new HashMap<>();
-                objRow.put("text", "  • " + obj.getDescription() + ": " + current + " / " + obj.getAmount());
+                objRow.put("text", "  * " + obj.getDescription() + ": " + current + " / " + obj.getAmount());
                 objRow.put("color", done ? "#55FF55" : "#AAAAAA");
                 rows.add(objRow);
             }
@@ -132,7 +157,7 @@ public class QuestGuiManager {
                 rows.add(contribRow);
             }
 
-            // Spacer row between quests
+            // Spacer between quests
             Map<String, Object> spacer = new HashMap<>();
             spacer.put("text", " ");
             spacer.put("color", "#000000");
@@ -159,10 +184,12 @@ public class QuestGuiManager {
     private void registerGuis() {
         DogeGuiPlugin plugin = DogeGuiPlugin.getInstance();
         plugin.getGuiRegistry().register("quest_accept", buildAcceptGui());
+        plugin.getGuiRegistry().register("quest_claim", buildClaimGui());
         plugin.getGuiRegistry().register("quest_list", buildListGui());
     }
 
     private void registerActions() {
+        // Accept quest action
         DogeGuiAPI.get().registerAction("dogequests:accept", (playerRef, context) -> {
             String questId = context.getString("quest_id", null);
             if (questId == null) return ActionResult.failure("Unknown quest.");
@@ -181,6 +208,34 @@ public class QuestGuiManager {
 
             return ActionResult.successAndClose("Quest accepted!");
         });
+
+        // Claim reward action
+        DogeGuiAPI.get().registerAction("dogequests:claim", (playerRef, context) -> {
+            String questId = context.getString("quest_id", null);
+            if (questId == null) return ActionResult.failure("Unknown quest.");
+
+            UUID playerUUID = context.getPlayerUuid();
+            if (playerUUID == null) return ActionResult.failure("Unknown player.");
+
+            Quest quest = quests.stream()
+                .filter(q -> q.getId().equals(questId))
+                .findFirst()
+                .orElse(null);
+            if (quest == null) return ActionResult.failure("Quest not found: " + questId);
+
+            if (!progressTracker.isQuestComplete(quest, playerUUID)) {
+                return ActionResult.failure("Quest is not yet complete.");
+            }
+            if (progressTracker.hasClaimedReward(quest.getId(), playerUUID)) {
+                return ActionResult.failure("Reward already claimed.");
+            }
+
+            progressTracker.markRewardClaimed(quest.getId(), playerUUID);
+            QuestSoundPlayer.playComplete(playerRef);
+            // TODO: execute reward commands via server command dispatcher
+
+            return ActionResult.successAndClose("Reward claimed!");
+        });
     }
 
     // ── GUI config builders ───────────────────────────────────────────────────
@@ -188,14 +243,14 @@ public class QuestGuiManager {
     private GuiConfig buildAcceptGui() {
         return new GuiConfig(
             "quest_accept",
-            "{quest_id}",
+            "Accept Quest",
             "default",
-            480, 380,
+            480, 400,
             new ContainerConfig(null, null,
                 Map.of("padding", "15", "layout-mode", "top"),
                 List.of(
-                    new TextConfig(null, "{quest_id}",
-                        Map.of("font-size", "22", "color", "#FFAA00")),
+                    new TextConfig(null, "{quest_display_name}",
+                        Map.of("font-size", "22", "color", "{quest_name_color}")),
                     new TextConfig(null, "Type: {quest_type}",
                         Map.of("font-size", "13", "color", "#AAAAAA")),
                     new SpacerConfig(null, 12, null),
@@ -219,11 +274,52 @@ public class QuestGuiManager {
                     new ContainerConfig(null, null,
                         Map.of("anchor-height", "45", "layout-mode", "left"),
                         List.of(
-                            new ButtonConfig("accept-btn", "✓  Accept Quest", null, null, true,
+                            new ButtonConfig("accept-btn", "Accept Quest", null, null, true,
                                 Map.of("flex-weight", "1", "margin-right", "8"),
                                 List.of(new ButtonConfig.CallbackAction("dogequests:accept"))
                             ),
-                            new ButtonConfig("close-btn", "✗  Close", null, null, true,
+                            new ButtonConfig("close-btn", "Close", null, null, true,
+                                Map.of("flex-weight", "1"),
+                                List.of()
+                            )
+                        )
+                    )
+                )
+            )
+        );
+    }
+
+    private GuiConfig buildClaimGui() {
+        return new GuiConfig(
+            "quest_claim",
+            "Quest Complete!",
+            "default",
+            480, 360,
+            new ContainerConfig(null, null,
+                Map.of("padding", "15", "layout-mode", "top"),
+                List.of(
+                    new TextConfig(null, "{quest_display_name}",
+                        Map.of("font-size", "22", "color", "{quest_name_color}")),
+                    new TextConfig(null, "Quest complete! Claim your reward below.",
+                        Map.of("font-size", "14", "color", "#55FF55")),
+                    new SpacerConfig(null, 12, null),
+
+                    new TextConfig(null, "Rewards:",
+                        Map.of("font-size", "15", "color", "#FFFFFF")),
+                    new ForeachConfig(null, "rewards", "reward", null,
+                        new TextConfig(null, "{reward.text}",
+                            Map.of("font-size", "13", "color", "#55FF55"))
+                    ),
+                    new SpacerConfig(null, 20, null),
+
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "45", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("claim-btn", "Claim Reward", null, null, true,
+                                Map.of("flex-weight", "1", "margin-right", "8"),
+                                List.of(new ButtonConfig.CallbackAction("dogequests:claim"))
+                            ),
+                            new ButtonConfig("close-btn", "Close", null, null, true,
                                 Map.of("flex-weight", "1"),
                                 List.of()
                             )

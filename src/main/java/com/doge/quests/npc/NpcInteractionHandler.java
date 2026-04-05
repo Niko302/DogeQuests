@@ -91,21 +91,26 @@ public class NpcInteractionHandler {
                     sendAcceptMessage(playerRef, quest);
                 }
             } else {
-                // Returning: check for reward, then show progress GUI
                 boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
                 boolean claimed  = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
 
                 if (complete && !claimed) {
-                    progressTracker.markRewardClaimed(quest.getId(), playerUUID);
-                    QuestSoundPlayer.playComplete(playerRef);
-                    playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
-                    // TODO: execute quest.getRewardCommands() via server command dispatcher
-                }
-
-                if (guiManager.isAvailable() && store != null) {
-                    guiManager.openQuestListGui(playerRef, store);
+                    // Show claim GUI (or auto-claim via chat fallback)
+                    if (guiManager.isAvailable() && store != null) {
+                        guiManager.openClaimGui(playerRef, store, quest);
+                    } else {
+                        progressTracker.markRewardClaimed(quest.getId(), playerUUID);
+                        QuestSoundPlayer.playComplete(playerRef);
+                        playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
+                        // TODO: execute quest.getRewards() commands via server command dispatcher
+                    }
                 } else {
-                    sendProgressMessage(playerRef, quest, progressTracker, playerUUID);
+                    // Show quest progress
+                    if (guiManager.isAvailable() && store != null) {
+                        guiManager.openQuestListGui(playerRef, store);
+                    } else {
+                        sendProgressMessage(playerRef, quest, progressTracker, playerUUID);
+                    }
                 }
             }
         });
@@ -114,7 +119,7 @@ public class NpcInteractionHandler {
     // ── Chat fallbacks (used when DogeGui is not installed) ───────────────────
 
     private void sendAcceptMessage(PlayerRef playerRef, Quest quest) {
-        playerRef.sendMessage(Message.raw("=== Quest Accepted: " + quest.getId() + " ===").color(new Color(0xFFAA00)));
+        playerRef.sendMessage(Message.raw("=== Quest Accepted: " + quest.getDisplayName() + " ===").color(new Color(0xFFAA00)));
         playerRef.sendMessage(Message.raw("Objectives:").color(Color.LIGHT_GRAY));
         for (QuestObjective obj : quest.getObjectives()) {
             playerRef.sendMessage(
@@ -125,7 +130,7 @@ public class NpcInteractionHandler {
 
     private void sendProgressMessage(PlayerRef playerRef, Quest quest,
                                      ProgressTracker progressTracker, UUID playerUUID) {
-        playerRef.sendMessage(Message.raw("=== " + quest.getId() + " ===").color(new Color(0xFFAA00)));
+        playerRef.sendMessage(Message.raw("=== " + quest.getDisplayName() + " ===").color(new Color(0xFFAA00)));
         for (QuestObjective obj : quest.getObjectives()) {
             int current = quest.getType() == QuestType.GLOBAL
                 ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())

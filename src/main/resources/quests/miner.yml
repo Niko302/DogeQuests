@@ -1,5 +1,7 @@
 quest:
   id: miner
+  name: "The Miner's Task"
+  name-color: "#FFAA00"
   type: INDIVIDUAL
 
   objectives:
@@ -8,4 +10,5 @@ quest:
       amount: 10
 
 rewards:
-  - "give %player% ore_copper_basalt --quantity=5"
+  - command: "give %player% ore_copper_basalt --quantity=5"
+    display: "5x Copper Ore"

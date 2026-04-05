@@ -24,6 +24,8 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("org.jspecify:jspecify:1.0.0")
     compileOnly("com.hypixel.hytale:Server:+")
+    // HyCitizens — optional dependency for NPC linking. Drop HyCitizens-*.jar into libs/
+    compileOnly(fileTree("libs") { include("HyCitizens-*.jar") })
     implementation("org.yaml:snakeyaml:2.3")
     implementation("com.google.code.gson:gson:2.10.1")
 }

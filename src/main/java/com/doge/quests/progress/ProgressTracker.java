@@ -128,50 +128,48 @@ public class ProgressTracker {
 
     // ── Persistence ───────────────────────────────────────────────────────────
 
+    @SuppressWarnings("unchecked")
     public void load() {
-        loadMap("progress_individual.json", individualProgress,
-            new TypeToken<Map<UUID, Map<String, Map<String, Integer>>>>() {}.getType(),
-            (raw) -> {
-                // raw contains Integer values; convert to AtomicInteger
-                Map<UUID, Map<String, Map<String, Integer>>> rawMap = raw;
-                rawMap.forEach((player, quests) ->
-                    quests.forEach((questId, objs) ->
-                        objs.forEach((objId, count) ->
-                            individualProgress
-                                .computeIfAbsent(player, k -> new ConcurrentHashMap<>())
-                                .computeIfAbsent(questId, k -> new ConcurrentHashMap<>())
-                                .put(objId, new AtomicInteger(count)))));
-            });
+        Map<?, ?> raw;
 
-        loadMap("progress_global.json", globalProgress,
-            new TypeToken<Map<String, Map<String, Integer>>>() {}.getType(),
-            (raw) -> {
-                Map<String, Map<String, Integer>> rawMap = raw;
-                rawMap.forEach((questId, objs) ->
+        raw = readJson("progress_individual.json",
+            new TypeToken<Map<UUID, Map<String, Map<String, Integer>>>>() {}.getType());
+        if (raw != null) {
+            ((Map<UUID, Map<String, Map<String, Integer>>>) raw).forEach((player, quests) ->
+                quests.forEach((questId, objs) ->
                     objs.forEach((objId, count) ->
-                        globalProgress
+                        individualProgress
+                            .computeIfAbsent(player, k -> new ConcurrentHashMap<>())
                             .computeIfAbsent(questId, k -> new ConcurrentHashMap<>())
-                            .put(objId, new AtomicInteger(count))));
-            });
+                            .put(objId, new AtomicInteger(count)))));
+        }
 
-        loadMap("progress_participation.json", participation,
-            new TypeToken<Map<String, Map<UUID, Integer>>>() {}.getType(),
-            (raw) -> {
-                Map<String, Map<UUID, Integer>> rawMap = raw;
-                rawMap.forEach((questId, players) ->
-                    players.forEach((player, count) ->
-                        participation
-                            .computeIfAbsent(questId, k -> new ConcurrentHashMap<>())
-                            .put(player, new AtomicInteger(count))));
-            });
+        raw = readJson("progress_global.json",
+            new TypeToken<Map<String, Map<String, Integer>>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Map<String, Integer>>) raw).forEach((questId, objs) ->
+                objs.forEach((objId, count) ->
+                    globalProgress
+                        .computeIfAbsent(questId, k -> new ConcurrentHashMap<>())
+                        .put(objId, new AtomicInteger(count))));
+        }
 
-        loadMap("claimed_rewards.json", claimedRewards,
-            new TypeToken<Map<String, Set<UUID>>>() {}.getType(),
-            (raw) -> {
-                Map<String, Set<UUID>> rawMap = raw;
-                rawMap.forEach((questId, players) ->
-                    claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).addAll(players));
-            });
+        raw = readJson("progress_participation.json",
+            new TypeToken<Map<String, Map<UUID, Integer>>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Map<UUID, Integer>>) raw).forEach((questId, players) ->
+                players.forEach((player, count) ->
+                    participation
+                        .computeIfAbsent(questId, k -> new ConcurrentHashMap<>())
+                        .put(player, new AtomicInteger(count))));
+        }
+
+        raw = readJson("claimed_rewards.json",
+            new TypeToken<Map<String, Set<UUID>>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Set<UUID>>) raw).forEach((questId, players) ->
+                claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).addAll(players));
+        }
     }
 
     public void save() {
@@ -218,15 +216,14 @@ public class ProgressTracker {
         return out;
     }
 
-    @SuppressWarnings("unchecked")
-    private <T> void loadMap(String fileName, Object target, Type type, java.util.function.Consumer<T> applier) {
+    private Map<?, ?> readJson(String fileName, Type type) {
         Path file = dataDir.resolve(fileName);
-        if (!Files.exists(file)) return;
+        if (!Files.exists(file)) return null;
         try (Reader reader = Files.newBufferedReader(file)) {
-            T raw = GSON.fromJson(reader, type);
-            if (raw != null) applier.accept(raw);
+            return GSON.fromJson(reader, type);
         } catch (IOException e) {
             LOGGER.at(Level.WARNING).log("DogeQuests: Failed to load " + fileName + ": " + e.getMessage());
+            return null;
         }
     }
 

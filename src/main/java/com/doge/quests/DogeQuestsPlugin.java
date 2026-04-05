@@ -5,9 +5,11 @@ import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.listener.BreakBlockListener;
 import com.doge.quests.listener.CraftListener;
-import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
 import com.doge.quests.model.Quest;
+import com.doge.quests.npc.NpcBindManager;
+import com.doge.quests.npc.NpcInteractionHandler;
+import com.doge.quests.npc.NpcLinkStore;
 import com.doge.quests.progress.ProgressTracker;
 import com.hypixel.hytale.server.core.event.events.player.PlayerCraftEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -23,6 +25,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     private ProgressTracker progressTracker;
     private ActionDispatcher dispatcher;
+    private NpcBindManager npcBindManager;
+    private NpcLinkStore npcLinkStore;
     private List<Quest> quests;
 
     public DogeQuestsPlugin(@Nonnull JavaPluginInit init) {
@@ -37,12 +41,15 @@ public class DogeQuestsPlugin extends JavaPlugin {
             this.getLogger().at(Level.SEVERE).log("DogeQuests: Failed to create data directory: " + e.getMessage());
         }
 
-        QuestConfigLoader loader = new QuestConfigLoader(this.getDataDirectory());
-        quests = loader.loadAll();
+        quests = new QuestConfigLoader(this.getDataDirectory()).loadAll();
 
         progressTracker = new ProgressTracker(this.getDataDirectory());
         progressTracker.load();
 
+        npcLinkStore = new NpcLinkStore(this.getDataDirectory());
+        npcLinkStore.load();
+
+        npcBindManager = new NpcBindManager();
         dispatcher = new ActionDispatcher(quests, progressTracker);
 
         this.getLogger().at(Level.INFO).log("DogeQuests: Loaded " + quests.size() + " quest(s).");
@@ -50,16 +57,20 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
-        // ECS event listeners (block break / place / kill) — fire per entity
+        // Block action listeners
         this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher));
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher));
-        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher));
+        // KillListener: pending Hytale kill event API — see KillListener.java for TODO
 
-        // Player-level events — registered globally
+        // Player-level events
         this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));
 
+        // NPC interaction via HyCitizens (no-op if HyCitizens not installed)
+        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, quests);
+
         // Commands
-        this.getCommandRegistry().registerCommand(new DogeQuestsCommand(quests, progressTracker));
+        this.getCommandRegistry().registerCommand(
+            new DogeQuestsCommand(quests, progressTracker, npcBindManager, npcLinkStore));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }
@@ -67,6 +78,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     @Override
     protected void shutdown() {
         progressTracker.save();
+        npcLinkStore.save();
         this.getLogger().at(Level.INFO).log("DogeQuests: Progress saved. Shutting down.");
     }
 }

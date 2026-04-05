@@ -3,95 +3,210 @@ package com.doge.quests.command;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
+import com.doge.quests.npc.NpcBindManager;
+import com.doge.quests.npc.NpcLinkStore;
 import com.doge.quests.progress.ProgressTracker;
-import com.hypixel.hytale.server.core.command.system.AbstractCommand;
-import com.hypixel.hytale.server.core.command.system.CommandContext;
-import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.command.system.CommandContext;
+import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
+import javax.annotation.Nonnull;
+import java.awt.Color;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 
 /**
  * /dogequests — root command
  *
  * <p>Subcommands:
  * <ul>
- *   <li>{@code /dogequests progress} — shows per-objective progress for all active quests</li>
- *   <li>{@code /dogequests reload}   — reloads quest configs (admin only)</li>
+ *   <li>{@code /dogequests progress}            — show your quest progress</li>
+ *   <li>{@code /dogequests link <questId>}       — start NPC link session (admin)</li>
+ *   <li>{@code /dogequests unlink <questId>}     — remove all NPC links for a quest (admin)</li>
+ *   <li>{@code /dogequests links}                — list all current NPC links (admin)</li>
  * </ul>
  */
-public class DogeQuestsCommand extends AbstractCommand {
+public class DogeQuestsCommand extends AbstractPlayerCommand {
 
     private final List<Quest> quests;
     private final ProgressTracker progressTracker;
+    private final NpcBindManager bindManager;
+    private final NpcLinkStore linkStore;
 
-    public DogeQuestsCommand(List<Quest> quests, ProgressTracker progressTracker) {
-        super("dogequests", "DogeQuests main command");
+    public DogeQuestsCommand(List<Quest> quests, ProgressTracker progressTracker,
+                             NpcBindManager bindManager, NpcLinkStore linkStore) {
+        super("dogequests", "DogeQuests commands");
         this.quests = quests;
         this.progressTracker = progressTracker;
-
-        this.addSubCommand(new ProgressSubCommand());
+        this.bindManager = bindManager;
+        this.linkStore = linkStore;
+        this.setAllowsExtraArguments(true);
+        this.addAliases("dq");
     }
 
     @Override
-    protected CompletableFuture<Void> execute(CommandContext context) {
-        context.sendMessage(Message.raw("Usage: /dogequests progress"));
-        return CompletableFuture.completedFuture(null);
+    protected void execute(@Nonnull CommandContext context,
+                           @Nonnull Store<EntityStore> store,
+                           @Nonnull Ref<EntityStore> ref,
+                           @Nonnull PlayerRef playerRef,
+                           @Nonnull World world) {
+
+        String input = context.getInputString().trim();
+        String[] args = input.isEmpty() ? new String[0] : input.split("\\s+");
+
+        if (args.length == 0) {
+            sendHelp(playerRef);
+            return;
+        }
+
+        switch (args[0].toLowerCase()) {
+            case "progress" -> handleProgress(playerRef, store, ref);
+            case "link"     -> handleLink(playerRef, store, ref, args);
+            case "unlink"   -> handleUnlink(playerRef, store, ref, args);
+            case "links"    -> handleLinks(playerRef, store, ref);
+            default         -> sendHelp(playerRef);
+        }
     }
 
     // ── /dogequests progress ──────────────────────────────────────────────────
 
-    private class ProgressSubCommand extends AbstractCommand {
+    private void handleProgress(PlayerRef playerRef,
+                                Store<EntityStore> store,
+                                Ref<EntityStore> ref) {
+        UUID playerUUID = playerRef.getUuid();
+        StringBuilder sb = new StringBuilder("=== Quest Progress ===\n");
 
-        ProgressSubCommand() {
-            super("progress", "Show your quest progress");
-        }
+        for (Quest quest : quests) {
+            sb.append("\n[").append(quest.getId()).append("] (").append(quest.getType()).append(")\n");
 
-        @Override
-        protected CompletableFuture<Void> execute(CommandContext context) {
-            if (!context.isPlayer()) {
-                context.sendMessage(Message.raw("This command can only be used by players."));
-                return CompletableFuture.completedFuture(null);
+            for (QuestObjective obj : quest.getObjectives()) {
+                int current = quest.getType() == QuestType.GLOBAL
+                    ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
+                    : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
+
+                sb.append("  - ").append(obj.getDescription())
+                  .append(": ").append(current).append(" / ").append(obj.getAmount())
+                  .append("\n");
             }
 
-            Player player = context.senderAs(Player.class);
-            UUID playerUUID = player.getPlayerRef().getUuid();
-
-            StringBuilder sb = new StringBuilder("=== Quest Progress ===\n");
-
-            for (Quest quest : quests) {
-                sb.append("\n[").append(quest.getId()).append("] (").append(quest.getType()).append(")\n");
-
-                for (QuestObjective obj : quest.getObjectives()) {
-                    int current = quest.getType() == QuestType.GLOBAL
-                        ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
-                        : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
-
-                    sb.append("  - ").append(obj.getDescription())
-                      .append(": ").append(current).append(" / ").append(obj.getAmount())
-                      .append("\n");
-                }
-
-                if (quest.getType() == QuestType.GLOBAL) {
-                    int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
-                    sb.append("  Your contribution: ").append(contribution)
-                      .append(" / ").append(quest.getParticipationMin()).append(" required\n");
-                }
-
-                boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
-                boolean claimed = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
-                if (complete && !claimed) {
-                    sb.append("  *** COMPLETE — speak to NPC '").append(quest.getNpcId()).append("' to claim your reward! ***\n");
-                } else if (claimed) {
-                    sb.append("  [Reward claimed]\n");
-                }
+            if (quest.getType() == QuestType.GLOBAL) {
+                int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
+                sb.append("  Your contribution: ").append(contribution)
+                  .append(" / ").append(quest.getParticipationMin()).append(" required\n");
             }
 
-            context.sendMessage(Message.raw(sb.toString()));
-            return CompletableFuture.completedFuture(null);
+            boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
+            boolean claimed  = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
+
+            if (complete && !claimed) {
+                sb.append("  *** COMPLETE — find the linked NPC to claim your reward! ***\n");
+            } else if (claimed) {
+                sb.append("  [Reward claimed]\n");
+            }
         }
+
+        playerRef.sendMessage(Message.raw(sb.toString()));
     }
 
+    // ── /dogequests link <questId> ────────────────────────────────────────────
+
+    private void handleLink(PlayerRef playerRef,
+                            Store<EntityStore> store,
+                            Ref<EntityStore> ref,
+                            String[] args) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+
+        if (args.length < 2) {
+            playerRef.sendMessage(Message.raw("Usage: /dogequests link <questId>").color(Color.RED));
+            return;
+        }
+
+        String questId = args[1];
+        Quest quest = quests.stream().filter(q -> q.getId().equals(questId)).findFirst().orElse(null);
+        if (quest == null) {
+            playerRef.sendMessage(Message.raw("Unknown quest: \"" + questId + "\"").color(Color.RED));
+            listQuestIds(playerRef);
+            return;
+        }
+
+        bindManager.startBinding(playerRef, quest);
+    }
+
+    // ── /dogequests unlink <questId> ──────────────────────────────────────────
+
+    private void handleUnlink(PlayerRef playerRef,
+                              Store<EntityStore> store,
+                              Ref<EntityStore> ref,
+                              String[] args) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+
+        if (args.length < 2) {
+            playerRef.sendMessage(Message.raw("Usage: /dogequests unlink <questId>").color(Color.RED));
+            return;
+        }
+
+        String questId = args[1];
+        linkStore.unlinkAllForQuest(questId);
+        playerRef.sendMessage(Message.raw("Removed all NPC links for quest \"" + questId + "\".").color(Color.GREEN));
+    }
+
+    // ── /dogequests links ─────────────────────────────────────────────────────
+
+    private void handleLinks(PlayerRef playerRef,
+                             Store<EntityStore> store,
+                             Ref<EntityStore> ref) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+
+        Map<String, String> all = linkStore.getAll();
+        if (all.isEmpty()) {
+            playerRef.sendMessage(Message.raw("No NPCs are currently linked to any quest."));
+            return;
+        }
+
+        StringBuilder sb = new StringBuilder("=== NPC Links ===\n");
+        all.forEach((citizenId, questId) ->
+            sb.append("  ").append(citizenId).append(" → ").append(questId).append("\n"));
+        playerRef.sendMessage(Message.raw(sb.toString()));
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private void sendHelp(PlayerRef playerRef) {
+        playerRef.sendMessage(Message.raw(
+            "=== DogeQuests ===\n" +
+            "  /dq progress              — show your quest progress\n" +
+            "  /dq link <questId>        — link an NPC to a quest [admin]\n" +
+            "  /dq unlink <questId>      — remove NPC links for a quest [admin]\n" +
+            "  /dq links                 — list all NPC links [admin]"
+        ));
+    }
+
+    private void listQuestIds(PlayerRef playerRef) {
+        if (quests.isEmpty()) {
+            playerRef.sendMessage(Message.raw("No quests loaded.").color(Color.RED));
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Available quest IDs:\n");
+        quests.forEach(q -> sb.append("  - ").append(q.getId()).append("\n"));
+        playerRef.sendMessage(Message.raw(sb.toString()));
+    }
 }

@@ -11,7 +11,9 @@
   "Website": "${plugin_website}",
   "ServerVersion": "${server_version}",
   "Dependencies": {},
-  "OptionalDependencies": {},
+  "OptionalDependencies": {
+    "com.electro:HyCitizens": "*"
+  },
   "DisabledByDefault": false,
   "IncludesAssetPack": false,
   "Main": "${plugin_main_entrypoint}"

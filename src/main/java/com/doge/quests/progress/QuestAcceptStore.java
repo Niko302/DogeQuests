@@ -50,6 +50,17 @@ public class QuestAcceptStore {
         return quests != null ? quests : Set.of();
     }
 
+    /** Removes the player's acceptance record for one quest. */
+    public void resetPlayer(UUID player, String questId) {
+        Set<String> quests = acceptedQuests.get(player);
+        if (quests != null) quests.remove(questId);
+    }
+
+    /** Removes all quest acceptance records for the player. */
+    public void resetPlayerAll(UUID player) {
+        acceptedQuests.remove(player);
+    }
+
     @SuppressWarnings("unchecked")
     public void load() {
         Path file = dataDir.resolve("accepted_quests.json");

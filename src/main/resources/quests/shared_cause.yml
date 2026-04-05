@@ -11,5 +11,7 @@ quest:
       amount: 50
 
 rewards:
-  - command: "give %player% gold_ingot --quantity=5"
-    display: "5x Gold Ingot"
+  - command: "give %player% Ingridient_Poop --quantity=1"
+    display: "1x Special Ingredient"
+  - command: "eco give 1 %player%"
+    display: "1 Coin"

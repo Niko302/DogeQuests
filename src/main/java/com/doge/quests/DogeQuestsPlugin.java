@@ -81,7 +81,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         // Commands
         this.getCommandRegistry().registerCommand(
-            new DogeQuestsCommand(quests, progressTracker, npcBindManager, npcLinkStore));
+            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore));
         this.getCommandRegistry().registerCommand(
             new QuestCommand(quests, progressTracker, acceptStore, guiManager));
 

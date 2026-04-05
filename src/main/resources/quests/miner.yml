@@ -10,5 +10,7 @@ quest:
       amount: 10
 
 rewards:
-  - command: "give %player% ore_copper_basalt --quantity=5"
-    display: "5x Copper Ore"
+  - command: "give %player% Ingridient_Poop --quantity=1"
+    display: "1x Special Ingredient"
+  - command: "eco give 1 %player%"
+    display: "1 Coin"

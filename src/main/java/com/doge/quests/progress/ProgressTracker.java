@@ -126,6 +126,27 @@ public class ProgressTracker {
         claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).add(player);
     }
 
+    // ── Reset helpers ─────────────────────────────────────────────────────────
+
+    /** Resets a player's progress, participation, and claimed status for one quest. */
+    public void resetPlayer(UUID player, String questId) {
+        Map<String, Map<String, AtomicInteger>> byQuest = individualProgress.get(player);
+        if (byQuest != null) byQuest.remove(questId);
+
+        Map<UUID, AtomicInteger> byPlayer = participation.get(questId);
+        if (byPlayer != null) byPlayer.remove(player);
+
+        Set<UUID> claimed = claimedRewards.get(questId);
+        if (claimed != null) claimed.remove(player);
+    }
+
+    /** Resets a player's progress, participation, and claimed status for all quests. */
+    public void resetPlayerAll(UUID player) {
+        individualProgress.remove(player);
+        participation.values().forEach(byPlayer -> byPlayer.remove(player));
+        claimedRewards.values().forEach(claimed -> claimed.remove(player));
+    }
+
     // ── Persistence ───────────────────────────────────────────────────────────
 
     @SuppressWarnings("unchecked")

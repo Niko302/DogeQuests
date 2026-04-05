@@ -1,0 +1,12 @@
+quest:
+  id: shared_cause
+  type: GLOBAL
+  participation-min: 5
+
+  objectives:
+    - action: break
+      target: rock_stone
+      amount: 50
+
+rewards:
+  - "/give %player% gold_ingot --quantity=5"

@@ -121,7 +121,7 @@ public class QuestConfigLoader {
 
     /** Copies the bundled default quest files on first boot. */
     private void copyDefaultConfigs() {
-        String[] defaults = {"miner.yml", "farmer.yml", "woodcutter.yml", "builder.yml", "hunter.yml"};
+        String[] defaults = {"miner.yml", "farmer.yml", "woodcutter.yml", "builder.yml", "hunter.yml", "shared_cause.yml"};
         for (String name : defaults) {
             try (InputStream in = getClass().getResourceAsStream("/quests/" + name)) {
                 if (in != null) {

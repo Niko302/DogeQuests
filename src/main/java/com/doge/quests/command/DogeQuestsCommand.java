@@ -58,15 +58,17 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                            @Nonnull PlayerRef playerRef,
                            @Nonnull World world) {
 
+        // getInputString() returns the full input including the command name as args[0]
+        // e.g. "/dq link stone_master" → args[0]="dq", args[1]="link", args[2]="stone_master"
         String input = context.getInputString().trim();
-        String[] args = input.isEmpty() ? new String[0] : input.split("\\s+");
+        String[] args = input.split("\\s+");
 
-        if (args.length == 0) {
+        if (args.length < 2) {
             sendHelp(playerRef);
             return;
         }
 
-        switch (args[0].toLowerCase()) {
+        switch (args[1].toLowerCase()) {
             case "progress" -> handleProgress(playerRef, store, ref);
             case "link"     -> handleLink(playerRef, store, ref, args);
             case "unlink"   -> handleUnlink(playerRef, store, ref, args);
@@ -127,12 +129,12 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             return;
         }
 
-        if (args.length < 2) {
+        if (args.length < 3) {
             playerRef.sendMessage(Message.raw("Usage: /dogequests link <questId>").color(Color.RED));
             return;
         }
 
-        String questId = args[1];
+        String questId = args[2];
         Quest quest = quests.stream().filter(q -> q.getId().equals(questId)).findFirst().orElse(null);
         if (quest == null) {
             playerRef.sendMessage(Message.raw("Unknown quest: \"" + questId + "\"").color(Color.RED));
@@ -155,12 +157,12 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             return;
         }
 
-        if (args.length < 2) {
+        if (args.length < 3) {
             playerRef.sendMessage(Message.raw("Usage: /dogequests unlink <questId>").color(Color.RED));
             return;
         }
 
-        String questId = args[1];
+        String questId = args[2];
         linkStore.unlinkAllForQuest(questId);
         playerRef.sendMessage(Message.raw("Removed all NPC links for quest \"" + questId + "\".").color(Color.GREEN));
     }

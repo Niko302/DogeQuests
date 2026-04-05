@@ -1,1 +1,3 @@
-libs/HyCitizens-*.jar
+build/
+.gradle/
+libs/

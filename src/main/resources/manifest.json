@@ -12,7 +12,8 @@
   "ServerVersion": "${server_version}",
   "Dependencies": {},
   "OptionalDependencies": {
-    "com.electro:HyCitizens": "*"
+    "com.electro:HyCitizens": "*",
+    "Doge:DogeGui": "*"
   },
   "DisabledByDefault": false,
   "IncludesAssetPack": true,

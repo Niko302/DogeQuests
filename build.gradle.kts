@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.doge"
-version = "1.2.2"
+version = "1.3.0"
 val javaVersion = 25
 
 repositories {
@@ -25,7 +25,7 @@ dependencies {
     compileOnly("org.jspecify:jspecify:1.0.0")
     compileOnly("com.hypixel.hytale:Server:+")
     // HyCitizens — optional dependency for NPC linking. Drop HyCitizens-*.jar into libs/
-    compileOnly(fileTree("libs") { include("HyCitizens-*.jar") })
+    compileOnly(fileTree("libs") { include("HyCitizens-*.jar", "DogeGui-*.jar") })
     implementation("org.yaml:snakeyaml:2.3")
     implementation("com.google.code.gson:gson:2.10.1")
 }

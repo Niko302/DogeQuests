@@ -1,0 +1,269 @@
+package com.doge.quests.gui;
+
+import com.doge.quests.model.Quest;
+import com.doge.quests.model.QuestObjective;
+import com.doge.quests.model.QuestType;
+import com.doge.quests.progress.ProgressTracker;
+import com.doge.quests.progress.QuestAcceptStore;
+import com.doge.quests.sound.QuestSoundPlayer;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.niko.dogegui.DogeGuiPlugin;
+import com.niko.dogegui.api.ActionResult;
+import com.niko.dogegui.api.DogeGuiAPI;
+import com.niko.dogegui.api.GuiContext;
+import com.niko.dogegui.config.GuiConfig;
+import com.niko.dogegui.config.elements.*;
+
+import java.util.*;
+
+/**
+ * Manages quest GUIs via DogeGui.
+ * Registers GUI configs and action handlers on startup.
+ * No-op if DogeGui is not installed.
+ */
+public class QuestGuiManager {
+
+    private final List<Quest> quests;
+    private final ProgressTracker progressTracker;
+    private final QuestAcceptStore acceptStore;
+    private final boolean available;
+
+    public QuestGuiManager(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
+        this.quests = quests;
+        this.progressTracker = progressTracker;
+        this.acceptStore = acceptStore;
+        this.available = DogeGuiAPI.isAvailable();
+
+        if (available) {
+            registerGuis();
+            registerActions();
+        }
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    // ── Open: quest accept GUI (first NPC interact) ───────────────────────────
+
+    public void openAcceptGui(PlayerRef playerRef, Store<EntityStore> store, Quest quest) {
+        if (!available) return;
+
+        List<Map<String, Object>> objectives = new ArrayList<>();
+        for (QuestObjective obj : quest.getObjectives()) {
+            Map<String, Object> o = new HashMap<>();
+            o.put("text", "  • " + obj.getDescription() + "  ×" + obj.getAmount());
+            objectives.add(o);
+        }
+
+        List<Map<String, Object>> rewards = new ArrayList<>();
+        for (String r : quest.getRewardCommands()) {
+            Map<String, Object> row = new HashMap<>();
+            row.put("text", "  • " + r);
+            rewards.add(row);
+        }
+
+        GuiContext context = GuiContext.builder()
+            .forPlayer(playerRef.getUuid())
+            .set("quest_id", quest.getId())
+            .set("quest_type", quest.getType().toString())
+            .set("objectives", objectives)
+            .set("rewards", rewards)
+            .build();
+
+        DogeGuiAPI.get().openGui("quest_accept", playerRef, store, context);
+    }
+
+    // ── Open: quest list GUI (/quest command and NPC progress) ────────────────
+
+    public void openQuestListGui(PlayerRef playerRef, Store<EntityStore> store) {
+        if (!available) return;
+
+        UUID playerUUID = playerRef.getUuid();
+        Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
+
+        List<Quest> activeQuests = quests.stream()
+            .filter(q -> accepted.contains(q.getId()))
+            .filter(q -> !progressTracker.hasClaimedReward(q.getId(), playerUUID))
+            .toList();
+
+        // Flatten all quests into a single list of text rows
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        for (Quest quest : activeQuests) {
+            boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
+
+            // Quest header row
+            Map<String, Object> header = new HashMap<>();
+            header.put("text", "[" + quest.getId() + "]  (" + quest.getType() + ")");
+            header.put("color", complete ? "#55FF55" : "#FFAA00");
+            rows.add(header);
+
+            // Complete status row
+            if (complete) {
+                Map<String, Object> status = new HashMap<>();
+                status.put("text", "  ★ COMPLETE — return to the NPC to claim!");
+                status.put("color", "#55FF55");
+                rows.add(status);
+            }
+
+            // Objective rows
+            for (QuestObjective obj : quest.getObjectives()) {
+                int current = quest.getType() == QuestType.GLOBAL
+                    ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
+                    : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
+                boolean done = current >= obj.getAmount();
+
+                Map<String, Object> objRow = new HashMap<>();
+                objRow.put("text", "  • " + obj.getDescription() + ": " + current + " / " + obj.getAmount());
+                objRow.put("color", done ? "#55FF55" : "#AAAAAA");
+                rows.add(objRow);
+            }
+
+            // Contribution row for GLOBAL quests
+            if (quest.getType() == QuestType.GLOBAL) {
+                int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
+                boolean contribDone = contribution >= quest.getParticipationMin();
+                Map<String, Object> contribRow = new HashMap<>();
+                contribRow.put("text", "  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required");
+                contribRow.put("color", contribDone ? "#55FF55" : "#AAAAAA");
+                rows.add(contribRow);
+            }
+
+            // Spacer row between quests
+            Map<String, Object> spacer = new HashMap<>();
+            spacer.put("text", " ");
+            spacer.put("color", "#000000");
+            rows.add(spacer);
+        }
+
+        if (rows.isEmpty()) {
+            Map<String, Object> empty = new HashMap<>();
+            empty.put("text", "You have no active quests. Find a quest NPC to get started!");
+            empty.put("color", "#AAAAAA");
+            rows.add(empty);
+        }
+
+        GuiContext context = GuiContext.builder()
+            .forPlayer(playerUUID)
+            .set("rows", rows)
+            .build();
+
+        DogeGuiAPI.get().openGui("quest_list", playerRef, store, context);
+    }
+
+    // ── Register GUI configs with DogeGui ─────────────────────────────────────
+
+    private void registerGuis() {
+        DogeGuiPlugin plugin = DogeGuiPlugin.getInstance();
+        plugin.getGuiRegistry().register("quest_accept", buildAcceptGui());
+        plugin.getGuiRegistry().register("quest_list", buildListGui());
+    }
+
+    private void registerActions() {
+        DogeGuiAPI.get().registerAction("dogequests:accept", (playerRef, context) -> {
+            String questId = context.getString("quest_id", null);
+            if (questId == null) return ActionResult.failure("Unknown quest.");
+
+            UUID playerUUID = context.getPlayerUuid();
+            if (playerUUID == null) return ActionResult.failure("Unknown player.");
+
+            Quest quest = quests.stream()
+                .filter(q -> q.getId().equals(questId))
+                .findFirst()
+                .orElse(null);
+            if (quest == null) return ActionResult.failure("Quest not found: " + questId);
+
+            acceptStore.accept(playerUUID, questId);
+            QuestSoundPlayer.playAccept(playerRef);
+
+            return ActionResult.successAndClose("Quest accepted!");
+        });
+    }
+
+    // ── GUI config builders ───────────────────────────────────────────────────
+
+    private GuiConfig buildAcceptGui() {
+        return new GuiConfig(
+            "quest_accept",
+            "{quest_id}",
+            "default",
+            480, 380,
+            new ContainerConfig(null, null,
+                Map.of("padding", "15", "layout-mode", "top"),
+                List.of(
+                    new TextConfig(null, "{quest_id}",
+                        Map.of("font-size", "22", "color", "#FFAA00")),
+                    new TextConfig(null, "Type: {quest_type}",
+                        Map.of("font-size", "13", "color", "#AAAAAA")),
+                    new SpacerConfig(null, 12, null),
+
+                    new TextConfig(null, "Objectives:",
+                        Map.of("font-size", "15", "color", "#FFFFFF")),
+                    new ForeachConfig(null, "objectives", "obj", null,
+                        new TextConfig(null, "{obj.text}",
+                            Map.of("font-size", "13", "color", "#AAAAAA"))
+                    ),
+                    new SpacerConfig(null, 10, null),
+
+                    new TextConfig(null, "Rewards:",
+                        Map.of("font-size", "15", "color", "#FFFFFF")),
+                    new ForeachConfig(null, "rewards", "reward", null,
+                        new TextConfig(null, "{reward.text}",
+                            Map.of("font-size", "13", "color", "#55FF55"))
+                    ),
+                    new SpacerConfig(null, 20, null),
+
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "45", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("accept-btn", "✓  Accept Quest", null, null, true,
+                                Map.of("flex-weight", "1", "margin-right", "8"),
+                                List.of(new ButtonConfig.CallbackAction("dogequests:accept"))
+                            ),
+                            new ButtonConfig("close-btn", "✗  Close", null, null, true,
+                                Map.of("flex-weight", "1"),
+                                List.of()
+                            )
+                        )
+                    )
+                )
+            )
+        );
+    }
+
+    private GuiConfig buildListGui() {
+        return new GuiConfig(
+            "quest_list",
+            "Your Quests",
+            "default",
+            520, 480,
+            new ContainerConfig(null, null,
+                Map.of("padding", "15", "layout-mode", "top"),
+                List.of(
+                    new TextConfig(null, "Active Quests",
+                        Map.of("font-size", "20", "color", "#FFAA00")),
+                    new SpacerConfig(null, 8, null),
+
+                    new ContainerConfig("quests-list", null,
+                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
+                        List.of(
+                            new ForeachConfig(null, "rows", "row", null,
+                                new TextConfig(null, "{row.text}",
+                                    Map.of("font-size", "13", "color", "{row.color}"))
+                            )
+                        )
+                    ),
+
+                    new SpacerConfig(null, 8, null),
+                    new ButtonConfig("close-btn", "Close", null, null, true,
+                        Map.of("anchor-height", "40"),
+                        List.of()
+                    )
+                )
+            )
+        );
+    }
+}

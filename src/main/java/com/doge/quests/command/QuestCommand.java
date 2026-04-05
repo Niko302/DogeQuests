@@ -1,5 +1,6 @@
 package com.doge.quests.command;
 
+import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
@@ -21,19 +22,22 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * /quest — lists all quests the player has accepted that are not yet claimed.
+ * /quest — opens the quest list GUI (or sends chat output if DogeGui is not installed).
  */
 public class QuestCommand extends AbstractPlayerCommand {
 
     private final List<Quest> quests;
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
+    private final QuestGuiManager guiManager;
 
-    public QuestCommand(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
+    public QuestCommand(List<Quest> quests, ProgressTracker progressTracker,
+                        QuestAcceptStore acceptStore, QuestGuiManager guiManager) {
         super("quest", "View your active quests");
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
+        this.guiManager = guiManager;
         this.addAliases("quests");
     }
 
@@ -44,6 +48,12 @@ public class QuestCommand extends AbstractPlayerCommand {
                            @Nonnull PlayerRef playerRef,
                            @Nonnull World world) {
 
+        if (guiManager.isAvailable()) {
+            guiManager.openQuestListGui(playerRef, store);
+            return;
+        }
+
+        // Chat fallback when DogeGui is not installed
         UUID playerUUID = playerRef.getUuid();
         Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
 
@@ -61,15 +71,14 @@ public class QuestCommand extends AbstractPlayerCommand {
 
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
-            Color headerColor = complete ? Color.GREEN : new Color(0xFFAA00);
-            String completeSuffix = complete ? " [COMPLETE - find the NPC!]" : "";
-            playerRef.sendMessage(Message.raw("[" + quest.getId() + "]" + completeSuffix).color(headerColor));
+            playerRef.sendMessage(Message.raw(
+                "[" + quest.getId() + "]" + (complete ? " [COMPLETE - find the NPC!]" : ""))
+                .color(complete ? Color.GREEN : new Color(0xFFAA00)));
 
             for (QuestObjective obj : quest.getObjectives()) {
                 int current = quest.getType() == QuestType.GLOBAL
                     ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                     : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
-
                 boolean done = current >= obj.getAmount();
                 playerRef.sendMessage(
                     Message.raw("  - " + obj.getDescription() + ": " + current + " / " + obj.getAmount())

@@ -1,5 +1,6 @@
 package com.doge.quests.npc;
 
+import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
@@ -9,15 +10,16 @@ import com.doge.quests.sound.QuestSoundPlayer;
 import com.electro.hycitizens.HyCitizensPlugin;
 import com.electro.hycitizens.models.CitizenData;
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
+import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.plugin.PluginManager;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import java.awt.Color;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -26,7 +28,8 @@ import java.util.UUID;
  * <p>On interact:
  * <ol>
  *   <li>If the player has an active binding session, link this citizen to the quest.</li>
- *   <li>Otherwise, if this citizen is linked to a quest, show the player their progress.</li>
+ *   <li>If DogeGui is available: show quest accept GUI (first time) or quest list GUI (returning).</li>
+ *   <li>Fallback: send progress via chat if DogeGui is not installed.</li>
  * </ol>
  *
  * <p>Does nothing if HyCitizens is not installed.
@@ -37,11 +40,11 @@ public class NpcInteractionHandler {
                                  NpcLinkStore linkStore,
                                  ProgressTracker progressTracker,
                                  QuestAcceptStore acceptStore,
+                                 QuestGuiManager guiManager,
                                  List<Quest> quests) {
 
         PluginIdentifier hyCitizensId = new PluginIdentifier("com.electro", "HyCitizens");
         if (PluginManager.get().getPlugin(hyCitizensId) == null) {
-            // HyCitizens not installed — NPC linking unavailable
             return;
         }
 
@@ -55,17 +58,15 @@ public class NpcInteractionHandler {
             if (session != null) {
                 linkStore.link(citizen.getId(), session.quest.getId());
                 bindManager.completeBinding(playerUUID);
-
                 citizen.setForceFKeyInteractionText(true);
                 refreshCitizen(citizen);
-
                 playerRef.sendMessage(
                     Message.raw("Linked NPC \"" + citizen.getName() + "\" to quest \"" + session.quest.getId() + "\".")
                            .color(Color.GREEN));
                 return;
             }
 
-            // ── Normal interact: accept quest or show progress ────────────────
+            // ── Normal interact: accept or show progress ──────────────────────
             String questId = linkStore.getQuestId(citizen.getId());
             if (questId == null) return;
 
@@ -75,64 +76,70 @@ public class NpcInteractionHandler {
                 .orElse(null);
             if (quest == null) return;
 
+            // Get store from the NPC's entity ref (same world as the player)
+            var citizenRef = citizen.getNpcRef();
+            Store<EntityStore> store = (citizenRef != null && citizenRef.isValid())
+                ? citizenRef.getStore() : null;
+
             if (!acceptStore.hasAccepted(playerUUID, quest.getId())) {
-                acceptStore.accept(playerUUID, quest.getId());
-                QuestSoundPlayer.playAccept(playerRef);
-                sendAcceptMessage(playerRef, quest);
+                // First time: show accept GUI (or chat fallback)
+                if (guiManager.isAvailable() && store != null) {
+                    guiManager.openAcceptGui(playerRef, store, quest);
+                } else {
+                    QuestSoundPlayer.playAccept(playerRef);
+                    acceptStore.accept(playerUUID, quest.getId());
+                    sendAcceptMessage(playerRef, quest);
+                }
             } else {
-                sendProgressMessage(playerRef, quest, progressTracker, acceptStore, playerUUID);
+                // Returning: check for reward, then show progress GUI
+                boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
+                boolean claimed  = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
+
+                if (complete && !claimed) {
+                    progressTracker.markRewardClaimed(quest.getId(), playerUUID);
+                    QuestSoundPlayer.playComplete(playerRef);
+                    playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
+                    // TODO: execute quest.getRewardCommands() via server command dispatcher
+                }
+
+                if (guiManager.isAvailable() && store != null) {
+                    guiManager.openQuestListGui(playerRef, store);
+                } else {
+                    sendProgressMessage(playerRef, quest, progressTracker, playerUUID);
+                }
             }
         });
     }
+
+    // ── Chat fallbacks (used when DogeGui is not installed) ───────────────────
 
     private void sendAcceptMessage(PlayerRef playerRef, Quest quest) {
         playerRef.sendMessage(Message.raw("=== Quest Accepted: " + quest.getId() + " ===").color(new Color(0xFFAA00)));
         playerRef.sendMessage(Message.raw("Objectives:").color(Color.LIGHT_GRAY));
         for (QuestObjective obj : quest.getObjectives()) {
             playerRef.sendMessage(
-                Message.raw("  - " + obj.getDescription() + ": 0 / " + obj.getAmount())
-                       .color(Color.GRAY));
+                Message.raw("  - " + obj.getDescription() + ": 0 / " + obj.getAmount()).color(Color.GRAY));
         }
         playerRef.sendMessage(Message.raw("Come back when you're done to claim your reward!").color(Color.LIGHT_GRAY));
     }
 
     private void sendProgressMessage(PlayerRef playerRef, Quest quest,
-                                     ProgressTracker progressTracker,
-                                     QuestAcceptStore acceptStore,
-                                     UUID playerUUID) {
+                                     ProgressTracker progressTracker, UUID playerUUID) {
         playerRef.sendMessage(Message.raw("=== " + quest.getId() + " ===").color(new Color(0xFFAA00)));
-
         for (QuestObjective obj : quest.getObjectives()) {
             int current = quest.getType() == QuestType.GLOBAL
                 ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                 : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
-
             boolean done = current >= obj.getAmount();
             playerRef.sendMessage(
                 Message.raw("- " + obj.getDescription() + ": " + current + " / " + obj.getAmount())
                        .color(done ? Color.GREEN : Color.GRAY));
         }
-
         if (quest.getType() == QuestType.GLOBAL) {
             int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
             playerRef.sendMessage(
                 Message.raw("Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
                        .color(Color.LIGHT_GRAY));
-        }
-
-        boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
-        boolean claimed = progressTracker.hasClaimedReward(quest.getId(), playerUUID);
-
-        if (claimed) {
-            playerRef.sendMessage(Message.raw("[Reward already claimed]").color(Color.GREEN));
-        } else if (complete) {
-            progressTracker.markRewardClaimed(quest.getId(), playerUUID);
-            QuestSoundPlayer.playComplete(playerRef);
-            playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
-            // TODO: execute quest.getRewardCommands() via server command dispatcher
-            // e.g. for each cmd: Server.get().dispatchCommand(cmd.replace("%player%", playerRef.getUsername()))
-        } else {
-            playerRef.sendMessage(Message.raw("Keep going!").color(Color.GRAY));
         }
     }
 

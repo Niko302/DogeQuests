@@ -2,6 +2,7 @@ package com.doge.quests;
 
 import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
+import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.listener.BreakBlockListener;
@@ -27,6 +28,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
+    private QuestGuiManager guiManager;
     private ActionDispatcher dispatcher;
     private NpcBindManager npcBindManager;
     private NpcLinkStore npcLinkStore;
@@ -71,14 +73,17 @@ public class DogeQuestsPlugin extends JavaPlugin {
         // Player-level events
         this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));
 
+        // GUI integration (no-op if DogeGui not installed)
+        guiManager = new QuestGuiManager(quests, progressTracker, acceptStore);
+
         // NPC interaction via HyCitizens (no-op if HyCitizens not installed)
-        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore, quests);
+        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore, guiManager, quests);
 
         // Commands
         this.getCommandRegistry().registerCommand(
             new DogeQuestsCommand(quests, progressTracker, npcBindManager, npcLinkStore));
         this.getCommandRegistry().registerCommand(
-            new QuestCommand(quests, progressTracker, acceptStore));
+            new QuestCommand(quests, progressTracker, acceptStore, guiManager));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }

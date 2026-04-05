@@ -5,6 +5,7 @@ import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
+import com.doge.quests.sound.QuestSoundPlayer;
 import com.electro.hycitizens.HyCitizensPlugin;
 import com.electro.hycitizens.models.CitizenData;
 import com.hypixel.hytale.common.plugin.PluginIdentifier;
@@ -76,6 +77,7 @@ public class NpcInteractionHandler {
 
             if (!acceptStore.hasAccepted(playerUUID, quest.getId())) {
                 acceptStore.accept(playerUUID, quest.getId());
+                QuestSoundPlayer.playAccept(playerRef);
                 sendAcceptMessage(playerRef, quest);
             } else {
                 sendProgressMessage(playerRef, quest, progressTracker, acceptStore, playerUUID);
@@ -125,6 +127,7 @@ public class NpcInteractionHandler {
             playerRef.sendMessage(Message.raw("[Reward already claimed]").color(Color.GREEN));
         } else if (complete) {
             progressTracker.markRewardClaimed(quest.getId(), playerUUID);
+            QuestSoundPlayer.playComplete(playerRef);
             playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
             // TODO: execute quest.getRewardCommands() via server command dispatcher
             // e.g. for each cmd: Server.get().dispatchCommand(cmd.replace("%player%", playerRef.getUsername()))

@@ -1,0 +1,15 @@
+{
+  "Layers": [
+    {
+      "Files": [
+        "Sounds/DogeQuests/quest_complete.ogg"
+      ],
+      "Volume": 0,
+      "Looping": false
+    }
+  ],
+  "Volume": 0,
+  "Pitch": 0,
+  "MaxDistance": 5,
+  "StartAttenuationDistance": 1
+}

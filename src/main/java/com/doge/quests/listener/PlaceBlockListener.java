@@ -1,0 +1,46 @@
+package com.doge.quests.listener;
+
+import com.doge.quests.dispatcher.ActionDispatcher;
+import com.doge.quests.model.QuestAction;
+import com.hypixel.hytale.component.ArchetypeChunk;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.server.core.event.events.ecs.PlaceBlockEvent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+
+/**
+ * Fires on every block placement. The target used for quest matching is the
+ * item ID from the player's hand (the item that became the placed block).
+ */
+public class PlaceBlockListener extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
+
+    private final ActionDispatcher dispatcher;
+
+    public PlaceBlockListener(ActionDispatcher dispatcher) {
+        super(PlaceBlockEvent.class);
+        this.dispatcher = dispatcher;
+    }
+
+    @Override
+    public Query<EntityStore> getQuery() {
+        return Query.any();
+    }
+
+    @Override
+    public void handle(int entityIndex,
+                       ArchetypeChunk<EntityStore> chunk,
+                       Store<EntityStore> store,
+                       CommandBuffer<EntityStore> buffer,
+                       PlaceBlockEvent event) {
+        PlayerRef playerRef = chunk.getComponent(entityIndex, PlayerRef.getComponentType());
+        if (playerRef == null) return;
+
+        if (event.getItemInHand() == null || event.getItemInHand().isEmpty()) return;
+
+        String itemId = event.getItemInHand().getItemId();
+        dispatcher.dispatch(playerRef.getUuid(), QuestAction.PLACE, itemId);
+    }
+}

@@ -158,6 +158,18 @@ public class QuestGuiManager {
                 rows.add(contribRow);
             }
 
+            // Reward rows
+            Map<String, Object> rewardHeader = new HashMap<>();
+            rewardHeader.put("text", "  Rewards:");
+            rewardHeader.put("color", "#FFFFFF");
+            rows.add(rewardHeader);
+            for (QuestReward r : quest.getRewards()) {
+                Map<String, Object> rewardRow = new HashMap<>();
+                rewardRow.put("text", "    * " + r.getDisplay());
+                rewardRow.put("color", "#55FF55");
+                rows.add(rewardRow);
+            }
+
             // Spacer between quests
             Map<String, Object> spacer = new HashMap<>();
             spacer.put("text", " ");

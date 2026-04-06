@@ -3,6 +3,7 @@ package com.doge.quests.command;
 import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
+import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
@@ -90,6 +91,11 @@ public class QuestCommand extends AbstractPlayerCommand {
                 playerRef.sendMessage(
                     Message.raw("  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
                            .color(Color.LIGHT_GRAY));
+            }
+
+            playerRef.sendMessage(Message.raw("  Rewards:").color(Color.WHITE));
+            for (QuestReward r : quest.getRewards()) {
+                playerRef.sendMessage(Message.raw("    - " + r.getDisplay()).color(Color.GREEN));
             }
         }
     }

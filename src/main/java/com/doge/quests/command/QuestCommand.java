@@ -77,9 +77,6 @@ public class QuestCommand extends AbstractPlayerCommand {
             playerRef.sendMessage(Message.raw(quest.getDisplayName())
                 .color(new Color(Integer.parseInt(quest.getNameColor().substring(1), 16))));
 
-            // Type
-            playerRef.sendMessage(Message.raw(quest.getType().toString()).color(Color.DARK_GRAY));
-
             // Complete notice
             if (complete) {
                 playerRef.sendMessage(Message.raw("  Return to the NPC to claim your reward!").color(Color.GREEN));

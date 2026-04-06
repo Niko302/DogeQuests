@@ -2,6 +2,8 @@ quest:
   id: shared_cause
   name: "The Shared Cause"
   name-color: "#FF55FF"
+  npc-name: "Elder Mirva"
+  description: "Our village needs 50 stones to repair the old wall before winter. This is a task for everyone — no single person can do it alone. Contribute at least 5 stones and you will be remembered as one who answered the call."
   type: GLOBAL
   participation-min: 5
 
@@ -11,7 +13,7 @@ quest:
       amount: 50
 
 rewards:
-  - command: "give %player% Ingridient_Poop --quantity=1"
-    display: "1x Special Ingredient"
+  - command: "give %player% ingredient_poop --quantity=1"
+    display: "1x Poop"
   - command: "eco give 1 %player%"
-    display: "1 Coin"
+    display: "1$"

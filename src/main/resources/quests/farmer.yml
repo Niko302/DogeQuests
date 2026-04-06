@@ -2,6 +2,8 @@ quest:
   id: farmer
   name: "The Farmer's Work"
   name-color: "#55FF55"
+  npc-name: "Farmer Elda"
+  description: "The rain hasn't stopped in weeks and my fields are a mess. I haven't been able to plant a single seed. Could you place 5 wheat seeds for me? My family is counting on this harvest."
   type: INDIVIDUAL
 
   objectives:
@@ -10,7 +12,7 @@ quest:
       amount: 5
 
 rewards:
-  - command: "give %player% Ingridient_Poop --quantity=1"
-    display: "1x Special Ingredient"
+  - command: "give %player% ingredient_poop --quantity=1"
+    display: "1x Poop"
   - command: "eco give 1 %player%"
-    display: "1 Coin"
+    display: "1$"

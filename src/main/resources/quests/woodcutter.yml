@@ -2,6 +2,8 @@ quest:
   id: woodcutter
   name: "Timber!"
   name-color: "#AA7722"
+  npc-name: "Woodcutter Bram"
+  description: "I haven't been able to cut down wood since I hurt my arm last winter. I need 10 pine logs and I can't do it myself. Help me out and I'll make it worth your while."
   type: INDIVIDUAL
 
   objectives:
@@ -10,7 +12,7 @@ quest:
       amount: 10
 
 rewards:
-  - command: "give %player% Ingridient_Poop --quantity=1"
-    display: "1x Special Ingredient"
+  - command: "give %player% ingredient_poop --quantity=1"
+    display: "1x Poop"
   - command: "eco give 1 %player%"
-    display: "1 Coin"
+    display: "1$"

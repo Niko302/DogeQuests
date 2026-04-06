@@ -92,6 +92,8 @@ public class QuestConfigLoader {
             String id = (String) questMap.get("id");
             String displayName = (String) questMap.get("name");
             String nameColor = (String) questMap.get("name-color");
+            String npcName = (String) questMap.get("npc-name");
+            String description = (String) questMap.get("description");
             String typeStr = (String) questMap.getOrDefault("type", "INDIVIDUAL");
             QuestType type = QuestType.valueOf(typeStr.toUpperCase());
             int participationMin = (int) questMap.getOrDefault("participation-min", 0);
@@ -131,7 +133,7 @@ public class QuestConfigLoader {
                 }
             }
 
-            return new Quest(id, displayName, nameColor, type, npcId, objectives, participationMin, rewards);
+            return new Quest(id, displayName, nameColor, npcName, description, type, npcId, objectives, participationMin, rewards);
         } catch (Exception e) {
             LOGGER.at(Level.SEVERE).log("DogeQuests: Failed to load " + file.getFileName() + ": " + e.getMessage());
             return null;

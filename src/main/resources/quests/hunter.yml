@@ -2,6 +2,8 @@ quest:
   id: hunter
   name: "The Hunt"
   name-color: "#FF5555"
+  npc-name: "Hunter Rask"
+  description: "Those goblin warriors have been terrorizing the outskirts of town for weeks. I've tried to stop them myself but there are too many. Take down 3 of them and you'll have my gratitude — and more."
   type: INDIVIDUAL
 
   objectives:
@@ -10,7 +12,7 @@ quest:
       amount: 3
 
 rewards:
-  - command: "give %player% Ingridient_Poop --quantity=1"
-    display: "1x Special Ingredient"
+  - command: "give %player% ingredient_poop --quantity=1"
+    display: "1x Poop"
   - command: "eco give 1 %player%"
-    display: "1 Coin"
+    display: "1$"

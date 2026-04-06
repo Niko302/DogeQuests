@@ -56,14 +56,14 @@ public class QuestGuiManager {
         List<Map<String, Object>> objectives = new ArrayList<>();
         for (QuestObjective obj : quest.getObjectives()) {
             Map<String, Object> o = new HashMap<>();
-            o.put("text", "  * " + obj.getDescription() + "  x" + obj.getAmount());
+            o.put("text", "  > " + obj.getDescription() + "  x" + obj.getAmount());
             objectives.add(o);
         }
 
         List<Map<String, Object>> rewards = new ArrayList<>();
         for (QuestReward r : quest.getRewards()) {
             Map<String, Object> row = new HashMap<>();
-            row.put("text", "  * " + r.getDisplay());
+            row.put("text", "  +  " + r.getDisplay());
             rewards.add(row);
         }
 
@@ -72,7 +72,8 @@ public class QuestGuiManager {
             .set("quest_id", quest.getId())
             .set("quest_display_name", quest.getDisplayName())
             .set("quest_name_color", quest.getNameColor())
-            .set("quest_type", quest.getType().toString())
+            .set("quest_npc_name", quest.getNpcName())
+            .set("quest_description", quest.getDescription())
             .set("objectives", objectives)
             .set("rewards", rewards)
             .build();
@@ -121,15 +122,12 @@ public class QuestGuiManager {
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
 
-            // Quest name — larger, bold via size
-            row(rows, quest.getDisplayName(), quest.getNameColor(), "16");
-
-            // Type tag — small, muted
-            row(rows, quest.getType().toString(), "#777777", "11");
+            // Quest name
+            row(rows, quest.getDisplayName(), quest.getNameColor(), "18");
 
             // Complete notice — right under name, before objectives
             if (complete) {
-                row(rows, "  Return to the NPC to claim your reward!", "#55FF55", "12");
+                row(rows, "  Return to the NPC to claim your reward!", "#55FF55", "14");
             }
 
             // Objectives
@@ -140,7 +138,7 @@ public class QuestGuiManager {
                 boolean done = current >= obj.getAmount();
                 row(rows,
                     "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
-                    done ? "#55FF55" : "#AAAAAA", "13");
+                    done ? "#55FF55" : "#AAAAAA", "15");
             }
 
             // Contribution row for GLOBAL quests
@@ -149,18 +147,18 @@ public class QuestGuiManager {
                 boolean contribDone = contribution >= quest.getParticipationMin();
                 row(rows,
                     "  > Your contribution:  " + contribution + " / " + quest.getParticipationMin(),
-                    contribDone ? "#55FF55" : "#AAAAAA", "13");
+                    contribDone ? "#55FF55" : "#AAAAAA", "15");
             }
 
             // Rewards section — separated by a blank line
             row(rows, " ", "#000000", "6");
-            row(rows, "  Rewards", "#BBBBBB", "12");
+            row(rows, "  Rewards", "#BBBBBB", "14");
             for (QuestReward r : quest.getRewards()) {
-                row(rows, "  +  " + r.getDisplay(), "#00FFFF", "13");
+                row(rows, "  +  " + r.getDisplay(), "#00FFFF", "15");
             }
 
             // Spacer between quests
-            row(rows, " ", "#000000", "8");
+            row(rows, " ", "#000000", "10");
         }
 
         if (rows.isEmpty()) {
@@ -263,31 +261,40 @@ public class QuestGuiManager {
     private GuiConfig buildAcceptGui() {
         return new GuiConfig(
             "quest_accept",
-            "Accept Quest",
+            "Quest",
             "default",
-            480, 400,
+            500, 460,
             new ContainerConfig(null, null,
-                Map.of("padding", "15", "layout-mode", "top"),
+                Map.of("padding", "18", "layout-mode", "top"),
                 List.of(
-                    new TextConfig(null, "{quest_display_name}",
-                        Map.of("font-size", "22", "color", "{quest_name_color}")),
-                    new TextConfig(null, "Type: {quest_type}",
-                        Map.of("font-size", "13", "color", "#AAAAAA")),
-                    new SpacerConfig(null, 12, null),
+                    // NPC name — who is giving the quest
+                    new TextConfig(null, "{quest_npc_name}",
+                        Map.of("font-size", "22", "color", "#FFFFFF")),
+                    new SpacerConfig(null, 4, null),
 
-                    new TextConfig(null, "Objectives:",
-                        Map.of("font-size", "15", "color", "#FFFFFF")),
-                    new ForeachConfig(null, "objectives", "obj", null,
-                        new TextConfig(null, "{obj.text}",
-                            Map.of("font-size", "13", "color", "#AAAAAA"))
-                    ),
+                    // Quest name in quest color
+                    new TextConfig(null, "{quest_display_name}",
+                        Map.of("font-size", "17", "color", "{quest_name_color}")),
                     new SpacerConfig(null, 10, null),
 
+                    // Description / backstory
+                    new TextConfig(null, "{quest_description}",
+                        Map.of("font-size", "14", "color", "#CCCCCC")),
+                    new SpacerConfig(null, 14, null),
+
+                    new TextConfig(null, "Objectives:",
+                        Map.of("font-size", "16", "color", "#FFFFFF")),
+                    new ForeachConfig(null, "objectives", "obj", null,
+                        new TextConfig(null, "{obj.text}",
+                            Map.of("font-size", "15", "color", "#AAAAAA"))
+                    ),
+                    new SpacerConfig(null, 12, null),
+
                     new TextConfig(null, "Rewards:",
-                        Map.of("font-size", "15", "color", "#FFFFFF")),
+                        Map.of("font-size", "16", "color", "#FFFFFF")),
                     new ForeachConfig(null, "rewards", "reward", null,
                         new TextConfig(null, "{reward.text}",
-                            Map.of("font-size", "13", "color", "#55FF55"))
+                            Map.of("font-size", "15", "color", "#00FFFF"))
                     ),
                     new SpacerConfig(null, 20, null),
 
@@ -314,21 +321,21 @@ public class QuestGuiManager {
             "quest_claim",
             "Quest Complete!",
             "default",
-            480, 360,
+            500, 360,
             new ContainerConfig(null, null,
-                Map.of("padding", "15", "layout-mode", "top"),
+                Map.of("padding", "18", "layout-mode", "top"),
                 List.of(
                     new TextConfig(null, "{quest_display_name}",
                         Map.of("font-size", "22", "color", "{quest_name_color}")),
                     new TextConfig(null, "Quest complete! Claim your reward below.",
-                        Map.of("font-size", "14", "color", "#55FF55")),
-                    new SpacerConfig(null, 12, null),
+                        Map.of("font-size", "16", "color", "#55FF55")),
+                    new SpacerConfig(null, 14, null),
 
                     new TextConfig(null, "Rewards:",
-                        Map.of("font-size", "15", "color", "#FFFFFF")),
+                        Map.of("font-size", "16", "color", "#FFFFFF")),
                     new ForeachConfig(null, "rewards", "reward", null,
                         new TextConfig(null, "{reward.text}",
-                            Map.of("font-size", "13", "color", "#55FF55"))
+                            Map.of("font-size", "15", "color", "#00FFFF"))
                     ),
                     new SpacerConfig(null, 20, null),
 
@@ -355,13 +362,13 @@ public class QuestGuiManager {
             "quest_list",
             "Your Quests",
             "default",
-            520, 480,
+            540, 520,
             new ContainerConfig(null, null,
-                Map.of("padding", "15", "layout-mode", "top"),
+                Map.of("padding", "18", "layout-mode", "top"),
                 List.of(
                     new TextConfig(null, "Active Quests",
-                        Map.of("font-size", "20", "color", "#FFAA00")),
-                    new SpacerConfig(null, 8, null),
+                        Map.of("font-size", "22", "color", "#FFAA00")),
+                    new SpacerConfig(null, 10, null),
 
                     new ContainerConfig("quests-list", null,
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),

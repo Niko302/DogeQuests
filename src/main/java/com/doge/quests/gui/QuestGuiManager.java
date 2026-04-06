@@ -402,7 +402,7 @@ public class QuestGuiManager {
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
                     new TextConfig(null, "Active Quests",
-                        Map.of("font-size", "24", "color", "#FFAA00")),
+                        Map.of("font-size", "24", "color", "#FFAA00", "text-align", "center")),
                     new SpacerConfig(null, 12, null),
 
                     new ContainerConfig("quests-list", null,

@@ -5,7 +5,7 @@ rotation:
 
 quests:
   - name: "Stone Foundations"
-    name-color: "#AAAAAA"
+    name-color: "#FFFFFF"
     description: "Builder Bella is laying foundations for new houses and needs a steady hand. Place 20 stone blocks to get the groundwork done."
     type: INDIVIDUAL
     objectives:

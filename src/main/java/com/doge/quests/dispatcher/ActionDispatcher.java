@@ -22,30 +22,43 @@ import java.util.logging.Level;
  * dispatcher immediately hands off processing to an async thread so the main
  * thread is never blocked by quest logic.
  *
- * <p>Objectives are indexed by action type on construction for O(1) lookup:
- * {@code Map<QuestAction, List<IndexEntry>>}
+ * <p>Objectives are indexed by action type for O(1) lookup. The index is held
+ * as a {@code volatile} reference so that {@link #rebuild} can atomically swap
+ * in a new index without blocking ongoing dispatches.
  */
 public class ActionDispatcher {
 
     private static final HytaleLogger LOGGER = HytaleLogger.getLogger().getSubLogger("DogeQuests");
 
-    /** Pre-built index: action → all objectives that care about it. */
-    private final Map<QuestAction, List<IndexEntry>> actionIndex = new EnumMap<>(QuestAction.class);
+    /** Volatile so that a rebuild swap is immediately visible to dispatching threads. */
+    private volatile Map<QuestAction, List<IndexEntry>> actionIndex;
+
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
 
     public ActionDispatcher(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
-        buildIndex(quests);
+        this.actionIndex = buildIndex(quests);
     }
 
     /** Dispatches a player action to async quest processing. Called from the main thread. */
     public void dispatch(UUID playerUUID, QuestAction action, String target) {
-        List<IndexEntry> entries = actionIndex.get(action);
+        Map<QuestAction, List<IndexEntry>> idx = actionIndex; // snapshot
+        List<IndexEntry> entries = idx.get(action);
         if (entries == null || entries.isEmpty()) return;
 
         CompletableFuture.runAsync(() -> processAction(playerUUID, action, target, entries));
+    }
+
+    /**
+     * Rebuilds the action index from the current quest list.
+     * Called by {@link com.doge.quests.rotation.QuestRotationManager} after each rotation.
+     * The swap is atomic from the perspective of dispatching threads.
+     */
+    public void rebuild(List<Quest> quests) {
+        this.actionIndex = buildIndex(quests);
+        LOGGER.at(Level.INFO).log("DogeQuests: Action index rebuilt (" + quests.size() + " quest(s)).");
     }
 
     private void processAction(UUID playerUUID, QuestAction action, String target, List<IndexEntry> entries) {
@@ -71,15 +84,17 @@ public class ActionDispatcher {
         }
     }
 
-    private void buildIndex(List<Quest> quests) {
+    private static Map<QuestAction, List<IndexEntry>> buildIndex(List<Quest> quests) {
+        Map<QuestAction, List<IndexEntry>> index = new EnumMap<>(QuestAction.class);
         for (QuestAction action : QuestAction.values()) {
-            actionIndex.put(action, new ArrayList<>());
+            index.put(action, new ArrayList<>());
         }
         for (Quest quest : quests) {
             for (QuestObjective obj : quest.getObjectives()) {
-                actionIndex.get(obj.getAction()).add(new IndexEntry(quest, obj));
+                index.get(obj.getAction()).add(new IndexEntry(quest, obj));
             }
         }
+        return index;
     }
 
     private record IndexEntry(Quest quest, QuestObjective objective) {}

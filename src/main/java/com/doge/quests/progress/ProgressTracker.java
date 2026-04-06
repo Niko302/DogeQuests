@@ -147,6 +147,14 @@ public class ProgressTracker {
         claimedRewards.values().forEach(claimed -> claimed.remove(player));
     }
 
+    /** Resets all progress for a quest (used on rotation). Clears every player's data for this quest ID. */
+    public void resetQuest(String questId) {
+        individualProgress.values().forEach(byQuest -> byQuest.remove(questId));
+        globalProgress.remove(questId);
+        participation.remove(questId);
+        claimedRewards.remove(questId);
+    }
+
     // ── Persistence ───────────────────────────────────────────────────────────
 
     @SuppressWarnings("unchecked")

@@ -1,18 +1,89 @@
-quest:
-  id: farmer
-  name: "The Farmer's Work"
-  name-color: "#55FF55"
-  npc-name: "Farmer Elda"
-  description: "The rain hasn't stopped in weeks and my fields are a mess. I haven't been able to plant a single seed. Could you place 5 wheat seeds for me? My family is counting on this harvest."
-  type: INDIVIDUAL
+rotation:
+  base-id: farmer
+  npc-name: "Farmer Jane"
+  weekly: false
 
-  objectives:
-    - action: place
-      target: wheat_seeds
-      amount: 5
+quests:
+  - name: "Wheat Planting Season"
+    name-color: "#AAFFAA"
+    description: "The rain finally stopped! Farmer Jane needs help getting the fields ready. Plant 15 wheat seeds before the season passes."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_wheat
+        amount: 15
+    rewards:
+      - command: "eco give 10 %player%"
+        display: "10 coins"
 
-rewards:
-  - command: "give %player% ingredient_poop --quantity=1"
-    display: "1x Poop"
-  - command: "eco give 1 %player%"
-    display: "1$"
+  - name: "The Carrot Patch"
+    name-color: "#FFAA55"
+    description: "The carrot supply is running low and the village cook is getting nervous. Plant 20 carrot seeds in the fields for Farmer Jane."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_carrot
+        amount: 20
+    rewards:
+      - command: "eco give 12 %player%"
+        display: "12 coins"
+
+  - name: "Corn for the Feast"
+    name-color: "#FFFF55"
+    description: "A big celebration is coming up and Farmer Jane needs corn for the feast. Get out there and plant 15 corn seeds today!"
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_corn
+        amount: 15
+    rewards:
+      - command: "eco give 10 %player%"
+        display: "10 coins"
+
+  - name: "Chilli Challenge"
+    name-color: "#FF5555"
+    description: "Farmer Jane wants to make her famous spicy stew for the harvest festival. Help her plant 20 chilli seeds in the south fields."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_chilli
+        amount: 20
+    rewards:
+      - command: "eco give 14 %player%"
+        display: "14 coins"
+
+  - name: "Cauliflower Care"
+    name-color: "#AAAAFF"
+    description: "The village healers are asking for cauliflower for their remedies. Plant 15 cauliflower seeds for Farmer Jane and everyone will be grateful."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_cauliflower
+        amount: 15
+    rewards:
+      - command: "eco give 10 %player%"
+        display: "10 coins"
+
+  - name: "Aubergine Season"
+    name-color: "#AA55AA"
+    description: "Farmer Jane's prized aubergine crop is behind schedule. Sow 20 aubergine seeds and she'll reward you generously."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_aubergine
+        amount: 20
+    rewards:
+      - command: "eco give 14 %player%"
+        display: "14 coins"
+
+  - name: "Berry Harvest Prep"
+    name-color: "#FF55FF"
+    description: "Berry season is almost here! Farmer Jane needs 15 berry seeds planted before the first frost arrives. Will you help?"
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: plant_seeds_berry
+        amount: 15
+    rewards:
+      - command: "eco give 12 %player%"
+        display: "12 coins"

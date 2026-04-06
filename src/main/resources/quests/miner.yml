@@ -1,18 +1,89 @@
-quest:
-  id: miner
-  name: "The Miner's Task"
-  name-color: "#FFFF55"
-  npc-name: "Old Miner Gord"
-  description: "My back's given out and I can't swing a pickaxe anymore... I need someone to break 10 stones for me. It would mean the world to an old miner like me."
-  type: INDIVIDUAL
+rotation:
+  base-id: miner
+  npc-name: "Miner Mike"
+  weekly: false
 
-  objectives:
-    - action: break
-      target: rock_stone
-      amount: 10
+quests:
+  - name: "Stone Clearing"
+    name-color: "#AAAAAA"
+    description: "Miner Mike needs the tunnel entrance cleared out. Break 20 stone blocks to open up the passage."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: rock_stone
+        amount: 20
+    rewards:
+      - command: "eco give 10 %player%"
+        display: "10 coins"
 
-rewards:
-  - command: "give %player% ingredient_poop --quantity=1"
-    display: "1x Poop"
-  - command: "eco give 1 %player%"
-    display: "1$"
+  - name: "Copper Rush"
+    name-color: "#FF8855"
+    description: "Miner Mike spotted a copper vein but can't reach it alone. Break 10 copper ore blocks and split the profit!"
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_copper_stone
+        amount: 10
+    rewards:
+      - command: "eco give 18 %player%"
+        display: "18 coins"
+
+  - name: "Iron Will"
+    name-color: "#CCCCCC"
+    description: "The blacksmith is desperate for iron and Miner Mike needs a strong hand. Break 10 iron ore blocks from the deep tunnels."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_iron_stone
+        amount: 10
+    rewards:
+      - command: "eco give 20 %player%"
+        display: "20 coins"
+
+  - name: "Shale Clearance"
+    name-color: "#887766"
+    description: "Miner Mike found a promising new shaft but shale is blocking the way. Break 20 shale blocks to push deeper."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: rock_shale
+        amount: 20
+    rewards:
+      - command: "eco give 12 %player%"
+        display: "12 coins"
+
+  - name: "Silver Seeker"
+    name-color: "#DDDDFF"
+    description: "Miner Mike has a nose for silver and needs your pick arm. Break 8 silver ore blocks — these veins don't come easy."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_silver_stone
+        amount: 8
+    rewards:
+      - command: "eco give 28 %player%"
+        display: "28 coins"
+
+  - name: "Basalt Blasting"
+    name-color: "#665555"
+    description: "Miner Mike is expanding the mine into basalt country. Break 20 basalt blocks to forge a new path underground."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: rock_basalt
+        amount: 20
+    rewards:
+      - command: "eco give 14 %player%"
+        display: "14 coins"
+
+  - name: "Gold Fever"
+    name-color: "#FFFF55"
+    description: "Miner Mike struck a gold vein deep in the mountain! Break 5 gold ore blocks and you'll both be rich. Grab your pickaxe!"
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_gold_stone
+        amount: 5
+    rewards:
+      - command: "eco give 40 %player%"
+        display: "40 coins"

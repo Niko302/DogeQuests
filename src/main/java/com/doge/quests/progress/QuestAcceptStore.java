@@ -61,6 +61,11 @@ public class QuestAcceptStore {
         acceptedQuests.remove(player);
     }
 
+    /** Removes every player's acceptance record for one quest (used on rotation). */
+    public void resetQuest(String questId) {
+        acceptedQuests.values().forEach(quests -> quests.remove(questId));
+    }
+
     @SuppressWarnings("unchecked")
     public void load() {
         Path file = dataDir.resolve("accepted_quests.json");

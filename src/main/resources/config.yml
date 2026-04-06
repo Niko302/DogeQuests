@@ -1,0 +1,6 @@
+# DogeQuests rotation configuration
+# How many hours each daily quest group stays active before rotating to the next quest
+daily-rotation-hours: 24
+
+# How many hours the weekly shared quest (Rewardo) stays active before rotating
+weekly-rotation-hours: 168

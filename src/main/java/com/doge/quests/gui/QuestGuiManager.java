@@ -85,7 +85,7 @@ public class QuestGuiManager {
             .set("rewards", rewards)
             .build();
 
-        DogeGuiAPI.get().openGui("quest_accept", playerRef, store, context);
+        DogeGuiAPI.get().openGui("quest_accept_" + quest.getId(), playerRef, store, context);
     }
 
     // ── Open: quest claim GUI (NPC interact when quest is complete) ───────────
@@ -141,7 +141,7 @@ public class QuestGuiManager {
 
             // Complete notice
             if (complete) {
-                row(rows, "  Return to the NPC to claim your reward!", "#55FF55", "16");
+                row(rows, "  Return to " + quest.getNpcName() + " to claim your reward!", "#55FF55", "16");
             }
 
             // Objectives
@@ -234,7 +234,10 @@ public class QuestGuiManager {
 
     private void registerGuis() {
         DogeGuiPlugin plugin = DogeGuiPlugin.getInstance();
-        plugin.getGuiRegistry().register("quest_accept", buildAcceptGui());
+        // One accept GUI per quest so the NPC name can appear in the title bar
+        for (Quest quest : quests) {
+            plugin.getGuiRegistry().register("quest_accept_" + quest.getId(), buildAcceptGui(quest));
+        }
         plugin.getGuiRegistry().register("quest_claim", buildClaimGui());
         plugin.getGuiRegistry().register("quest_list", buildListGui());
     }
@@ -291,24 +294,19 @@ public class QuestGuiManager {
 
     // ── GUI config builders ───────────────────────────────────────────────────
 
-    private GuiConfig buildAcceptGui() {
+    private GuiConfig buildAcceptGui(Quest quest) {
         return new GuiConfig(
-            "quest_accept",
-            "Quest",
+            "quest_accept_" + quest.getId(),
+            quest.getNpcName() + " (Quest)",
             "default",
             520, 520,
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // NPC name
-                    new TextConfig(null, "{quest_npc_name}",
-                        Map.of("font-size", "24", "color", "#FFFFFF")),
-                    new SpacerConfig(null, 4, null),
-
                     // Quest name
                     new TextConfig(null, "{quest_display_name}",
-                        Map.of("font-size", "19", "color", "{quest_name_color}")),
-                    new SpacerConfig(null, 12, null),
+                        Map.of("font-size", "22", "color", "{quest_name_color}")),
+                    new SpacerConfig(null, 10, null),
 
                     // Description — wrapped lines
                     new ForeachConfig(null, "description_lines", "dl", null,

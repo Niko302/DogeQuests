@@ -68,7 +68,7 @@ public class QuestGuiManager {
         }
 
         List<Map<String, Object>> descLines = new ArrayList<>();
-        for (String line : wrapText(quest.getDescription(), 52)) {
+        for (String line : wrapText(quest.getDescription(), 65)) {
             Map<String, Object> l = new HashMap<>();
             l.put("text", line);
             descLines.add(l);
@@ -134,7 +134,7 @@ public class QuestGuiManager {
 
             // Description — wrapped
             if (!quest.getDescription().isEmpty()) {
-                for (String line : wrapText(quest.getDescription(), 52)) {
+                for (String line : wrapText(quest.getDescription(), 65)) {
                     row(rows, "  " + line, "#BBBBBB", "16");
                 }
             }
@@ -152,7 +152,7 @@ public class QuestGuiManager {
                 boolean done = current >= obj.getAmount();
                 row(rows,
                     "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
-                    done ? "#55FF55" : "#AAAAAA", "17");
+                    done ? "#55FF55" : "#FFFFFF", "17");
             }
 
             // Contribution row for GLOBAL quests
@@ -321,7 +321,7 @@ public class QuestGuiManager {
                         Map.of("font-size", "18", "color", "#FFFFFF")),
                     new ForeachConfig(null, "objectives", "obj", null,
                         new TextConfig(null, "{obj.text}",
-                            Map.of("font-size", "17", "color", "#AAAAAA"))
+                            Map.of("font-size", "17", "color", "#FFFFFF"))
                     ),
                     new SpacerConfig(null, 14, null),
 

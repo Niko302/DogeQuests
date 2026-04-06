@@ -8,6 +8,7 @@ import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.sound.QuestSoundPlayer;
 import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.server.core.command.system.CommandManager;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.niko.dogegui.DogeGuiPlugin;
@@ -179,6 +180,16 @@ public class QuestGuiManager {
         DogeGuiAPI.get().openGui("quest_list", playerRef, store, context);
     }
 
+    // ── Reward execution ──────────────────────────────────────────────────────
+
+    public static void executeRewards(PlayerRef playerRef, Quest quest) {
+        String username = playerRef.getUsername();
+        for (QuestReward reward : quest.getRewards()) {
+            String cmd = reward.getCommand().replace("%player%", username);
+            CommandManager.get().handleCommand(playerRef, cmd);
+        }
+    }
+
     // ── Register GUI configs with DogeGui ─────────────────────────────────────
 
     private void registerGuis() {
@@ -232,7 +243,7 @@ public class QuestGuiManager {
 
             progressTracker.markRewardClaimed(quest.getId(), playerUUID);
             QuestSoundPlayer.playComplete(playerRef);
-            // TODO: execute reward commands via server command dispatcher
+            executeRewards(playerRef, quest);
 
             return ActionResult.successAndClose("Reward claimed!");
         });

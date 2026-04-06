@@ -2,6 +2,7 @@ package com.doge.quests.npc;
 
 import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.model.Quest;
+import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
@@ -101,8 +102,8 @@ public class NpcInteractionHandler {
                     } else {
                         progressTracker.markRewardClaimed(quest.getId(), playerUUID);
                         QuestSoundPlayer.playComplete(playerRef);
-                        playerRef.sendMessage(Message.raw("Quest complete! Reward granted.").color(Color.GREEN));
-                        // TODO: execute quest.getRewards() commands via server command dispatcher
+                        QuestGuiManager.executeRewards(playerRef, quest);
+                        playerRef.sendMessage(Message.raw("Quest complete! Rewards granted.").color(Color.GREEN));
                     }
                 } else {
                     // Show quest progress

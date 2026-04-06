@@ -121,65 +121,52 @@ public class QuestGuiManager {
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
 
-            // Quest header row
-            Map<String, Object> header = new HashMap<>();
-            header.put("text", quest.getDisplayName() + "  (" + quest.getType() + ")");
-            header.put("color", complete ? "#55FF55" : quest.getNameColor());
-            rows.add(header);
+            // Quest name — larger, bold via size
+            row(rows, quest.getDisplayName(), quest.getNameColor(), "16");
 
-            // Complete status row
+            // Type tag — small, muted
+            row(rows, quest.getType().toString(), "#777777", "11");
+
+            // Complete notice — right under name, before objectives
             if (complete) {
-                Map<String, Object> status = new HashMap<>();
-                status.put("text", "  Return to the NPC to claim your reward!");
-                status.put("color", "#55FF55");
-                rows.add(status);
+                row(rows, "  Return to the NPC to claim your reward!", "#55FF55", "12");
             }
 
-            // Objective rows
+            // Objectives
             for (QuestObjective obj : quest.getObjectives()) {
                 int current = quest.getType() == QuestType.GLOBAL
                     ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                     : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
                 boolean done = current >= obj.getAmount();
-
-                Map<String, Object> objRow = new HashMap<>();
-                objRow.put("text", "  * " + obj.getDescription() + ": " + current + " / " + obj.getAmount());
-                objRow.put("color", done ? "#55FF55" : "#AAAAAA");
-                rows.add(objRow);
+                row(rows,
+                    "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
+                    done ? "#55FF55" : "#AAAAAA", "13");
             }
 
             // Contribution row for GLOBAL quests
             if (quest.getType() == QuestType.GLOBAL) {
                 int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
                 boolean contribDone = contribution >= quest.getParticipationMin();
-                Map<String, Object> contribRow = new HashMap<>();
-                contribRow.put("text", "  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required");
-                contribRow.put("color", contribDone ? "#55FF55" : "#AAAAAA");
-                rows.add(contribRow);
+                row(rows,
+                    "  > Your contribution:  " + contribution + " / " + quest.getParticipationMin(),
+                    contribDone ? "#55FF55" : "#AAAAAA", "13");
             }
 
-            // Reward rows
-            Map<String, Object> rewardHeader = new HashMap<>();
-            rewardHeader.put("text", "  Rewards:");
-            rewardHeader.put("color", "#FFFFFF");
-            rows.add(rewardHeader);
+            // Rewards section — separated by a blank line
+            row(rows, " ", "#000000", "6");
+            row(rows, "  Rewards", "#BBBBBB", "12");
             for (QuestReward r : quest.getRewards()) {
-                Map<String, Object> rewardRow = new HashMap<>();
-                rewardRow.put("text", "    * " + r.getDisplay());
-                rewardRow.put("color", "#55FF55");
-                rows.add(rewardRow);
+                row(rows, "  +  " + r.getDisplay(), "#00FFFF", "13");
             }
 
             // Spacer between quests
-            Map<String, Object> spacer = new HashMap<>();
-            spacer.put("text", " ");
-            spacer.put("color", "#000000");
-            rows.add(spacer);
+            row(rows, " ", "#000000", "8");
         }
 
         if (rows.isEmpty()) {
             Map<String, Object> empty = new HashMap<>();
             empty.put("text", "You have no active quests. Find a quest NPC to get started!");
+            empty.put("size", "13");
             empty.put("color", "#AAAAAA");
             rows.add(empty);
         }
@@ -190,6 +177,16 @@ public class QuestGuiManager {
             .build();
 
         DogeGuiAPI.get().openGui("quest_list", playerRef, store, context);
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private static void row(List<Map<String, Object>> rows, String text, String color, String size) {
+        Map<String, Object> r = new HashMap<>();
+        r.put("text", text);
+        r.put("color", color);
+        r.put("size", size);
+        rows.add(r);
     }
 
     // ── Reward execution ──────────────────────────────────────────────────────
@@ -371,7 +368,7 @@ public class QuestGuiManager {
                         List.of(
                             new ForeachConfig(null, "rows", "row", null,
                                 new TextConfig(null, "{row.text}",
-                                    Map.of("font-size", "13", "color", "{row.color}"))
+                                    Map.of("font-size", "{row.size}", "color", "{row.color}"))
                             )
                         )
                     ),

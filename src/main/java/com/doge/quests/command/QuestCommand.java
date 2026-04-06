@@ -72,30 +72,42 @@ public class QuestCommand extends AbstractPlayerCommand {
 
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
-            playerRef.sendMessage(Message.raw(
-                quest.getDisplayName() + (complete ? " [COMPLETE - find the NPC!]" : ""))
-                .color(complete ? Color.GREEN : new Color(0xFFAA00)));
 
+            // Quest name
+            playerRef.sendMessage(Message.raw(quest.getDisplayName())
+                .color(new Color(Integer.parseInt(quest.getNameColor().substring(1), 16))));
+
+            // Type
+            playerRef.sendMessage(Message.raw(quest.getType().toString()).color(Color.DARK_GRAY));
+
+            // Complete notice
+            if (complete) {
+                playerRef.sendMessage(Message.raw("  Return to the NPC to claim your reward!").color(Color.GREEN));
+            }
+
+            // Objectives
             for (QuestObjective obj : quest.getObjectives()) {
                 int current = quest.getType() == QuestType.GLOBAL
                     ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                     : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
                 boolean done = current >= obj.getAmount();
                 playerRef.sendMessage(
-                    Message.raw("  - " + obj.getDescription() + ": " + current + " / " + obj.getAmount())
+                    Message.raw("  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount())
                            .color(done ? Color.GREEN : Color.GRAY));
             }
 
+            // Contribution (GLOBAL)
             if (quest.getType() == QuestType.GLOBAL) {
                 int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
                 playerRef.sendMessage(
-                    Message.raw("  Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
-                           .color(Color.LIGHT_GRAY));
+                    Message.raw("  > Your contribution:  " + contribution + " / " + quest.getParticipationMin())
+                           .color(contribution >= quest.getParticipationMin() ? Color.GREEN : Color.GRAY));
             }
 
-            playerRef.sendMessage(Message.raw("  Rewards:").color(Color.WHITE));
+            // Rewards
+            playerRef.sendMessage(Message.raw("  Rewards").color(Color.LIGHT_GRAY));
             for (QuestReward r : quest.getRewards()) {
-                playerRef.sendMessage(Message.raw("    - " + r.getDisplay()).color(Color.GREEN));
+                playerRef.sendMessage(Message.raw("  +  " + r.getDisplay()).color(new Color(0x00FFFF)));
             }
         }
     }

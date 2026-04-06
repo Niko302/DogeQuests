@@ -55,7 +55,7 @@ public class QuestSoundPlayer {
             Vector3d vec = transform.getPosition();
             Position pos = new Position(vec.getX(), vec.getY(), vec.getZ());
             playerRef.getPacketHandler().write(
-                new PlaySoundEvent3D(soundIndex, com.hypixel.hytale.protocol.SoundCategory.SFX, pos, 1.0f, 1.0f));
+                new PlaySoundEvent3D(soundIndex, com.hypixel.hytale.protocol.SoundCategory.SFX, pos, 1.5f, 1.0f));
         } catch (Exception e) {
             LOGGER.at(Level.WARNING).log("DogeQuests: Failed to play sound: " + e.getMessage());
         }

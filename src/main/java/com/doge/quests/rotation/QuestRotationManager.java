@@ -127,6 +127,15 @@ public class QuestRotationManager {
         long hours   = remaining / 3_600_000L;
         long minutes = (remaining % 3_600_000L) / 60_000L;
 
+        if (group.isWeekly()) {
+            long days = hours / 24;
+            long remHours = hours % 24;
+            if (days > 0) return days + "d " + remHours + "h " + minutes + "m";
+            if (remHours > 0) return remHours + "h " + minutes + "m";
+            if (minutes > 0) return minutes + "m";
+            return "less than a minute";
+        }
+
         if (hours > 0)   return hours + "h " + minutes + "m";
         if (minutes > 0) return minutes + "m";
         return "less than a minute";

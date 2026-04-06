@@ -7,6 +7,7 @@ import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
+import com.doge.quests.rotation.QuestRotationManager;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
@@ -31,14 +32,17 @@ public class QuestCommand extends AbstractPlayerCommand {
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
     private final QuestGuiManager guiManager;
+    private final QuestRotationManager rotationManager;
 
     public QuestCommand(List<Quest> quests, ProgressTracker progressTracker,
-                        QuestAcceptStore acceptStore, QuestGuiManager guiManager) {
+                        QuestAcceptStore acceptStore, QuestGuiManager guiManager,
+                        QuestRotationManager rotationManager) {
         super("quest", "View your active quests");
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.guiManager = guiManager;
+        this.rotationManager = rotationManager;
         this.addAliases("quests");
     }
 
@@ -110,6 +114,12 @@ public class QuestCommand extends AbstractPlayerCommand {
             playerRef.sendMessage(Message.raw("  Rewards").color(Color.LIGHT_GRAY));
             for (QuestReward r : quest.getRewards()) {
                 playerRef.sendMessage(Message.raw("  +  " + r.getDisplay()).color(new Color(0x00FFFF)));
+            }
+
+            // Rotation countdown
+            String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+            if (timeLeft != null) {
+                playerRef.sendMessage(Message.raw("  Resets in " + timeLeft).color(Color.GRAY));
             }
         }
     }

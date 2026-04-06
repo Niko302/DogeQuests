@@ -108,6 +108,30 @@ public class QuestRotationManager {
         this.dispatcher = dispatcher;
     }
 
+    /**
+     * Returns a human-readable "Xh Ym" string for how long until this quest group next rotates,
+     * or {@code null} if {@code baseId} is not a known rotation group.
+     */
+    public String getTimeRemainingText(String baseId) {
+        RotationState rs = state.get(baseId);
+        if (rs == null) return null;
+
+        QuestRotationGroup group = groups.stream()
+            .filter(g -> g.getBaseId().equals(baseId))
+            .findFirst().orElse(null);
+        if (group == null) return null;
+
+        long interval  = group.isWeekly() ? weeklyMs : dailyMs;
+        long remaining = Math.max(0, interval - (System.currentTimeMillis() - rs.lastRotatedMs()));
+
+        long hours   = remaining / 3_600_000L;
+        long minutes = (remaining % 3_600_000L) / 60_000L;
+
+        if (hours > 0)   return hours + "h " + minutes + "m";
+        if (minutes > 0) return minutes + "m";
+        return "less than a minute";
+    }
+
     /** Saves rotation state and shuts down the scheduler. */
     public void shutdown() {
         scheduler.shutdownNow();

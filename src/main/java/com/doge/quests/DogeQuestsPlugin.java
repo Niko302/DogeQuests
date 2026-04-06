@@ -118,16 +118,16 @@ public class DogeQuestsPlugin extends JavaPlugin {
         this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));
 
         // GUI integration (no-op if DogeGui not installed)
-        guiManager = new QuestGuiManager(quests, progressTracker, acceptStore);
+        guiManager = new QuestGuiManager(quests, progressTracker, acceptStore, rotationManager);
 
         // NPC interaction via HyCitizens (no-op if HyCitizens not installed)
-        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore, guiManager, quests);
+        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore, guiManager, rotationManager, quests);
 
         // Commands
         this.getCommandRegistry().registerCommand(
             new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore));
         this.getCommandRegistry().registerCommand(
-            new QuestCommand(quests, progressTracker, acceptStore, guiManager));
+            new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }

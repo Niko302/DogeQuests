@@ -7,6 +7,7 @@ import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
+import com.doge.quests.rotation.QuestRotationManager;
 import com.doge.quests.sound.QuestSoundPlayer;
 import com.electro.hycitizens.HyCitizensPlugin;
 import com.electro.hycitizens.models.CitizenData;
@@ -37,12 +38,16 @@ import java.util.UUID;
  */
 public class NpcInteractionHandler {
 
+    private final QuestRotationManager rotationManager;
+
     public NpcInteractionHandler(NpcBindManager bindManager,
                                  NpcLinkStore linkStore,
                                  ProgressTracker progressTracker,
                                  QuestAcceptStore acceptStore,
                                  QuestGuiManager guiManager,
+                                 QuestRotationManager rotationManager,
                                  List<Quest> quests) {
+        this.rotationManager = rotationManager;
 
         PluginIdentifier hyCitizensId = new PluginIdentifier("com.electro", "HyCitizens");
         if (PluginManager.get().getPlugin(hyCitizensId) == null) {
@@ -127,6 +132,10 @@ public class NpcInteractionHandler {
                 Message.raw("  - " + obj.getDescription() + ": 0 / " + obj.getAmount()).color(Color.GRAY));
         }
         playerRef.sendMessage(Message.raw("Come back when you're done to claim your reward!").color(Color.LIGHT_GRAY));
+        String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+        if (timeLeft != null) {
+            playerRef.sendMessage(Message.raw("  Resets in " + timeLeft).color(Color.GRAY));
+        }
     }
 
     private void sendProgressMessage(PlayerRef playerRef, Quest quest,
@@ -146,6 +155,10 @@ public class NpcInteractionHandler {
             playerRef.sendMessage(
                 Message.raw("Your contribution: " + contribution + " / " + quest.getParticipationMin() + " required")
                        .color(Color.LIGHT_GRAY));
+        }
+        String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+        if (timeLeft != null) {
+            playerRef.sendMessage(Message.raw("  Resets in " + timeLeft).color(Color.GRAY));
         }
     }
 

@@ -6,6 +6,7 @@ import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
+import com.doge.quests.rotation.QuestRotationManager;
 import com.doge.quests.sound.QuestSoundPlayer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
@@ -30,12 +31,15 @@ public class QuestGuiManager {
     private final List<Quest> quests;
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
+    private final QuestRotationManager rotationManager;
     private final boolean available;
 
-    public QuestGuiManager(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
+    public QuestGuiManager(List<Quest> quests, ProgressTracker progressTracker,
+                           QuestAcceptStore acceptStore, QuestRotationManager rotationManager) {
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
+        this.rotationManager = rotationManager;
         this.available = DogeGuiAPI.isAvailable();
 
         if (available) {
@@ -74,6 +78,14 @@ public class QuestGuiManager {
             descLines.add(l);
         }
 
+        List<Map<String, Object>> resetRows = new ArrayList<>();
+        String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+        if (timeLeft != null) {
+            Map<String, Object> r = new HashMap<>();
+            r.put("text", "  Resets in " + timeLeft);
+            resetRows.add(r);
+        }
+
         GuiContext context = GuiContext.builder()
             .forPlayer(playerRef.getUuid())
             .set("quest_id", quest.getId())
@@ -83,6 +95,7 @@ public class QuestGuiManager {
             .set("description_lines", descLines)
             .set("objectives", objectives)
             .set("rewards", rewards)
+            .set("reset_time_rows", resetRows)
             .build();
 
         DogeGuiAPI.get().openGui("quest_accept_" + quest.getId(), playerRef, store, context);
@@ -169,6 +182,12 @@ public class QuestGuiManager {
             row(rows, "  Rewards:", "#BBBBBB", "16");
             for (QuestReward r : quest.getRewards()) {
                 row(rows, "  +  " + r.getDisplay(), "#00FFFF", "17");
+            }
+
+            // Rotation countdown
+            String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+            if (timeLeft != null) {
+                row(rows, "  Resets in " + timeLeft, "#888888", "15");
             }
 
             // Spacer between quests
@@ -329,7 +348,13 @@ public class QuestGuiManager {
                         new TextConfig(null, "{reward.text}",
                             Map.of("font-size", "17", "color", "#00FFFF"))
                     ),
-                    new SpacerConfig(null, 20, null),
+                    new SpacerConfig(null, 10, null),
+
+                    new ForeachConfig(null, "reset_time_rows", "rt", null,
+                        new TextConfig(null, "{rt.text}",
+                            Map.of("font-size", "15", "color", "#888888"))
+                    ),
+                    new SpacerConfig(null, 10, null),
 
                     new ContainerConfig(null, null,
                         Map.of("anchor-height", "48", "layout-mode", "left"),

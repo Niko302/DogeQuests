@@ -125,6 +125,11 @@ public class QuestGuiManager {
             // Quest name
             row(rows, quest.getDisplayName(), quest.getNameColor(), "18");
 
+            // Description
+            if (!quest.getDescription().isEmpty()) {
+                row(rows, "  " + quest.getDescription(), "#BBBBBB", "14");
+            }
+
             // Complete notice — right under name, before objectives
             if (complete) {
                 row(rows, "  Return to the NPC to claim your reward!", "#55FF55", "14");

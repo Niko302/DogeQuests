@@ -166,7 +166,7 @@ public class QuestGuiManager {
 
             // Rewards section
             row(rows, " ", "#000000", "6");
-            row(rows, "  Rewards", "#BBBBBB", "16");
+            row(rows, "  Rewards:", "#BBBBBB", "16");
             for (QuestReward r : quest.getRewards()) {
                 row(rows, "  +  " + r.getDisplay(), "#00FFFF", "17");
             }

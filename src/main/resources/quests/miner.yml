@@ -1,7 +1,7 @@
 quest:
   id: miner
   name: "The Miner's Task"
-  name-color: "#FFAA00"
+  name-color: "#FFFF55"
   npc-name: "Old Miner Gord"
   description: "My back's given out and I can't swing a pickaxe anymore... I need someone to break 10 stones for me. It would mean the world to an old miner like me."
   type: INDIVIDUAL

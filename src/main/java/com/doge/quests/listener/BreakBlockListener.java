@@ -1,5 +1,6 @@
 package com.doge.quests.listener;
 
+import com.doge.quests.antiabuse.PlacedBlockTracker;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -39,6 +40,16 @@ public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBloc
         if (playerRef == null) return;
 
         String blockId = event.getBlockType().getId();
-        dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);
+
+        // Remove position from placed-block tracker (block no longer exists),
+        // and pass coords so the dispatcher can run the natural-blocks anti-abuse check.
+        var target = event.getTargetBlock();
+        if (target != null) {
+            int x = target.getX(), y = target.getY(), z = target.getZ();
+            PlacedBlockTracker.getInstance().removeBlock(x, y, z);
+            dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId, x, y, z);
+        } else {
+            dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);
+        }
     }
 }

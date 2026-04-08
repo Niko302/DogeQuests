@@ -267,6 +267,7 @@ public class QuestConfigLoader {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private List<QuestObjective> parseObjectives(List<Map<String, Object>> rawObjectives) {
         List<QuestObjective> objectives = new ArrayList<>();
         if (rawObjectives == null) return objectives;
@@ -275,7 +276,24 @@ public class QuestConfigLoader {
             String action = (String) obj.get("action");
             String target = (String) obj.get("target");
             int amount    = (int) obj.getOrDefault("amount", 1);
-            objectives.add(new QuestObjective(String.valueOf(i), QuestAction.fromString(action), target, amount));
+
+            // Anti-abuse: supports both shorthand (anti-abuse: true) and
+            // map form (anti-abuse: {natural-blocks: true, age: 0})
+            boolean naturalBlocksCheck = false;
+            int naturalBlocksAge = 0;
+            Object antiAbuse = obj.get("anti-abuse");
+            if (antiAbuse instanceof Boolean b) {
+                naturalBlocksCheck = b;
+            } else if (antiAbuse instanceof Map<?, ?> abMap) {
+                Object nb = abMap.get("natural-blocks");
+                if (nb instanceof Boolean b) naturalBlocksCheck = b;
+                Object age = abMap.get("age");
+                if (age instanceof Number n) naturalBlocksAge = n.intValue();
+            }
+
+            objectives.add(new QuestObjective(
+                String.valueOf(i), QuestAction.fromString(action), target, amount,
+                naturalBlocksCheck, naturalBlocksAge));
         }
         return objectives;
     }

@@ -5,6 +5,7 @@ import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestType;
 import com.doge.quests.progress.ProgressTracker;
+import com.doge.quests.progress.ProgressTracker.LeaderboardEntry;
 import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.rotation.QuestRotationManager;
 import com.doge.quests.sound.QuestSoundPlayer;
@@ -124,95 +125,106 @@ public class QuestGuiManager {
         DogeGuiAPI.get().openGui("quest_claim", playerRef, store, context);
     }
 
-    // ── Open: quest list GUI (/quest command and NPC progress) ────────────────
+    // ── Open: main quest GUI (/quest — shows Active Quests + Leaderboard tabs) ─
 
     public void openQuestListGui(PlayerRef playerRef, Store<EntityStore> store) {
         if (!available) return;
 
         UUID playerUUID = playerRef.getUuid();
-        Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
+        progressTracker.recordPlayerName(playerUUID, playerRef.getUsername());
 
+        // ── Active Quests tab rows ────────────────────────────────────────────
+        Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
         List<Quest> activeQuests = quests.stream()
             .filter(q -> accepted.contains(q.getId()))
             .filter(q -> !progressTracker.hasClaimedReward(q.getId(), playerUUID))
             .toList();
 
-        List<Map<String, Object>> rows = new ArrayList<>();
-
+        List<Map<String, Object>> questRows = new ArrayList<>();
         for (Quest quest : activeQuests) {
             boolean complete = progressTracker.isQuestComplete(quest, playerUUID);
 
-            // Quest name
-            row(rows, quest.getDisplayName(), quest.getNameColor(), "20");
+            row(questRows, quest.getDisplayName(), quest.getNameColor(), "20");
 
-            // Description — wrapped
             if (!quest.getDescription().isEmpty()) {
                 for (String line : wrapText(quest.getDescription(), 65)) {
-                    row(rows, "  " + line, "#BBBBBB", "16");
+                    row(questRows, "  " + line, "#BBBBBB", "16");
                 }
             }
 
-            // Complete notice
             if (complete) {
-                row(rows, "  Return to " + quest.getNpcName() + " to claim your reward!", "#55FF55", "16");
+                row(questRows, "  Return to " + quest.getNpcName() + " to claim your reward!", "#55FF55", "16");
             }
 
-            // Objectives
             for (QuestObjective obj : quest.getObjectives()) {
                 int current = quest.getType() == QuestType.GLOBAL
                     ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
                     : progressTracker.getIndividualProgress(playerUUID, quest.getId(), obj.getId());
                 boolean done = current >= obj.getAmount();
-                row(rows,
+                row(questRows,
                     "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
                     done ? "#55FF55" : "#FFFFFF", "17");
             }
 
-            // Contribution row for GLOBAL quests
             if (quest.getType() == QuestType.GLOBAL) {
                 int contribution = progressTracker.getParticipation(quest.getId(), playerUUID);
                 boolean contribDone = contribution >= quest.getParticipationMin();
-                row(rows,
+                row(questRows,
                     "  > Your contribution:  " + contribution + " / " + quest.getParticipationMin(),
                     contribDone ? "#55FF55" : "#AAAAAA", "17");
             }
 
-            // Rewards section
-            row(rows, " ", "#000000", "6");
-            row(rows, "  Rewards:", "#BBBBBB", "16");
+            row(questRows, " ", "#000000", "6");
+            row(questRows, "  Rewards:", "#BBBBBB", "16");
             for (QuestReward r : quest.getRewards()) {
-                row(rows, "  +  " + r.getDisplay(), "#00FFFF", "17");
+                row(questRows, "  +  " + r.getDisplay(), "#00FFFF", "17");
             }
 
-            // Rotation countdown
             String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
             if (timeLeft != null) {
-                row(rows, "  Resets in " + timeLeft, "#888888", "15");
+                row(questRows, "  Resets in " + timeLeft, "#888888", "15");
             }
 
-            // Spacer between quests
-            row(rows, " ", "#000000", "12");
+            row(questRows, " ", "#000000", "12");
         }
 
-        if (rows.isEmpty()) {
-            Map<String, Object> empty = new HashMap<>();
-            empty.put("text", "You have no active quests. Find a quest NPC to get started!");
-            empty.put("size", "13");
-            empty.put("color", "#AAAAAA");
-            rows.add(empty);
+        if (questRows.isEmpty()) {
+            row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
+        }
+
+        // ── Leaderboard tab rows ──────────────────────────────────────────────
+        List<LeaderboardEntry> leaderboard = progressTracker.getLeaderboard();
+        List<Map<String, Object>> lbRows = new ArrayList<>();
+
+        if (leaderboard.isEmpty()) {
+            row(lbRows, "No quests completed yet. Be the first!", "#AAAAAA", "16");
+        } else {
+            for (int i = 0; i < leaderboard.size(); i++) {
+                LeaderboardEntry entry = leaderboard.get(i);
+                int rank = i + 1;
+                String color = switch (rank) {
+                    case 1  -> "#FFAA00";
+                    case 2  -> "#CCCCCC";
+                    case 3  -> "#CC7744";
+                    default -> "#FFFFFF";
+                };
+                String countText = entry.completedCount() + " quest"
+                    + (entry.completedCount() == 1 ? "" : "s") + " completed";
+                row(lbRows, "  #" + rank + "   " + entry.name() + "   —   " + countText, color, "18");
+            }
         }
 
         GuiContext context = GuiContext.builder()
             .forPlayer(playerUUID)
-            .set("rows", rows)
+            .set("quest_rows", questRows)
+            .set("lb_rows", lbRows)
             .build();
 
-        DogeGuiAPI.get().openGui("quest_list", playerRef, store, context);
+        DogeGuiAPI.get().openGui("quest_main", playerRef, store, context);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /** Splits text into lines of at most maxChars characters, breaking at word boundaries. */
     private static List<String> wrapText(String text, int maxChars) {
         List<String> lines = new ArrayList<>();
         if (text == null || text.isBlank()) return lines;
@@ -253,12 +265,11 @@ public class QuestGuiManager {
 
     private void registerGuis() {
         DogeGuiPlugin plugin = DogeGuiPlugin.getInstance();
-        // One accept GUI per quest so the NPC name can appear in the title bar
         for (Quest quest : quests) {
             plugin.getGuiRegistry().register("quest_accept_" + quest.getId(), buildAcceptGui(quest));
         }
         plugin.getGuiRegistry().register("quest_claim", buildClaimGui());
-        plugin.getGuiRegistry().register("quest_list", buildListGui());
+        plugin.getGuiRegistry().register("quest_main", buildMainGui());
     }
 
     private void registerActions() {
@@ -322,12 +333,10 @@ public class QuestGuiManager {
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // Quest name
                     new TextConfig(null, "{quest_display_name}",
                         Map.of("font-size", "22", "color", "{quest_name_color}")),
                     new SpacerConfig(null, 10, null),
 
-                    // Description — wrapped lines
                     new ForeachConfig(null, "description_lines", "dl", null,
                         new TextConfig(null, "{dl.text}",
                             Map.of("font-size", "16", "color", "#BBBBBB"))
@@ -415,23 +424,40 @@ public class QuestGuiManager {
         );
     }
 
-    private GuiConfig buildListGui() {
+    private GuiConfig buildMainGui() {
         return new GuiConfig(
-            "quest_list",
-            "Your Quests",
+            "quest_main",
+            "Quests",
             "default",
-            560, 560,
+            560, 580,
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    new TextConfig(null, "Active Quests",
-                        Map.of("font-size", "24", "color", "#FFAA00", "text-align", "center")),
-                    new SpacerConfig(null, 12, null),
+                    // Tab bar — HyUI handles switching entirely on the frontend, no callbacks needed
+                    new TabsConfig("quest-tabs", "quests", null,
+                        List.of(
+                            new TabsConfig.TabDefinition("quests", "Active Quests"),
+                            new TabsConfig.TabDefinition("leaderboard", "Leaderboard")
+                        )
+                    ),
+                    new SpacerConfig(null, 10, null),
 
-                    new ContainerConfig("quests-list", null,
+                    // Active Quests tab content
+                    new ContainerConfig(null, "quests",
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
                         List.of(
-                            new ForeachConfig(null, "rows", "row", null,
+                            new ForeachConfig(null, "quest_rows", "row", null,
+                                new TextConfig(null, "{row.text}",
+                                    Map.of("font-size", "{row.size}", "color", "{row.color}"))
+                            )
+                        )
+                    ),
+
+                    // Leaderboard tab content
+                    new ContainerConfig(null, "leaderboard",
+                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
+                        List.of(
+                            new ForeachConfig(null, "lb_rows", "row", null,
                                 new TextConfig(null, "{row.text}",
                                     Map.of("font-size", "{row.size}", "color", "{row.color}"))
                             )

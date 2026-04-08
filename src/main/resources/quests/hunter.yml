@@ -4,86 +4,110 @@ rotation:
   weekly: false
 
 quests:
-  - name: "Goblin Trouble"
-    name-color: "#55FF55"
-    description: "Goblins have been raiding the outskirts again and Hunter Hank needs backup. Take down 5 goblins and protect the settlement!"
-    type: INDIVIDUAL
-    objectives:
-      - action: kill
-        target: goblin
-        amount: 5
-    rewards:
-      - command: "eco give 20 %player%"
-        display: "20 coins"
-
   - name: "Boar Hunt"
-    name-color: "#FFAA55"
-    description: "A sounder of boars is trampling the farmland and Hunter Hank can't handle them alone. Hunt down 5 boars before more damage is done."
+    name-color: "#FF5555"
+    description: "A sounder of boars has been causing trouble and Hunter Hank needs backup. Hunt down 5 boars and collect your bounty."
     type: INDIVIDUAL
     objectives:
       - action: kill
         target: boar
         amount: 5
     rewards:
-      - command: "eco give 18 %player%"
-        display: "18 coins"
+      - command: "eco give 700 %player%"
+        display: "700$"
 
   - name: "Wolf Pack"
-    name-color: "#AAAAFF"
-    description: "A wolf pack has been terrorising travellers on the north road. Hunter Hank needs you to thin the pack — take out 5 wolves."
+    name-color: "#FF5555"
+    description: "A wolf pack has been causing trouble and Hunter Hank needs you to thin their numbers. Take out 5 wolves and earn your reward."
     type: INDIVIDUAL
     objectives:
       - action: kill
         target: wolf
         amount: 5
     rewards:
-      - command: "eco give 18 %player%"
-        display: "18 coins"
+      - command: "eco give 750 %player%"
+        display: "750$"
 
-  - name: "Rhino Toad Cull"
-    name-color: "#55BB55"
-    description: "The rhino toads near the swamp are getting aggressive. Hunter Hank needs a brave fighter to cull 3 of the big ones."
+  - name: "Goblin Trouble"
+    name-color: "#FF5555"
+    description: "Goblins have been causing trouble again and Hunter Hank needs backup. Take down 5 goblins and collect the bounty."
     type: INDIVIDUAL
     objectives:
       - action: kill
-        target: toad_rhino
-        amount: 3
+        target: goblin
+        amount: 5
     rewards:
-      - command: "eco give 28 %player%"
-        display: "28 coins"
+      - command: "eco give 800 %player%"
+        display: "800$"
 
-  - name: "Trork Takedown"
-    name-color: "#AA5500"
-    description: "Trorks are blocking the mine entrance and Miner Mike is furious. Hunter Hank asks you to defeat 4 trorks and reopen the path."
+  - name: "Cave Spider Nest"
+    name-color: "#FF5555"
+    description: "A cave spider infestation has been reported and Hunter Hank needs a fearless fighter to deal with it. Take down 6 cave spiders and clear the threat."
     type: INDIVIDUAL
     objectives:
       - action: kill
-        target: trork
-        amount: 4
+        target: cave_spider
+        amount: 6
     rewards:
-      - command: "eco give 25 %player%"
-        display: "25 coins"
+      - command: "eco give 900 %player%"
+        display: "900$"
 
   - name: "Klops Clearance"
-    name-color: "#FFAA00"
-    description: "A gang of klops has been causing chaos near the village square. Hunter Hank needs you to take down 4 klops before they do more harm."
+    name-color: "#FF5555"
+    description: "A gang of klops has been causing chaos and Hunter Hank needs you on the job. Take down 4 klops before they do more harm."
     type: INDIVIDUAL
     objectives:
       - action: kill
         target: klops
         amount: 4
     rewards:
-      - command: "eco give 25 %player%"
-        display: "25 coins"
+      - command: "eco give 950 %player%"
+        display: "950$"
+
+  - name: "Trork Takedown"
+    name-color: "#FF5555"
+    description: "Trorks have been causing problems and Hunter Hank is putting out a bounty. Defeat 4 trorks and collect your pay."
+    type: INDIVIDUAL
+    objectives:
+      - action: kill
+        target: trork
+        amount: 4
+    rewards:
+      - command: "eco give 1000 %player%"
+        display: "1000$"
+
+  - name: "Scorpion Sting"
+    name-color: "#FF5555"
+    description: "Giant scorpions have been spotted on the prowl and Hunter Hank wants them dealt with. Take down 4 scorpions before anyone gets stung."
+    type: INDIVIDUAL
+    objectives:
+      - action: kill
+        target: scorpion
+        amount: 4
+    rewards:
+      - command: "eco give 1100 %player%"
+        display: "1100$"
+
+  - name: "Rhino Toad Cull"
+    name-color: "#FF5555"
+    description: "Rhino toads have been getting increasingly aggressive and Hunter Hank needs a brave fighter. Cull 3 of the big ones and earn a solid bounty."
+    type: INDIVIDUAL
+    objectives:
+      - action: kill
+        target: toad_rhino
+        amount: 3
+    rewards:
+      - command: "eco give 1200 %player%"
+        display: "1200$"
 
   - name: "Grizzly Showdown"
-    name-color: "#CC6633"
-    description: "A pair of grizzly bears has moved into the valley and nobody dares pass. Hunter Hank needs the most fearless adventurer around — take down 3 grizzlies."
+    name-color: "#FF5555"
+    description: "Grizzly bears have been on the prowl and Hunter Hank needs the most fearless adventurer around. Take down 3 grizzlies and claim the reward."
     type: INDIVIDUAL
     objectives:
       - action: kill
         target: bear_grizzly
         amount: 3
     rewards:
-      - command: "eco give 35 %player%"
-        display: "35 coins"
+      - command: "eco give 1400 %player%"
+        display: "1400$"

@@ -14,7 +14,10 @@ import java.io.Writer;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -46,6 +49,9 @@ public class ProgressTracker {
     private final Map<String, Map<UUID, AtomicInteger>> participation = new ConcurrentHashMap<>();
     // questId -> set of player UUIDs who claimed
     private final Map<String, Set<UUID>> claimedRewards = new ConcurrentHashMap<>();
+
+    // playerUUID -> last known username (for leaderboard display)
+    private final Map<UUID, String> playerNames = new ConcurrentHashMap<>();
 
     private final Path dataDir;
 
@@ -126,6 +132,35 @@ public class ProgressTracker {
         claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).add(player);
     }
 
+    // ── Leaderboard ───────────────────────────────────────────────────────────
+
+    /** Records the latest known username for a player (call whenever a PlayerRef is available). */
+    public void recordPlayerName(UUID player, String name) {
+        playerNames.put(player, name);
+    }
+
+    /**
+     * Returns all players who have claimed at least one quest reward, sorted by
+     * completed count descending.
+     */
+    public List<LeaderboardEntry> getLeaderboard() {
+        Map<UUID, Integer> counts = new HashMap<>();
+        for (Set<UUID> players : claimedRewards.values()) {
+            for (UUID player : players) {
+                counts.merge(player, 1, Integer::sum);
+            }
+        }
+        List<LeaderboardEntry> entries = new ArrayList<>();
+        counts.forEach((uuid, count) -> {
+            String name = playerNames.getOrDefault(uuid, uuid.toString().substring(0, 8) + "…");
+            entries.add(new LeaderboardEntry(name, count));
+        });
+        entries.sort(Comparator.comparingInt(LeaderboardEntry::completedCount).reversed());
+        return entries;
+    }
+
+    public record LeaderboardEntry(String name, int completedCount) {}
+
     // ── Reset helpers ─────────────────────────────────────────────────────────
 
     /** Resets a player's progress, participation, and claimed status for one quest. */
@@ -199,6 +234,14 @@ public class ProgressTracker {
             ((Map<String, Set<UUID>>) raw).forEach((questId, players) ->
                 claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).addAll(players));
         }
+
+        raw = readJson("player_names.json",
+            new TypeToken<Map<String, String>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, String>) raw).forEach((k, v) -> {
+                try { playerNames.put(UUID.fromString(k), v); } catch (IllegalArgumentException ignored) {}
+            });
+        }
     }
 
     public void save() {
@@ -207,6 +250,10 @@ public class ProgressTracker {
         saveFlattened("progress_global.json", flattenGlobal());
         saveFlattened("progress_participation.json", flattenParticipation());
         saveFlattened("claimed_rewards.json", claimedRewards);
+        // Save player names (UUID.toString() -> name)
+        Map<String, String> namesToSave = new HashMap<>();
+        playerNames.forEach((k, v) -> namesToSave.put(k.toString(), v));
+        saveFlattened("player_names.json", namesToSave);
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────

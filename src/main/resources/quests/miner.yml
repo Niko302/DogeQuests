@@ -5,85 +5,118 @@ rotation:
 
 quests:
   - name: "Stone Clearing"
-    name-color: "#AAAAAA"
-    description: "Miner Mike needs the tunnel entrance cleared out. Break 20 stone blocks to open up the passage."
+    name-color: "#55AAFF"
+    description: "Miner Mike has a rock-clearing job on the books and needs an extra hand. Break 20 stone blocks and earn your pay."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: rock_stone
         amount: 20
+        anti-abuse: true
     rewards:
-      - command: "eco give 10 %player%"
-        display: "10 coins"
+      - command: "eco give 500 %player%"
+        display: "500$"
 
-  - name: "Copper Rush"
-    name-color: "#FF8855"
-    description: "Miner Mike spotted a copper vein but can't reach it alone. Break 10 copper ore blocks and split the profit!"
+  - name: "Limestone Haul"
+    name-color: "#55AAFF"
+    description: "Miner Mike has a limestone order to fill and needs extra hands on the job. Break 20 limestone blocks and keep the operation moving."
     type: INDIVIDUAL
     objectives:
       - action: break
-        target: ore_copper_stone
-        amount: 10
+        target: rock_limestone
+        amount: 20
+        anti-abuse: true
     rewards:
-      - command: "eco give 18 %player%"
-        display: "18 coins"
-
-  - name: "Iron Will"
-    name-color: "#CCCCCC"
-    description: "The blacksmith is desperate for iron and Miner Mike needs a strong hand. Break 10 iron ore blocks from the deep tunnels."
-    type: INDIVIDUAL
-    objectives:
-      - action: break
-        target: ore_iron_stone
-        amount: 10
-    rewards:
-      - command: "eco give 20 %player%"
-        display: "20 coins"
+      - command: "eco give 550 %player%"
+        display: "550$"
 
   - name: "Shale Clearance"
-    name-color: "#887766"
-    description: "Miner Mike found a promising new shaft but shale is blocking the way. Break 20 shale blocks to push deeper."
+    name-color: "#55AAFF"
+    description: "Miner Mike has a shale clearing contract and the client is waiting. Break 20 shale blocks and collect your cut."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: rock_shale
         amount: 20
+        anti-abuse: true
     rewards:
-      - command: "eco give 12 %player%"
-        display: "12 coins"
+      - command: "eco give 550 %player%"
+        display: "550$"
+
+  - name: "Basalt Blasting"
+    name-color: "#55AAFF"
+    description: "Miner Mike has a basalt order that needs filling and can't do it alone. Break 20 basalt blocks and you'll be well rewarded."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: rock_basalt
+        amount: 20
+        anti-abuse: true
+    rewards:
+      - command: "eco give 600 %player%"
+        display: "600$"
+
+  - name: "Copper Rush"
+    name-color: "#55AAFF"
+    description: "Miner Mike has a copper order lined up and needs a partner to help fill it. Break 10 copper ore blocks and split the profit!"
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_copper_stone
+        amount: 10
+        anti-abuse: true
+    rewards:
+      - command: "eco give 750 %player%"
+        display: "750$"
+
+  - name: "Iron Will"
+    name-color: "#55AAFF"
+    description: "Miner Mike has an urgent iron order from the blacksmith and needs a strong hand. Break 10 iron ore blocks and earn a solid reward."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_iron_stone
+        amount: 10
+        anti-abuse: true
+    rewards:
+      - command: "eco give 850 %player%"
+        display: "850$"
 
   - name: "Silver Seeker"
-    name-color: "#DDDDFF"
+    name-color: "#55AAFF"
     description: "Miner Mike has a nose for silver and needs your pick arm. Break 8 silver ore blocks — these veins don't come easy."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: ore_silver_stone
         amount: 8
+        anti-abuse: true
     rewards:
-      - command: "eco give 28 %player%"
-        display: "28 coins"
-
-  - name: "Basalt Blasting"
-    name-color: "#665555"
-    description: "Miner Mike is expanding the mine into basalt country. Break 20 basalt blocks to forge a new path underground."
-    type: INDIVIDUAL
-    objectives:
-      - action: break
-        target: rock_basalt
-        amount: 20
-    rewards:
-      - command: "eco give 14 %player%"
-        display: "14 coins"
+      - command: "eco give 1100 %player%"
+        display: "1100$"
 
   - name: "Gold Fever"
-    name-color: "#FFFF55"
-    description: "Miner Mike struck a gold vein deep in the mountain! Break 5 gold ore blocks and you'll both be rich. Grab your pickaxe!"
+    name-color: "#55AAFF"
+    description: "Miner Mike has a lead on a gold vein and needs a skilled partner. Break 5 gold ore blocks and you'll both walk away rich!"
     type: INDIVIDUAL
     objectives:
       - action: break
         target: ore_gold_stone
         amount: 5
+        anti-abuse: true
     rewards:
-      - command: "eco give 40 %player%"
-        display: "40 coins"
+      - command: "eco give 1400 %player%"
+        display: "1400$"
+
+  - name: "Ruby Depths"
+    name-color: "#55AAFF"
+    description: "Miner Mike has discovered a ruby vein and needs your toughest pickaxe on it. Break 4 ruby ore blocks — they don't come easy."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: ore_ruby_stone
+        amount: 4
+        anti-abuse: true
+    rewards:
+      - command: "eco give 1500 %player%"
+        display: "1500$"

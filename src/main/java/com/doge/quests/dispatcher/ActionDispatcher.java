@@ -1,5 +1,6 @@
 package com.doge.quests.dispatcher;
 
+import com.doge.quests.antiabuse.PlacedBlockTracker;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.QuestObjective;
@@ -44,11 +45,19 @@ public class ActionDispatcher {
 
     /** Dispatches a player action to async quest processing. Called from the main thread. */
     public void dispatch(UUID playerUUID, QuestAction action, String target) {
+        dispatch(playerUUID, action, target, 0, 0, 0);
+    }
+
+    /**
+     * Position-aware dispatch used by block break/place listeners.
+     * The {@code x/y/z} coordinates are forwarded to the anti-abuse check.
+     */
+    public void dispatch(UUID playerUUID, QuestAction action, String target, int x, int y, int z) {
         Map<QuestAction, List<IndexEntry>> idx = actionIndex; // snapshot
         List<IndexEntry> entries = idx.get(action);
         if (entries == null || entries.isEmpty()) return;
 
-        CompletableFuture.runAsync(() -> processAction(playerUUID, action, target, entries));
+        CompletableFuture.runAsync(() -> processAction(playerUUID, action, target, entries, x, y, z));
     }
 
     /**
@@ -61,7 +70,8 @@ public class ActionDispatcher {
         LOGGER.at(Level.INFO).log("DogeQuests: Action index rebuilt (" + quests.size() + " quest(s)).");
     }
 
-    private void processAction(UUID playerUUID, QuestAction action, String target, List<IndexEntry> entries) {
+    private void processAction(UUID playerUUID, QuestAction action, String target,
+                               List<IndexEntry> entries, int x, int y, int z) {
         for (IndexEntry entry : entries) {
             if (!entry.objective().getTarget().equalsIgnoreCase(target)) continue;
 
@@ -70,6 +80,13 @@ public class ActionDispatcher {
 
             // Only track progress for quests the player has accepted
             if (!acceptStore.hasAccepted(playerUUID, quest.getId())) continue;
+
+            // Anti-abuse: skip BREAK progress if the block was player-placed
+            if (action == QuestAction.BREAK && objective.hasNaturalBlocksCheck()) {
+                if (PlacedBlockTracker.getInstance().wasPlayerPlaced(x, y, z, objective.getNaturalBlocksAge())) {
+                    continue;
+                }
+            }
 
             if (quest.getType() == com.doge.quests.model.QuestType.GLOBAL) {
                 progressTracker.incrementGlobal(quest.getId(), objective.getId());

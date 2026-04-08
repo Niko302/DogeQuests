@@ -4,93 +4,124 @@ rotation:
   weekly: true
 
 quests:
+  - name: "Timber for All"
+    name-color: "#FF55FF"
+    description: "Rewardo has declared a great logging effort! There is a massive timber shortage and the whole server must pitch in. Work together to chop 500 oak trunks over the week. Contribute at least 50 to earn your share."
+    type: GLOBAL
+    participation-min: 50
+    objectives:
+      - action: break
+        target: wood_oak_trunk
+        amount: 500
+        anti-abuse: true
+    rewards:
+      - command: "eco give 700 %player%"
+        display: "700$"
+
   - name: "Wall of Stone"
     name-color: "#FF55FF"
-    description: "Rewardo calls on all adventurers to help rebuild the crumbling village wall! Together break 100 stone blocks. Every contribution counts — minimum 10 to earn the reward."
+    description: "Rewardo is calling on every adventurer to step up — there is a massive stone demand this week! Break 600 stone blocks together. Minimum 60 to earn the reward — no slackers!"
+    type: GLOBAL
+    participation-min: 60
+    objectives:
+      - action: break
+        target: rock_stone
+        amount: 600
+        anti-abuse: true
+    rewards:
+      - command: "eco give 750 %player%"
+        display: "750$"
+
+  - name: "Planting Festival"
+    name-color: "#FF55FF"
+    description: "Rewardo launches the Great Planting Festival! The whole community must pull together — plant 400 wheat seeds over the week. Sow at least 40 to claim your reward."
+    type: GLOBAL
+    participation-min: 40
+    objectives:
+      - action: place
+        target: plant_seeds_wheat
+        amount: 400
+    rewards:
+      - command: "eco give 800 %player%"
+        display: "800$"
+
+  - name: "Copper Collection"
+    name-color: "#FF55FF"
+    description: "Rewardo has a major trade deal lined up with the eastern merchants — but they need copper, and a lot of it. Break 200 copper ore blocks together this week. Dig at least 20 to earn your share of the deal."
+    type: GLOBAL
+    participation-min: 20
+    objectives:
+      - action: break
+        target: ore_copper_stone
+        amount: 200
+        anti-abuse: true
+    rewards:
+      - command: "eco give 850 %player%"
+        display: "850$"
+
+  - name: "Sandstone City"
+    name-color: "#FF55FF"
+    description: "Rewardo has put out a massive sandstone order and needs every builder on the job! Place 500 sandstone blocks together over the week. Contribute at least 50 to earn your share."
+    type: GLOBAL
+    participation-min: 50
+    objectives:
+      - action: place
+        target: rock_sandstone
+        amount: 500
+    rewards:
+      - command: "eco give 900 %player%"
+        display: "900$"
+
+  - name: "Iron for the Forge"
+    name-color: "#FF55FF"
+    description: "Every tool is wearing thin and the forge master is desperate. Break 200 iron ore blocks as a community this week. Contribute at least 20 to keep the smiths going and earn your reward."
+    type: GLOBAL
+    participation-min: 20
+    objectives:
+      - action: break
+        target: ore_iron_stone
+        amount: 200
+        anti-abuse: true
+    rewards:
+      - command: "eco give 950 %player%"
+        display: "950$"
+
+  - name: "Marble Monument"
+    name-color: "#FF55FF"
+    description: "Rewardo is commissioning a grand marble monument and needs the whole community's help. Place 250 marble blocks together over the week. Contribute at least 25 to have your name remembered."
+    type: GLOBAL
+    participation-min: 25
+    objectives:
+      - action: place
+        target: rock_marble
+        amount: 250
+    rewards:
+      - command: "eco give 1100 %player%"
+        display: "1100$"
+
+  - name: "Silver Rush"
+    name-color: "#FF55FF"
+    description: "Rewardo got word of a massive silver opportunity and needs every pickaxe available! Break 100 silver ore blocks together this week. Contribute at least 10 to claim your cut."
     type: GLOBAL
     participation-min: 10
     objectives:
       - action: break
-        target: rock_stone
+        target: ore_silver_stone
         amount: 100
+        anti-abuse: true
     rewards:
-      - command: "eco give 50 %player%"
-        display: "50 coins"
+      - command: "eco give 1200 %player%"
+        display: "1200$"
 
-  - name: "Timber for All"
-    name-color: "#AA7733"
-    description: "Rewardo has declared a great logging effort! The village needs timber for a new community hall. Work together to chop 80 oak trunks. Contribute at least 8 to earn your share."
+  - name: "Great Corn Harvest"
+    name-color: "#FF55FF"
+    description: "Rewardo is organising the biggest harvest festival ever and he needs corn — mountains of it! Plant 350 corn seeds together over the week. Sow at least 35 to earn your share of the feast."
     type: GLOBAL
-    participation-min: 8
-    objectives:
-      - action: break
-        target: wood_oak_trunk
-        amount: 80
-    rewards:
-      - command: "eco give 50 %player%"
-        display: "50 coins"
-
-  - name: "Planting Festival"
-    name-color: "#AAFFAA"
-    description: "Rewardo launches the Great Planting Festival! The whole community must come together to plant 120 wheat seeds and fill the village granary. Plant at least 12 to claim your reward."
-    type: GLOBAL
-    participation-min: 12
+    participation-min: 35
     objectives:
       - action: place
-        target: plant_seeds_wheat
-        amount: 120
+        target: plant_seeds_corn
+        amount: 350
     rewards:
-      - command: "eco give 50 %player%"
-        display: "50 coins"
-
-  - name: "Iron for the Forge"
-    name-color: "#CCCCCC"
-    description: "Rewardo needs iron ore for the village forge to keep everyone's tools sharp! Break 60 iron ore blocks as a community. Contribute at least 6 blocks to earn your reward."
-    type: GLOBAL
-    participation-min: 6
-    objectives:
-      - action: break
-        target: ore_iron_stone
-        amount: 60
-    rewards:
-      - command: "eco give 60 %player%"
-        display: "60 coins"
-
-  - name: "Sandstone City"
-    name-color: "#FFDD88"
-    description: "Rewardo envisions a beautiful sandstone district! Help place 150 sandstone blocks to raise the new quarter of town. Place at least 15 to earn your share of the glory."
-    type: GLOBAL
-    participation-min: 15
-    objectives:
-      - action: place
-        target: rock_sandstone
-        amount: 150
-    rewards:
-      - command: "eco give 50 %player%"
-        display: "50 coins"
-
-  - name: "Copper Collection"
-    name-color: "#FF8855"
-    description: "Rewardo needs copper to trade with the eastern merchants! Break 60 copper ore blocks together this week. Chip in at least 6 blocks and you'll earn your share."
-    type: GLOBAL
-    participation-min: 6
-    objectives:
-      - action: break
-        target: ore_copper_stone
-        amount: 60
-    rewards:
-      - command: "eco give 55 %player%"
-        display: "55 coins"
-
-  - name: "Marble Monument"
-    name-color: "#FFFFFF"
-    description: "Rewardo calls for the construction of a grand marble monument in the village square! Place 80 marble blocks as a community. Contribute at least 8 blocks to be honoured."
-    type: GLOBAL
-    participation-min: 8
-    objectives:
-      - action: place
-        target: rock_marble
-        amount: 80
-    rewards:
-      - command: "eco give 70 %player%"
-        display: "70 coins"
+      - command: "eco give 900 %player%"
+        display: "900$"

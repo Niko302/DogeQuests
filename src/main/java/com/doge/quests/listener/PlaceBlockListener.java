@@ -1,5 +1,6 @@
 package com.doge.quests.listener;
 
+import com.doge.quests.antiabuse.PlacedBlockTracker;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -41,6 +42,13 @@ public class PlaceBlockListener extends EntityEventSystem<EntityStore, PlaceBloc
         if (event.getItemInHand() == null || event.getItemInHand().isEmpty()) return;
 
         String itemId = event.getItemInHand().getItemId();
+
+        // Record position for natural-blocks anti-abuse (BREAK objectives check this)
+        var target = event.getTargetBlock();
+        if (target != null) {
+            PlacedBlockTracker.getInstance().recordPlace(target.getX(), target.getY(), target.getZ());
+        }
+
         dispatcher.dispatch(playerRef.getUuid(), QuestAction.PLACE, itemId);
     }
 }

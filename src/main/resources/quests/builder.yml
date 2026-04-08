@@ -4,86 +4,110 @@ rotation:
   weekly: false
 
 quests:
-  - name: "Stone Foundations"
-    name-color: "#FFFFFF"
-    description: "Builder Bella is laying foundations for new houses and needs a steady hand. Place 20 stone blocks to get the groundwork done."
-    type: INDIVIDUAL
-    objectives:
-      - action: place
-        target: rock_stone
-        amount: 20
-    rewards:
-      - command: "eco give 10 %player%"
-        display: "10 coins"
-
-  - name: "Sandstone Walls"
-    name-color: "#FFDD88"
-    description: "The desert-style quarter needs sandstone walls and Builder Bella is short on helpers. Place 20 sandstone blocks to get the job done."
-    type: INDIVIDUAL
-    objectives:
-      - action: place
-        target: rock_sandstone
-        amount: 20
-    rewards:
-      - command: "eco give 10 %player%"
-        display: "10 coins"
-
   - name: "Dirt Work"
-    name-color: "#AA7744"
-    description: "Builder Bella needs the garden plots levelled before planting season. Place 25 dirt blocks to raise the beds to the right height."
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a landscaping job lined up and needs an extra pair of hands. Place 25 dirt blocks and get it done."
     type: INDIVIDUAL
     objectives:
       - action: place
         target: soil_dirt
         amount: 25
     rewards:
-      - command: "eco give 8 %player%"
-        display: "8 coins"
+      - command: "eco give 500 %player%"
+        display: "500$"
 
-  - name: "Marble Masonry"
+  - name: "Stone Foundations"
     name-color: "#FFFFFF"
-    description: "The guild hall is getting a marble facade and Builder Bella needs skilled help. Place 15 marble blocks on the front walls."
+    description: "Builder Bella is working on a new construction project and needs a steady hand. Place 20 stone blocks to get the groundwork done."
     type: INDIVIDUAL
     objectives:
       - action: place
-        target: rock_marble
-        amount: 15
-    rewards:
-      - command: "eco give 18 %player%"
-        display: "18 coins"
-
-  - name: "Calcite Columns"
-    name-color: "#EEEEFF"
-    description: "Builder Bella is adding elegant calcite columns to the new temple. Place 15 calcite blocks and help create something beautiful."
-    type: INDIVIDUAL
-    objectives:
-      - action: place
-        target: rock_calcite
-        amount: 15
-    rewards:
-      - command: "eco give 18 %player%"
-        display: "18 coins"
-
-  - name: "Basalt Ramparts"
-    name-color: "#665555"
-    description: "The village defenses need reinforcing with tough basalt. Builder Bella needs 20 basalt blocks placed along the wall section."
-    type: INDIVIDUAL
-    objectives:
-      - action: place
-        target: rock_basalt
+        target: rock_stone
         amount: 20
     rewards:
-      - command: "eco give 14 %player%"
-        display: "14 coins"
+      - command: "eco give 550 %player%"
+        display: "550$"
+
+  - name: "Sandstone Walls"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a sandstone wall project and not enough hands on deck. Place 20 sandstone blocks and help her get it done."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_sandstone
+        amount: 20
+    rewards:
+      - command: "eco give 600 %player%"
+        display: "600$"
 
   - name: "Shale Roofing"
-    name-color: "#887766"
-    description: "Builder Bella is finishing rooftops with shale slabs — a classic look. Place 20 shale blocks and keep the rain off people's heads."
+    name-color: "#FFFFFF"
+    description: "Builder Bella is finishing a roofing project with shale slabs — a classic look. Place 20 shale blocks and help keep the rain out."
     type: INDIVIDUAL
     objectives:
       - action: place
         target: rock_shale
         amount: 20
     rewards:
-      - command: "eco give 12 %player%"
-        display: "12 coins"
+      - command: "eco give 650 %player%"
+        display: "650$"
+
+  - name: "Basalt Ramparts"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a tough basalt construction project that needs extra muscle. Place 20 basalt blocks and help her see it through."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_basalt
+        amount: 20
+    rewards:
+      - command: "eco give 700 %player%"
+        display: "700$"
+
+  - name: "Limestone Bricks"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a limestone project on the go and needs a skilled hand. Place 15 limestone blocks and help her bring it to life."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_limestone
+        amount: 15
+    rewards:
+      - command: "eco give 800 %player%"
+        display: "800$"
+
+  - name: "Granite Pillars"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a prestigious granite project on the books and needs a skilled mason. Place 15 granite blocks and help her make an impression."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_granite
+        amount: 15
+    rewards:
+      - command: "eco give 850 %player%"
+        display: "850$"
+
+  - name: "Calcite Columns"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has an elegant calcite project that needs a careful hand. Place 15 calcite blocks and help create something beautiful."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_calcite
+        amount: 15
+    rewards:
+      - command: "eco give 900 %player%"
+        display: "900$"
+
+  - name: "Marble Masonry"
+    name-color: "#FFFFFF"
+    description: "Builder Bella has a high-end marble project and needs a skilled mason for the job. Place 15 marble blocks and earn a premium reward."
+    type: INDIVIDUAL
+    objectives:
+      - action: place
+        target: rock_marble
+        amount: 15
+    rewards:
+      - command: "eco give 950 %player%"
+        display: "950$"

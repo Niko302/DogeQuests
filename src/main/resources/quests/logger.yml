@@ -5,85 +5,118 @@ rotation:
 
 quests:
   - name: "Oak Lumber Run"
-    name-color: "#55FF55"
-    description: "Logger Liam needs a fresh stock of oak timber for the sawmill. Head into the forest and chop down 15 oak trunks."
+    name-color: "#AA7733"
+    description: "Logger Liam has an oak timber contract waiting and needs an extra axe. Chop down 15 oak trunks and help him deliver."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_oak_trunk
         amount: 15
+        anti-abuse: true
     rewards:
-      - command: "eco give 12 %player%"
-        display: "12 coins"
+      - command: "eco give 650 %player%"
+        display: "650$"
 
   - name: "Birch Bark Harvest"
-    name-color: "#55FF55"
-    description: "The papermakers need birch bark and Logger Liam is swamped. Chop down 15 birch trunks and lighten his load."
+    name-color: "#AA7733"
+    description: "The papermakers need birch bark and Logger Liam is swamped with orders. Chop down 15 birch trunks and lighten his load."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_birch_trunk
         amount: 15
+        anti-abuse: true
     rewards:
-      - command: "eco give 12 %player%"
-        display: "12 coins"
+      - command: "eco give 650 %player%"
+        display: "650$"
 
   - name: "Fir Timber Order"
-    name-color: "#55FF55"
-    description: "A big construction order just came in for fir timber. Logger Liam needs 15 fir trunks — the deadline is tight!"
+    name-color: "#AA7733"
+    description: "A big construction order just came in for fir timber and Logger Liam can't fill it alone. Chop down 15 fir trunks — the deadline is tight!"
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_fir_trunk
         amount: 15
+        anti-abuse: true
     rewards:
-      - command: "eco give 12 %player%"
-        display: "12 coins"
+      - command: "eco give 650 %player%"
+        display: "650$"
 
   - name: "Maple Madness"
-    name-color: "#55FF55"
+    name-color: "#AA7733"
     description: "Maple is prized for its fine grain and Logger Liam has a buyer lined up. Fell 12 maple trunks before the deal goes cold."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_maple_trunk
         amount: 12
+        anti-abuse: true
     rewards:
-      - command: "eco give 15 %player%"
-        display: "15 coins"
+      - command: "eco give 750 %player%"
+        display: "750$"
 
   - name: "Cedar for the Craft"
-    name-color: "#55FF55"
-    description: "The furniture makers are asking for cedar wood and Logger Liam can't keep up. Chop down 12 cedar trunks today."
+    name-color: "#AA7733"
+    description: "The furniture makers are asking for cedar and Logger Liam has more orders than he can handle. Chop down 12 cedar trunks and help him keep up."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_cedar_trunk
         amount: 12
+        anti-abuse: true
     rewards:
-      - command: "eco give 15 %player%"
-        display: "15 coins"
+      - command: "eco give 800 %player%"
+        display: "800$"
 
   - name: "Ash Log Collection"
-    name-color: "#55FF55"
-    description: "Ash makes the finest tool handles and Logger Liam has orders stacking up. Bring down 12 ash trunks from the hillside."
+    name-color: "#AA7733"
+    description: "Ash makes the finest tool handles and Logger Liam has orders stacking up. Chop down 12 ash trunks and help him keep up with demand."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_ash_trunk
         amount: 12
+        anti-abuse: true
     rewards:
-      - command: "eco give 15 %player%"
-        display: "15 coins"
+      - command: "eco give 800 %player%"
+        display: "800$"
 
   - name: "Beech Beam Quota"
-    name-color: "#55FF55"
-    description: "Beech beams are needed for the new bridge and Logger Liam is behind schedule. Chop 12 beech trunks to get things moving."
+    name-color: "#AA7733"
+    description: "Beech beams are in high demand and Logger Liam is behind on his quota. Chop down 12 beech trunks and help him catch up."
     type: INDIVIDUAL
     objectives:
       - action: break
         target: wood_beech_trunk
         amount: 12
+        anti-abuse: true
     rewards:
-      - command: "eco give 15 %player%"
-        display: "15 coins"
+      - command: "eco give 800 %player%"
+        display: "800$"
+
+  - name: "Willow Harvest"
+    name-color: "#AA7733"
+    description: "Willow is rare and the basket weavers are paying top coin for it. Chop down 10 willow trunks for Logger Liam and pocket the premium."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: wood_willow_trunk
+        amount: 10
+        anti-abuse: true
+    rewards:
+      - command: "eco give 950 %player%"
+        display: "950$"
+
+  - name: "Palm Timber Run"
+    name-color: "#AA7733"
+    description: "Palm timber is in high demand and Logger Liam has a contract he can't miss. Chop down 10 palm trunks and help him deliver on time."
+    type: INDIVIDUAL
+    objectives:
+      - action: break
+        target: wood_palm_trunk
+        amount: 10
+        anti-abuse: true
+    rewards:
+      - command: "eco give 1000 %player%"
+        display: "1000$"

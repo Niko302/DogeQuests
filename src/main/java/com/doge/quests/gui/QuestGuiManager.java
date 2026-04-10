@@ -217,12 +217,14 @@ public class QuestGuiManager {
 
         // Your rankings — top of the tab
         row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
-        row(leaderboardRows,
-            "  Monthly:   " + (monthlyRank > 0 ? "#" + monthlyRank : "Not ranked yet"),
-            monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
-        row(leaderboardRows,
-            "  All Time:  " + (allTimeRank > 0 ? "#" + allTimeRank : "Not ranked yet"),
-            allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        String monthlyRankText = monthlyRank > 0
+            ? "#" + monthlyRank + "  (" + monthlyEntries.get(monthlyRank - 1).completedCount() + " quests completed)"
+            : "Not ranked yet";
+        String allTimeRankText = allTimeRank > 0
+            ? "#" + allTimeRank + "  (" + allTimeEntries.get(allTimeRank - 1).completedCount() + " quests completed)"
+            : "Not ranked yet";
+        row(leaderboardRows, "  Monthly:   " + monthlyRankText, monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        row(leaderboardRows, "  All Time:  " + allTimeRankText, allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
         row(leaderboardRows, " ", "#000000", "12");
 
         // Monthly prizes section

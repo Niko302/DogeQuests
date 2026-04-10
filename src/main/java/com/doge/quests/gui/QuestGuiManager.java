@@ -612,24 +612,27 @@ public class QuestGuiManager {
                     new ContainerConfig(null, null,
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling", "padding-left", "5", "padding-right", "5"),
                         List.of(
-                            // Monthly Prizes header
+                            // Monthly Prizes header — centered
                             new TextConfig(null, "Monthly Prizes",
-                                Map.of("font-size", "19", "color", "#FFAA00")),
+                                Map.of("font-size", "19", "color", "#FFAA00", "text-align", "center")),
                             new ForeachConfig(null, "prizes", "prize", null,
-                                new TextConfig(null, "  {prize.text}",
-                                    Map.of("font-size", "17", "color", "#00FFFF"))
+                                new TextConfig(null, "{prize.text}",
+                                    Map.of("font-size", "17", "color", "#00FFFF", "text-align", "center"))
                             ),
                             new SpacerConfig(null, 10, null),
 
-                            // Monthly Rankings header row: title (orange) + reset time (grey)
+                            // Monthly Rankings header row: title (orange) + reset time (grey) vertically aligned
                             new ContainerConfig(null, null,
-                                Map.of("anchor-height", "26", "layout-mode", "left"),
+                                Map.of("anchor-height", "28", "layout-mode", "left"),
                                 List.of(
                                     new TextConfig(null, "Monthly Rankings",
                                         Map.of("font-size", "19", "color", "#FFAA00")),
                                     new ContainerConfig(null, null, Map.of("anchor-width", "12"), List.of()),
-                                    new TextConfig(null, "(resets in {monthly_reset})",
-                                        Map.of("font-size", "14", "color", "#AAAAAA"))
+                                    new ContainerConfig(null, null,
+                                        Map.of("padding-top", "4"),
+                                        List.of(new TextConfig(null, "(resets in {monthly_reset})",
+                                            Map.of("font-size", "14", "color", "#AAAAAA")))
+                                    )
                                 )
                             ),
                             new SpacerConfig(null, 4, null),

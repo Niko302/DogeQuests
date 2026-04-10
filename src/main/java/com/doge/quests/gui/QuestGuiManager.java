@@ -147,7 +147,12 @@ public class QuestGuiManager {
         UUID playerUUID = playerRef.getUuid();
         progressTracker.recordPlayerName(playerUUID, playerRef.getUsername());
 
-        // ── Active Quests tab rows ────────────────────────────────────────────
+        if ("leaderboard".equals(activeTab)) {
+            openLeaderboardGui(playerRef, store, playerUUID);
+            return;
+        }
+
+        // ── Active Quests tab ─────────────────────────────────────────────────
         Set<String> accepted = acceptStore.getAcceptedQuestIds(playerUUID);
         List<Quest> activeQuests = quests.stream()
             .filter(q -> accepted.contains(q.getId()))
@@ -206,86 +211,91 @@ public class QuestGuiManager {
             row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
         }
 
-        // ── Leaderboard tab rows (your rank → prizes → monthly → all-time) ─────
-        List<Map<String, Object>> leaderboardRows = new ArrayList<>();
-
-        // Fetch leaderboard data upfront (full list for rank lookup, capped at 10 for display)
-        List<LeaderboardEntry> monthlyEntries = progressTracker.getLeaderboardMonthly();
-        List<LeaderboardEntry> allTimeEntries = progressTracker.getLeaderboardAllTime();
-        int monthlyRank = findRank(monthlyEntries, playerUUID);
-        int allTimeRank = findRank(allTimeEntries, playerUUID);
-        List<LeaderboardEntry> monthlyTop10 = monthlyEntries.stream().limit(10).toList();
-        List<LeaderboardEntry> allTimeTop10 = allTimeEntries.stream().limit(10).toList();
-
-        // Your rankings — top of the tab
-        row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
-        String monthlyRankText = monthlyRank > 0
-            ? "#" + monthlyRank + "  (" + monthlyEntries.get(monthlyRank - 1).completedCount() + " quests completed)"
-            : "Not ranked yet";
-        String allTimeRankText = allTimeRank > 0
-            ? "#" + allTimeRank + "  (" + allTimeEntries.get(allTimeRank - 1).completedCount() + " quests completed)"
-            : "Not ranked yet";
-        row(leaderboardRows, "  Monthly:   " + monthlyRankText, monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
-        row(leaderboardRows, "  All Time:  " + allTimeRankText, allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
-        row(leaderboardRows, " ", "#000000", "12");
-
-        // Monthly prizes section
-        row(leaderboardRows, "Monthly Prizes", "#FFAA00", "19");
-        if (!monthlyTopRewards.isEmpty()) {
-            for (QuestReward reward : monthlyTopRewards) {
-                String display = reward.getDisplay();
-                if (display != null && !display.isBlank()) {
-                    row(leaderboardRows, "  " + display, "#00FFFF", "17");
-                }
-            }
-        } else {
-            row(leaderboardRows, "  No prizes configured.", "#AAAAAA", "16");
-        }
-        row(leaderboardRows, " ", "#000000", "10");
-
-        // Monthly rankings — header + reset time on same row, then top 10
-        row(leaderboardRows, "Monthly Rankings   (resets in " + monthlyResetText() + ")", "#FFAA00", "19");
-        buildLeaderboardRows(leaderboardRows, monthlyTop10);
-        row(leaderboardRows, " ", "#000000", "14");
-
-        // All-time rankings — top 10
-        row(leaderboardRows, "All Time Rankings", "#FFAA00", "19");
-        buildLeaderboardRows(leaderboardRows, allTimeTop10);
-
-        // ── Select content for active tab ─────────────────────────────────────
-        List<Map<String, Object>> contentRows = "leaderboard".equals(activeTab) ? leaderboardRows : questRows;
-
-        String questTabLabel       = "quests".equals(activeTab)      ? "» Active Quests" : "Active Quests";
-        String leaderboardTabLabel = "leaderboard".equals(activeTab) ? "» Leaderboard"   : "Leaderboard";
-
         GuiContext context = GuiContext.builder()
             .forPlayer(playerUUID)
-            .set("content_rows",          contentRows)
-            .set("tab_quest_label",       questTabLabel)
-            .set("tab_leaderboard_label", leaderboardTabLabel)
+            .set("content_rows", questRows)
             .build();
 
         DogeGuiAPI.get().openGui("quest_main", playerRef, store, context);
     }
 
-    private void buildLeaderboardRows(List<Map<String, Object>> rows, List<LeaderboardEntry> leaderboard) {
-        if (leaderboard.isEmpty()) {
-            row(rows, "No quests completed yet. Be the first!", "#AAAAAA", "16");
-            return;
+    private void openLeaderboardGui(PlayerRef playerRef, Store<EntityStore> store, UUID playerUUID) {
+        // Full lists for rank lookup, top-10 for display
+        List<LeaderboardEntry> monthlyFull   = progressTracker.getLeaderboardMonthly();
+        List<LeaderboardEntry> allTimeFull   = progressTracker.getLeaderboardAllTime();
+        int monthlyRank = findRank(monthlyFull, playerUUID);
+        int allTimeRank = findRank(allTimeFull, playerUUID);
+
+        // Prizes
+        List<Map<String, Object>> prizes = new ArrayList<>();
+        for (QuestReward reward : monthlyTopRewards) {
+            String display = reward.getDisplay();
+            if (display != null && !display.isBlank()) {
+                Map<String, Object> p = new HashMap<>();
+                p.put("text", display);
+                prizes.add(p);
+            }
         }
-        for (int i = 0; i < leaderboard.size(); i++) {
-            LeaderboardEntry entry = leaderboard.get(i);
+        if (prizes.isEmpty()) {
+            Map<String, Object> p = new HashMap<>();
+            p.put("text", "No prizes configured.");
+            prizes.add(p);
+        }
+
+        // Player rank text + color for footer
+        String monthlyRankVal   = monthlyRank > 0 ? "#" + monthlyRank : "Not ranked";
+        String monthlyCountVal  = monthlyRank > 0
+            ? "(" + monthlyFull.get(monthlyRank - 1).completedCount() + " quests)" : "";
+        String monthlyRankColor = monthlyRank > 0 ? "#FFAA00" : "#AAAAAA";
+
+        String allTimeRankVal   = allTimeRank > 0 ? "#" + allTimeRank : "Not ranked";
+        String allTimeCountVal  = allTimeRank > 0
+            ? "(" + allTimeFull.get(allTimeRank - 1).completedCount() + " quests)" : "";
+        String allTimeRankColor = allTimeRank > 0 ? "#FFAA00" : "#AAAAAA";
+
+        GuiContext context = GuiContext.builder()
+            .forPlayer(playerUUID)
+            .set("monthly_reset",         monthlyResetText())
+            .set("prizes",                prizes)
+            .set("monthly_entries",       leaderboardContextEntries(monthlyFull.stream().limit(10).toList()))
+            .set("alltime_entries",       leaderboardContextEntries(allTimeFull.stream().limit(10).toList()))
+            .set("player_monthly_rank",   monthlyRankVal)
+            .set("player_monthly_count",  monthlyCountVal)
+            .set("player_monthly_color",  monthlyRankColor)
+            .set("player_alltime_rank",   allTimeRankVal)
+            .set("player_alltime_count",  allTimeCountVal)
+            .set("player_alltime_color",  allTimeRankColor)
+            .build();
+
+        DogeGuiAPI.get().openGui("quest_leaderboard", playerRef, store, context);
+    }
+
+    private static List<Map<String, Object>> leaderboardContextEntries(List<LeaderboardEntry> entries) {
+        if (entries.isEmpty()) {
+            Map<String, Object> empty = new HashMap<>();
+            empty.put("rank",       "—");
+            empty.put("rank_color", "#AAAAAA");
+            empty.put("name",       "No quests completed yet. Be the first!");
+            empty.put("count",      "");
+            return List.of(empty);
+        }
+        List<Map<String, Object>> result = new ArrayList<>();
+        for (int i = 0; i < entries.size(); i++) {
+            LeaderboardEntry entry = entries.get(i);
             int rank = i + 1;
-            String color = switch (rank) {
+            Map<String, Object> m = new HashMap<>();
+            m.put("rank",       String.valueOf(rank));
+            m.put("rank_color", switch (rank) {
                 case 1  -> "#FFAA00";
                 case 2  -> "#CCCCCC";
                 case 3  -> "#CC7744";
                 default -> "#FFFFFF";
-            };
-            String countText = entry.completedCount() + " quest"
-                + (entry.completedCount() == 1 ? "" : "s") + " completed";
-            row(rows, "  #" + rank + "   " + entry.name() + "   —   " + countText, color, "18");
+            });
+            m.put("name",  entry.name());
+            m.put("count", entry.completedCount() + (entry.completedCount() == 1 ? " quest" : " quests"));
+            result.add(m);
         }
+        return result;
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -356,6 +366,7 @@ public class QuestGuiManager {
         }
         plugin.getGuiRegistry().register("quest_claim", buildClaimGui());
         plugin.getGuiRegistry().register("quest_main", buildMainGui());
+        plugin.getGuiRegistry().register("quest_leaderboard", buildLeaderboardGui());
     }
 
     private void registerActions() {
@@ -519,15 +530,14 @@ public class QuestGuiManager {
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // Two tab buttons. Active tab shown with a "»" prefix in its label.
                     new ContainerConfig(null, null,
                         Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
-                            new ButtonConfig("tab-quests", "{tab_quest_label}", null, null, false,
+                            new ButtonConfig("tab-quests", "» Active Quests", null, null, false,
                                 Map.of("flex-weight", "3", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest"))
                             ),
-                            new ButtonConfig("tab-leaderboard", "{tab_leaderboard_label}", null, null, false,
+                            new ButtonConfig("tab-leaderboard", "Leaderboard", null, null, false,
                                 Map.of("flex-weight", "2"),
                                 List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
                             )
@@ -535,7 +545,6 @@ public class QuestGuiManager {
                     ),
                     new SpacerConfig(null, 8, null),
 
-                    // Content area — populated with the active tab's rows
                     new ContainerConfig(null, null,
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
                         List.of(
@@ -547,6 +556,113 @@ public class QuestGuiManager {
                     ),
 
                     new SpacerConfig(null, 8, null),
+                    new ButtonConfig("close-btn", "Close", null, null, true,
+                        Map.of("anchor-height", "40"),
+                        List.of()
+                    )
+                )
+            )
+        );
+    }
+
+    private GuiConfig buildLeaderboardGui() {
+        // Reusable entry row element: rank column | name column | count column
+        ContainerConfig entryRow = new ContainerConfig(null, null,
+            Map.of("anchor-height", "34", "layout-mode", "left", "padding-top", "4", "padding-bottom", "4", "margin-bottom", "2"),
+            List.of(
+                new ContainerConfig(null, null, Map.of("anchor-width", "44"), List.of(
+                    new TextConfig(null, "#{entry.rank}",
+                        Map.of("font-size", "18", "color", "{entry.rank_color}"))
+                )),
+                new ContainerConfig(null, null, Map.of("flex-weight", "1"), List.of(
+                    new TextConfig(null, "{entry.name}", Map.of("font-size", "18"))
+                )),
+                new ContainerConfig(null, null, Map.of("anchor-width", "110"), List.of(
+                    new TextConfig(null, "{entry.count}",
+                        Map.of("font-size", "15", "color", "#55FF55"))
+                ))
+            )
+        );
+
+        return new GuiConfig(
+            "quest_leaderboard",
+            "Leaderboard",
+            "default",
+            700, 600,
+            new ContainerConfig(null, null,
+                Map.of("padding-top", "15", "padding-left", "15", "padding-right", "15", "padding-bottom", "15", "layout-mode", "top"),
+                List.of(
+                    // Tab buttons
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "38", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("tab-quests", "Active Quests", null, null, false,
+                                Map.of("flex-weight", "3", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest"))
+                            ),
+                            new ButtonConfig("tab-leaderboard", "» Leaderboard", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            )
+                        )
+                    ),
+                    new SpacerConfig(null, 8, null),
+
+                    // Scrollable content
+                    new ContainerConfig(null, null,
+                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling", "padding-left", "5", "padding-right", "5"),
+                        List.of(
+                            // Monthly Prizes header
+                            new TextConfig(null, "Monthly Prizes",
+                                Map.of("font-size", "19", "color", "#FFAA00")),
+                            new ForeachConfig(null, "prizes", "prize", null,
+                                new TextConfig(null, "  {prize.text}",
+                                    Map.of("font-size", "17", "color", "#00FFFF"))
+                            ),
+                            new SpacerConfig(null, 10, null),
+
+                            // Monthly Rankings header row: title (orange) + reset time (grey)
+                            new ContainerConfig(null, null,
+                                Map.of("anchor-height", "26", "layout-mode", "left"),
+                                List.of(
+                                    new TextConfig(null, "Monthly Rankings",
+                                        Map.of("font-size", "19", "color", "#FFAA00")),
+                                    new ContainerConfig(null, null, Map.of("anchor-width", "12"), List.of()),
+                                    new TextConfig(null, "(resets in {monthly_reset})",
+                                        Map.of("font-size", "14", "color", "#AAAAAA"))
+                                )
+                            ),
+                            new SpacerConfig(null, 4, null),
+                            new ForeachConfig(null, "monthly_entries", "entry", null, entryRow),
+                            new SpacerConfig(null, 12, null),
+
+                            // All Time Rankings header
+                            new TextConfig(null, "All Time Rankings",
+                                Map.of("font-size", "19", "color", "#FFAA00")),
+                            new SpacerConfig(null, 4, null),
+                            new ForeachConfig(null, "alltime_entries", "entry", null, entryRow)
+                        )
+                    ),
+
+                    new SpacerConfig(null, 6, null),
+
+                    // Your Rankings footer (fixed, always visible)
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "26", "layout-mode", "left", "padding-left", "5"),
+                        List.of(
+                            new TextConfig(null, "Monthly: ", Map.of("font-size", "16", "color", "#AAAAAA")),
+                            new TextConfig(null, "{player_monthly_rank}", Map.of("font-size", "16", "color", "{player_monthly_color}")),
+                            new ContainerConfig(null, null, Map.of("anchor-width", "8"), List.of()),
+                            new TextConfig(null, "{player_monthly_count}", Map.of("font-size", "15", "color", "#55FFFF")),
+                            new ContainerConfig(null, null, Map.of("anchor-width", "30"), List.of()),
+                            new TextConfig(null, "All Time: ", Map.of("font-size", "16", "color", "#AAAAAA")),
+                            new TextConfig(null, "{player_alltime_rank}", Map.of("font-size", "16", "color", "{player_alltime_color}")),
+                            new ContainerConfig(null, null, Map.of("anchor-width", "8"), List.of()),
+                            new TextConfig(null, "{player_alltime_count}", Map.of("font-size", "15", "color", "#55FFFF"))
+                        )
+                    ),
+
+                    new SpacerConfig(null, 6, null),
                     new ButtonConfig("close-btn", "Close", null, null, true,
                         Map.of("anchor-height", "40"),
                         List.of()

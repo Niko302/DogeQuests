@@ -83,7 +83,7 @@ public class QuestGuiManager {
         }
 
         List<Map<String, Object>> descLines = new ArrayList<>();
-        for (String line : wrapText(quest.getDescription(), 65)) {
+        for (String line : wrapText(quest.getDescription(), 58)) {
             Map<String, Object> l = new HashMap<>();
             l.put("text", line);
             descLines.add(l);
@@ -166,13 +166,13 @@ public class QuestGuiManager {
             row(questRows, quest.getDisplayName(), quest.getNameColor(), "20");
 
             if (!quest.getDescription().isEmpty()) {
-                for (String line : wrapText(quest.getDescription(), 65)) {
-                    row(questRows, "  " + line, "#BBBBBB", "16");
+                for (String line : wrapText(quest.getDescription(), 62)) {
+                    row(questRows, "  " + line, "#BBBBBB", "18");
                 }
             }
 
             if (complete) {
-                row(questRows, "  Return to " + quest.getNpcName() + " to claim your reward!", "#55FF55", "16");
+                row(questRows, "  Return to " + quest.getNpcName() + " to claim your reward!", "#55FF55", "18");
             }
 
             for (QuestObjective obj : quest.getObjectives()) {
@@ -182,7 +182,7 @@ public class QuestGuiManager {
                 boolean done = current >= obj.getAmount();
                 row(questRows,
                     "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
-                    done ? "#55FF55" : "#FFFFFF", "17");
+                    done ? "#55FF55" : "#FFFFFF", "19");
             }
 
             if (quest.getType() == QuestType.GLOBAL) {
@@ -190,25 +190,25 @@ public class QuestGuiManager {
                 boolean contribDone = contribution >= quest.getParticipationMin();
                 row(questRows,
                     "  > Your contribution:  " + contribution + " / " + quest.getParticipationMin(),
-                    contribDone ? "#55FF55" : "#AAAAAA", "17");
+                    contribDone ? "#55FF55" : "#AAAAAA", "19");
             }
 
             row(questRows, " ", "#000000", "6");
-            row(questRows, "  Rewards:", "#BBBBBB", "16");
+            row(questRows, "  Rewards:", "#BBBBBB", "18");
             for (QuestReward r : quest.getRewards()) {
-                row(questRows, "  +  " + r.getDisplay(), "#00FFFF", "17");
+                row(questRows, "  +  " + r.getDisplay(), "#00FFFF", "19");
             }
 
             String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
             if (timeLeft != null) {
-                row(questRows, "  Resets in " + timeLeft, "#888888", "15");
+                row(questRows, "  Resets in " + timeLeft, "#888888", "17");
             }
 
             row(questRows, " ", "#000000", "12");
         }
 
         if (questRows.isEmpty()) {
-            row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
+            row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "18");
         }
 
         GuiContext context = GuiContext.builder()
@@ -426,7 +426,7 @@ public class QuestGuiManager {
             "quest_accept_" + quest.getId(),
             quest.getNpcName() + " (Quest)",
             "default",
-            520, 520,
+            520, 560,
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
@@ -436,29 +436,29 @@ public class QuestGuiManager {
 
                     new ForeachConfig(null, "description_lines", "dl", null,
                         new TextConfig(null, "{dl.text}",
-                            Map.of("font-size", "16", "color", "#BBBBBB"))
+                            Map.of("font-size", "18", "color", "#BBBBBB"))
                     ),
                     new SpacerConfig(null, 16, null),
 
                     new TextConfig(null, "Objectives:",
-                        Map.of("font-size", "18", "color", "#FFFFFF")),
+                        Map.of("font-size", "20", "color", "#FFFFFF")),
                     new ForeachConfig(null, "objectives", "obj", null,
                         new TextConfig(null, "{obj.text}",
-                            Map.of("font-size", "17", "color", "#FFFFFF"))
+                            Map.of("font-size", "19", "color", "#FFFFFF"))
                     ),
                     new SpacerConfig(null, 14, null),
 
                     new TextConfig(null, "Rewards:",
-                        Map.of("font-size", "18", "color", "#FFFFFF")),
+                        Map.of("font-size", "20", "color", "#FFFFFF")),
                     new ForeachConfig(null, "rewards", "reward", null,
                         new TextConfig(null, "{reward.text}",
-                            Map.of("font-size", "17", "color", "#00FFFF"))
+                            Map.of("font-size", "19", "color", "#00FFFF"))
                     ),
                     new SpacerConfig(null, 10, null),
 
                     new ForeachConfig(null, "reset_time_rows", "rt", null,
                         new TextConfig(null, "{rt.text}",
-                            Map.of("font-size", "15", "color", "#888888"))
+                            Map.of("font-size", "17", "color", "#888888"))
                     ),
                     new SpacerConfig(null, 10, null),
 
@@ -492,14 +492,14 @@ public class QuestGuiManager {
                     new TextConfig(null, "{quest_display_name}",
                         Map.of("font-size", "22", "color", "{quest_name_color}")),
                     new TextConfig(null, "Quest complete! Claim your reward below.",
-                        Map.of("font-size", "16", "color", "#55FF55")),
+                        Map.of("font-size", "18", "color", "#55FF55")),
                     new SpacerConfig(null, 14, null),
 
                     new TextConfig(null, "Rewards:",
-                        Map.of("font-size", "16", "color", "#FFFFFF")),
+                        Map.of("font-size", "18", "color", "#FFFFFF")),
                     new ForeachConfig(null, "rewards", "reward", null,
                         new TextConfig(null, "{reward.text}",
-                            Map.of("font-size", "15", "color", "#00FFFF"))
+                            Map.of("font-size", "17", "color", "#00FFFF"))
                     ),
                     new SpacerConfig(null, 20, null),
 

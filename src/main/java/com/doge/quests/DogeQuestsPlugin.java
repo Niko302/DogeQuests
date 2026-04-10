@@ -37,6 +37,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 public class DogeQuestsPlugin extends JavaPlugin {
@@ -53,6 +56,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private final List<QuestReward> monthlyTopRewards = new ArrayList<>();
     private int dailyHours  = 24;
     private int weeklyHours = 168;
+    private ScheduledExecutorService autoSaveScheduler;
 
     public DogeQuestsPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -140,6 +144,17 @@ public class DogeQuestsPlugin extends JavaPlugin {
         // Leaderboard — checks monthly reset immediately, then daily
         leaderboardManager.init();
 
+        // Auto-save progress every 5 minutes to protect against crashes
+        autoSaveScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "DogeQuests-AutoSave");
+            t.setDaemon(true);
+            return t;
+        });
+        autoSaveScheduler.scheduleWithFixedDelay(() -> {
+            progressTracker.save();
+            acceptStore.save();
+        }, 5, 5, TimeUnit.MINUTES);
+
         // GUI integration (no-op if DogeGui not installed)
         guiManager = new QuestGuiManager(
             quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards);
@@ -159,6 +174,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     @Override
     protected void shutdown() {
+        if (autoSaveScheduler   != null) autoSaveScheduler.shutdownNow();
         if (rotationManager     != null) rotationManager.shutdown();
         if (leaderboardManager  != null) leaderboardManager.shutdown();
         progressTracker.save();
@@ -177,6 +193,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         this.getLogger().at(Level.INFO).log("DogeQuests: Reloading...");
 
         // Shutdown current managers and save state
+        if (autoSaveScheduler  != null) autoSaveScheduler.shutdownNow();
         if (rotationManager    != null) rotationManager.shutdown();
         if (leaderboardManager != null) leaderboardManager.shutdown();
         progressTracker.save();
@@ -217,6 +234,17 @@ public class DogeQuestsPlugin extends JavaPlugin {
         // Recreate leaderboard manager (monthlyTopRewards list is the same reference — already updated)
         leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
         leaderboardManager.init();
+
+        // Restart auto-save scheduler
+        autoSaveScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "DogeQuests-AutoSave");
+            t.setDaemon(true);
+            return t;
+        });
+        autoSaveScheduler.scheduleWithFixedDelay(() -> {
+            progressTracker.save();
+            acceptStore.save();
+        }, 5, 5, TimeUnit.MINUTES);
 
         // Update GUI manager's rotation reference
         if (guiManager != null) {

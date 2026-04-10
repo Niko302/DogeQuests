@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
@@ -41,7 +42,7 @@ public class QuestAcceptStore {
 
     public void accept(UUID player, String questId) {
         acceptedQuests.computeIfAbsent(player, k -> ConcurrentHashMap.newKeySet()).add(questId);
-        save();
+        CompletableFuture.runAsync(this::save);
     }
 
     /** Returns the set of quest IDs this player has accepted. Never null. */

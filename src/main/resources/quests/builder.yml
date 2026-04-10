@@ -5,7 +5,7 @@ rotation:
 
 quests:
   - name: "Dirt Work"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a landscaping job lined up and needs an extra pair of hands. Place 75 dirt blocks and get it done."
     type: INDIVIDUAL
     objectives:
@@ -17,7 +17,7 @@ quests:
         display: "500$"
 
   - name: "Stone Foundations"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella is working on a new construction project and needs a steady hand. Place 60 stone blocks to get the groundwork done."
     type: INDIVIDUAL
     objectives:
@@ -29,7 +29,7 @@ quests:
         display: "550$"
 
   - name: "Sandstone Walls"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a sandstone wall project and not enough hands on deck. Place 60 sandstone blocks and help her get it done."
     type: INDIVIDUAL
     objectives:
@@ -41,7 +41,7 @@ quests:
         display: "600$"
 
   - name: "Shale Roofing"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella is finishing a roofing project with shale slabs — a classic look. Place 60 shale blocks and help keep the rain out."
     type: INDIVIDUAL
     objectives:
@@ -53,7 +53,7 @@ quests:
         display: "650$"
 
   - name: "Basalt Ramparts"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a tough basalt construction project that needs extra muscle. Place 60 basalt blocks and help her see it through."
     type: INDIVIDUAL
     objectives:
@@ -65,7 +65,7 @@ quests:
         display: "700$"
 
   - name: "Limestone Bricks"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a limestone project on the go and needs a skilled hand. Place 45 limestone blocks and help her bring it to life."
     type: INDIVIDUAL
     objectives:
@@ -77,7 +77,7 @@ quests:
         display: "800$"
 
   - name: "Granite Pillars"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a prestigious granite project on the books and needs a skilled mason. Place 45 granite blocks and help her make an impression."
     type: INDIVIDUAL
     objectives:
@@ -89,7 +89,7 @@ quests:
         display: "850$"
 
   - name: "Calcite Columns"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has an elegant calcite project that needs a careful hand. Place 45 calcite blocks and help create something beautiful."
     type: INDIVIDUAL
     objectives:
@@ -101,7 +101,7 @@ quests:
         display: "900$"
 
   - name: "Marble Masonry"
-    name-color: "#FFFFFF"
+    name-color: "#55FF55"
     description: "Builder Bella has a high-end marble project and needs a skilled mason for the job. Place 45 marble blocks and earn a premium reward."
     type: INDIVIDUAL
     objectives:

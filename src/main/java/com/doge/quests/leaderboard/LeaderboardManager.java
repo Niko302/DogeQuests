@@ -47,7 +47,7 @@ public class LeaderboardManager {
     private final ProgressTracker progressTracker;
     private final List<QuestReward> topRewards;
     private final Path dataDir;
-    private long lastMonthResetMs;
+    private volatile long lastMonthResetMs;
 
     private final ScheduledExecutorService scheduler =
         Executors.newSingleThreadScheduledExecutor(r -> {

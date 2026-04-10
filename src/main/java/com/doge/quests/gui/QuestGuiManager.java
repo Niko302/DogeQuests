@@ -128,6 +128,10 @@ public class QuestGuiManager {
     // ── Open: main quest GUI (/quest — shows Active Quests + Leaderboard tabs) ─
 
     public void openQuestListGui(PlayerRef playerRef, Store<EntityStore> store) {
+        openQuestListGui(playerRef, store, "quests");
+    }
+
+    public void openQuestListGui(PlayerRef playerRef, Store<EntityStore> store, String activeTab) {
         if (!available) return;
 
         UUID playerUUID = playerRef.getUuid();
@@ -214,10 +218,16 @@ public class QuestGuiManager {
             }
         }
 
+        boolean showLeaderboard = "leaderboard".equals(activeTab);
+        List<Map<String, Object>> contentRows = showLeaderboard ? lbRows : questRows;
+        String questTabLabel  = showLeaderboard ? "Active Quests" : "» Active Quests";
+        String lbTabLabel     = showLeaderboard ? "» Leaderboard"  : "Leaderboard";
+
         GuiContext context = GuiContext.builder()
             .forPlayer(playerUUID)
-            .set("quest_rows", questRows)
-            .set("lb_rows", lbRows)
+            .set("content_rows",    contentRows)
+            .set("tab_quest_label", questTabLabel)
+            .set("tab_lb_label",    lbTabLabel)
             .build();
 
         DogeGuiAPI.get().openGui("quest_main", playerRef, store, context);
@@ -433,31 +443,28 @@ public class QuestGuiManager {
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // Tab bar — HyUI handles switching entirely on the frontend, no callbacks needed
-                    new TabsConfig("quest-tabs", "quests", null,
+                    // Tab buttons — clicking runs /quest or /quest leaderboard to reopen with the
+                    // correct content. The active tab is indicated by a "»" prefix in its label.
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
-                            new TabsConfig.TabDefinition("quests", "Active Quests"),
-                            new TabsConfig.TabDefinition("leaderboard", "Leaderboard")
-                        )
-                    ),
-                    new SpacerConfig(null, 10, null),
-
-                    // Active Quests tab content
-                    new ContainerConfig(null, "quests",
-                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
-                        List.of(
-                            new ForeachConfig(null, "quest_rows", "row", null,
-                                new TextConfig(null, "{row.text}",
-                                    Map.of("font-size", "{row.size}", "color", "{row.color}"))
+                            new ButtonConfig("tab-quests", "{tab_quest_label}", null, null, false,
+                                Map.of("flex-weight", "1", "margin-right", "6"),
+                                List.of(new ButtonConfig.CommandAction("/quest"))
+                            ),
+                            new ButtonConfig("tab-leaderboard", "{tab_lb_label}", null, null, false,
+                                Map.of("flex-weight", "1"),
+                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
                             )
                         )
                     ),
+                    new SpacerConfig(null, 8, null),
 
-                    // Leaderboard tab content
-                    new ContainerConfig(null, "leaderboard",
+                    // Content area — shows active tab's rows
+                    new ContainerConfig(null, null,
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
                         List.of(
-                            new ForeachConfig(null, "lb_rows", "row", null,
+                            new ForeachConfig(null, "content_rows", "row", null,
                                 new TextConfig(null, "{row.text}",
                                     Map.of("font-size", "{row.size}", "color", "{row.color}"))
                             )

@@ -7,6 +7,7 @@ import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.listener.BreakBlockListener;
 import com.doge.quests.listener.CraftListener;
+import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
 import com.doge.quests.model.Quest;
 import com.doge.quests.npc.NpcBindManager;
@@ -109,10 +110,10 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
-        // Block action listeners
+        // Block and kill action listeners
         this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher));
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher));
-        // KillListener: pending Hytale kill event API — see KillListener.java for TODO
+        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher));
 
         // Player-level events
         this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));

@@ -44,6 +44,7 @@ public class QuestCommand extends AbstractPlayerCommand {
         this.guiManager = guiManager;
         this.rotationManager = rotationManager;
         this.addAliases("quests");
+        this.setAllowsExtraArguments(true);
     }
 
     @Override
@@ -53,8 +54,14 @@ public class QuestCommand extends AbstractPlayerCommand {
                            @Nonnull PlayerRef playerRef,
                            @Nonnull World world) {
 
+        // Parse optional tab argument: /quest leaderboard
+        String input = context.getInputString().trim();
+        String[] args = input.split("\\s+");
+        String activeTab = (args.length >= 2 && "leaderboard".equalsIgnoreCase(args[1]))
+            ? "leaderboard" : "quests";
+
         if (guiManager.isAvailable()) {
-            guiManager.openQuestListGui(playerRef, store);
+            guiManager.openQuestListGui(playerRef, store, activeTab);
             return;
         }
 

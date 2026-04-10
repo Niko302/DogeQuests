@@ -2,34 +2,28 @@ package com.doge.quests.listener;
 
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
+import com.hypixel.hytale.component.CommandBuffer;
+import com.hypixel.hytale.component.ComponentType;
+import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.component.Store;
+import com.hypixel.hytale.component.query.Query;
+import com.hypixel.hytale.component.system.RefChangeSystem;
+import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.modules.entity.damage.Damage;
+import com.hypixel.hytale.server.core.modules.entity.damage.DeathComponent;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
+import com.hypixel.hytale.server.npc.entities.NPCEntity;
+
+import javax.annotation.Nonnull;
 
 /**
- * Listener for kill actions (KILL quest objectives).
+ * Fires when a DeathComponent is added to an NPC entity.
+ * Resolves the killer and dispatches a KILL action if the killer is a player.
  *
- * TODO: Wire up to the correct Hytale kill/death event once confirmed.
- *       DeathComponent is NOT an EcsEvent so it cannot be used directly with
- *       EntityEventSystem. Possible approaches:
- *
- *       Option A — If a dedicated EntityKilledEvent / PlayerKillEvent is added
- *       to the API in a future version, register it via registerGlobal or
- *       EntityEventSystem as appropriate.
- *
- *       Option B — Use a RefChangeSystem that reacts to DeathComponent being
- *       added to an entity, then resolve the attacker via Damage.getSource().
- *
- * Example once event is available:
- * <pre>{@code
- * // In DogeQuestsPlugin.start():
- * this.getEventRegistry().registerGlobal(PlayerKillEvent.class, event -> {
- *     dispatcher.dispatch(
- *         event.getKiller().getPlayerRef().getUuid(),
- *         QuestAction.KILL,
- *         event.getKilledEntityTypeId()
- *     );
- * });
- * }</pre>
+ * Pattern mirrors HytaleJobs' KillListener (RefChangeSystem on DeathComponent).
  */
-public class KillListener {
+public class KillListener extends RefChangeSystem<EntityStore, DeathComponent> {
 
     private final ActionDispatcher dispatcher;
 
@@ -37,5 +31,66 @@ public class KillListener {
         this.dispatcher = dispatcher;
     }
 
-    // Registration and handler implemented once the kill event API is confirmed.
+    @Nonnull
+    @Override
+    public ComponentType<EntityStore, DeathComponent> componentType() {
+        return DeathComponent.getComponentType();
+    }
+
+    @Nonnull
+    @Override
+    public Query<EntityStore> getQuery() {
+        // Only watch NPC entities — ignores blocks, projectiles, etc.
+        return NPCEntity.getComponentType();
+    }
+
+    @Override
+    public void onComponentAdded(
+            @Nonnull Ref<EntityStore> ref,
+            @Nonnull DeathComponent deathComponent,
+            @Nonnull Store<EntityStore> store,
+            @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+
+        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
+        if (npc == null) return;
+
+        String mobId = npc.getNPCTypeId();
+        if (mobId == null) return;
+
+        Damage deathInfo = deathComponent.getDeathInfo();
+        if (deathInfo == null) return;
+
+        // Only credit player kills — ignore environmental damage
+        Damage.Source source = deathInfo.getSource();
+        if (!(source instanceof Damage.EntitySource entitySource)) return;
+
+        Ref<EntityStore> killerRef = entitySource.getRef();
+        if (killerRef == null || !killerRef.isValid()) return;
+
+        // Confirm the killer is an actual player (not another NPC)
+        Player killer = store.getComponent(killerRef, Player.getComponentType());
+        PlayerRef killerPlayerRef = store.getComponent(killerRef, PlayerRef.getComponentType());
+        if (killer == null || killerPlayerRef == null) return;
+
+        dispatcher.dispatch(killerPlayerRef.getUuid(), QuestAction.KILL, mobId);
+    }
+
+    @Override
+    public void onComponentSet(
+            @Nonnull Ref<EntityStore> ref,
+            @Nonnull DeathComponent oldComponent,
+            @Nonnull DeathComponent newComponent,
+            @Nonnull Store<EntityStore> store,
+            @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        // Not needed — kills only fire onComponentAdded
+    }
+
+    @Override
+    public void onComponentRemoved(
+            @Nonnull Ref<EntityStore> ref,
+            @Nonnull DeathComponent deathComponent,
+            @Nonnull Store<EntityStore> store,
+            @Nonnull CommandBuffer<EntityStore> commandBuffer) {
+        // Not needed
+    }
 }

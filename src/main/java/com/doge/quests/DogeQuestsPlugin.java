@@ -2,14 +2,16 @@ package com.doge.quests;
 
 import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
-import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
+import com.doge.quests.gui.QuestGuiManager;
+import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
 import com.doge.quests.listener.CraftListener;
 import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
 import com.doge.quests.model.Quest;
+import com.doge.quests.model.QuestReward;
 import com.doge.quests.npc.NpcBindManager;
 import com.doge.quests.npc.NpcInteractionHandler;
 import com.doge.quests.npc.NpcLinkStore;
@@ -17,6 +19,7 @@ import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.rotation.QuestRotationGroup;
 import com.doge.quests.rotation.QuestRotationManager;
+import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerCraftEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
@@ -41,7 +44,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private NpcBindManager npcBindManager;
     private NpcLinkStore npcLinkStore;
     private QuestRotationManager rotationManager;
+    private LeaderboardManager leaderboardManager;
     private List<Quest> quests;
+    private List<QuestReward> monthlyTopRewards = new ArrayList<>();
 
     public DogeQuestsPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -55,7 +60,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
             this.getLogger().at(Level.SEVERE).log("DogeQuests: Failed to create data directory: " + e.getMessage());
         }
 
-        // ── Load rotation config ──────────────────────────────────────────────
+        // ── Load config ───────────────────────────────────────────────────────
         int dailyHours  = 24;
         int weeklyHours = 168;
 
@@ -67,6 +72,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
                 Object w = cfg.get("weekly-rotation-hours");
                 if (d instanceof Number n) dailyHours  = n.intValue();
                 if (w instanceof Number n) weeklyHours = n.intValue();
+
+                monthlyTopRewards = parseMonthlyRewards(cfg);
             }
         } catch (IOException e) {
             this.getLogger().at(Level.WARNING).log("DogeQuests: Could not read config.yml, using defaults.");
@@ -74,6 +81,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         this.getLogger().at(Level.INFO).log(
             "DogeQuests: Rotation — daily=" + dailyHours + "h, weekly=" + weeklyHours + "h");
+        this.getLogger().at(Level.INFO).log(
+            "DogeQuests: Monthly leaderboard rewards — " + monthlyTopRewards.size() + " place(s) configured.");
 
         // ── Load progress data ────────────────────────────────────────────────
         progressTracker = new ProgressTracker(this.getDataDirectory());
@@ -90,10 +99,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
         List<QuestRotationGroup> groups = loader.loadGroups();
         List<Quest> singles = loader.loadSingles();
 
-        // CopyOnWriteArrayList — safe for concurrent reads, rotation writes are rare
         quests = new CopyOnWriteArrayList<>(singles);
 
-        // ── Rotation manager — appends active quest per group to quests list ──
+        // ── Rotation manager ──────────────────────────────────────────────────
         rotationManager = new QuestRotationManager(
             groups, dailyHours, weeklyHours,
             quests, progressTracker, acceptStore,
@@ -102,10 +110,13 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         this.getLogger().at(Level.INFO).log("DogeQuests: Loaded " + quests.size() + " active quest(s).");
 
-        // ── Dispatcher (built after quests list is fully populated) ───────────
+        // ── Dispatcher ────────────────────────────────────────────────────────
         npcBindManager = new NpcBindManager();
         dispatcher = new ActionDispatcher(quests, progressTracker, acceptStore);
         rotationManager.setDispatcher(dispatcher);
+
+        // ── Leaderboard manager ───────────────────────────────────────────────
+        leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
     }
 
     @Override
@@ -118,11 +129,20 @@ public class DogeQuestsPlugin extends JavaPlugin {
         // Player-level events
         this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));
 
+        // Record player names on connect (needed for leaderboard display)
+        this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,
+            event -> leaderboardManager.onPlayerConnect(event.getPlayerRef()));
+
+        // Leaderboard — checks monthly reset immediately, then daily
+        leaderboardManager.init();
+
         // GUI integration (no-op if DogeGui not installed)
-        guiManager = new QuestGuiManager(quests, progressTracker, acceptStore, rotationManager);
+        guiManager = new QuestGuiManager(
+            quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards);
 
         // NPC interaction via HyCitizens (no-op if HyCitizens not installed)
-        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore, guiManager, rotationManager, quests);
+        new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore,
+            guiManager, rotationManager, quests);
 
         // Commands
         this.getCommandRegistry().registerCommand(
@@ -135,7 +155,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     @Override
     protected void shutdown() {
-        if (rotationManager != null) rotationManager.shutdown();
+        if (rotationManager     != null) rotationManager.shutdown();
+        if (leaderboardManager  != null) leaderboardManager.shutdown();
         progressTracker.save();
         acceptStore.save();
         npcLinkStore.save();
@@ -143,6 +164,23 @@ public class DogeQuestsPlugin extends JavaPlugin {
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
+
+    @SuppressWarnings("unchecked")
+    private List<QuestReward> parseMonthlyRewards(Map<String, Object> cfg) {
+        List<QuestReward> rewards = new ArrayList<>();
+        Object mlSection = cfg.get("monthly-leaderboard");
+        if (!(mlSection instanceof Map<?, ?> mlMap)) return rewards;
+        Object topRewardsObj = mlMap.get("top-rewards");
+        if (!(topRewardsObj instanceof List<?> rawList)) return rewards;
+        for (Object entry : rawList) {
+            if (entry instanceof Map<?, ?> map) {
+                String command = (String) map.get("command");
+                String display = (String) map.get("display");
+                if (command != null) rewards.add(new QuestReward(command, display));
+            }
+        }
+        return rewards;
+    }
 
     private void copyDefaultConfig() {
         var configPath = this.getDataDirectory().resolve("config.yml");

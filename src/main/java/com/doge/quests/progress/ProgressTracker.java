@@ -28,12 +28,14 @@ import java.util.logging.Level;
 /**
  * Tracks quest progress in memory and persists it to JSON on shutdown.
  *
- * <p>Three data structures:
+ * <p>Data structures:
  * <ul>
  *   <li>{@code individualProgress} — per-player per-quest per-objective count (INDIVIDUAL quests)</li>
  *   <li>{@code globalProgress}     — server-wide per-quest per-objective count (GLOBAL quests)</li>
- *   <li>{@code participation}      — total actions per player per GLOBAL quest (for min-participation check)</li>
- *   <li>{@code claimedRewards}     — players who have already claimed a quest's reward</li>
+ *   <li>{@code participation}      — total actions per player per GLOBAL quest</li>
+ *   <li>{@code claimedRewards}     — players who have already claimed a quest's reward (gating only)</li>
+ *   <li>{@code allTimeCompleted}   — cumulative quest completions per player (never reset)</li>
+ *   <li>{@code monthlyCompleted}   — quest completions per player for the current month (reset monthly)</li>
  * </ul>
  */
 public class ProgressTracker {
@@ -47,8 +49,12 @@ public class ProgressTracker {
     private final Map<String, Map<String, AtomicInteger>> globalProgress = new ConcurrentHashMap<>();
     // questId -> playerUUID -> contribution
     private final Map<String, Map<UUID, AtomicInteger>> participation = new ConcurrentHashMap<>();
-    // questId -> set of player UUIDs who claimed
+    // questId -> set of player UUIDs who claimed (used only for double-claim prevention)
     private final Map<String, Set<UUID>> claimedRewards = new ConcurrentHashMap<>();
+
+    // Leaderboard counters — keyed by UUID, never cleared by quest rotation
+    private final Map<UUID, AtomicInteger> allTimeCompleted = new ConcurrentHashMap<>();
+    private final Map<UUID, AtomicInteger> monthlyCompleted = new ConcurrentHashMap<>();
 
     // playerUUID -> last known username (for leaderboard display)
     private final Map<UUID, String> playerNames = new ConcurrentHashMap<>();
@@ -130,6 +136,9 @@ public class ProgressTracker {
 
     public void markRewardClaimed(String questId, UUID player) {
         claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).add(player);
+        // Increment persistent leaderboard counters
+        allTimeCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
+        monthlyCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
     }
 
     // ── Leaderboard ───────────────────────────────────────────────────────────
@@ -139,27 +148,34 @@ public class ProgressTracker {
         playerNames.put(player, name);
     }
 
-    /**
-     * Returns all players who have claimed at least one quest reward, sorted by
-     * completed count descending.
-     */
-    public List<LeaderboardEntry> getLeaderboard() {
-        Map<UUID, Integer> counts = new HashMap<>();
-        for (Set<UUID> players : claimedRewards.values()) {
-            for (UUID player : players) {
-                counts.merge(player, 1, Integer::sum);
-            }
-        }
+    /** Top players by all-time quest completions, sorted descending. */
+    public List<LeaderboardEntry> getLeaderboardAllTime() {
+        return buildLeaderboard(allTimeCompleted);
+    }
+
+    /** Top players by completions this month, sorted descending. */
+    public List<LeaderboardEntry> getLeaderboardMonthly() {
+        return buildLeaderboard(monthlyCompleted);
+    }
+
+    /** Resets monthly completion counts (called by LeaderboardManager at month end). */
+    public void resetMonthlyLeaderboard() {
+        monthlyCompleted.clear();
+    }
+
+    private List<LeaderboardEntry> buildLeaderboard(Map<UUID, AtomicInteger> counts) {
         List<LeaderboardEntry> entries = new ArrayList<>();
         counts.forEach((uuid, count) -> {
-            String name = playerNames.getOrDefault(uuid, uuid.toString().substring(0, 8) + "…");
-            entries.add(new LeaderboardEntry(name, count));
+            if (count.get() > 0) {
+                String name = playerNames.getOrDefault(uuid, uuid.toString().substring(0, 8) + "…");
+                entries.add(new LeaderboardEntry(uuid, name, count.get()));
+            }
         });
         entries.sort(Comparator.comparingInt(LeaderboardEntry::completedCount).reversed());
         return entries;
     }
 
-    public record LeaderboardEntry(String name, int completedCount) {}
+    public record LeaderboardEntry(UUID uuid, String name, int completedCount) {}
 
     // ── Reset helpers ─────────────────────────────────────────────────────────
 
@@ -182,7 +198,10 @@ public class ProgressTracker {
         claimedRewards.values().forEach(claimed -> claimed.remove(player));
     }
 
-    /** Resets all progress for a quest (used on rotation). Clears every player's data for this quest ID. */
+    /**
+     * Resets all progress and claimed status for a quest (called on rotation).
+     * Does NOT touch allTimeCompleted or monthlyCompleted — those are permanent until monthly reset.
+     */
     public void resetQuest(String questId) {
         individualProgress.values().forEach(byQuest -> byQuest.remove(questId));
         globalProgress.remove(questId);
@@ -242,18 +261,38 @@ public class ProgressTracker {
                 try { playerNames.put(UUID.fromString(k), v); } catch (IllegalArgumentException ignored) {}
             });
         }
+
+        raw = readJson("leaderboard_alltime.json",
+            new TypeToken<Map<String, Integer>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Integer>) raw).forEach((k, v) -> {
+                try { allTimeCompleted.put(UUID.fromString(k), new AtomicInteger(v)); }
+                catch (IllegalArgumentException ignored) {}
+            });
+        }
+
+        raw = readJson("leaderboard_monthly.json",
+            new TypeToken<Map<String, Integer>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Integer>) raw).forEach((k, v) -> {
+                try { monthlyCompleted.put(UUID.fromString(k), new AtomicInteger(v)); }
+                catch (IllegalArgumentException ignored) {}
+            });
+        }
     }
 
     public void save() {
-        // Flatten AtomicInteger maps to plain Integer for JSON serialization
         saveFlattened("progress_individual.json", flattenIndividual());
         saveFlattened("progress_global.json", flattenGlobal());
         saveFlattened("progress_participation.json", flattenParticipation());
         saveFlattened("claimed_rewards.json", claimedRewards);
-        // Save player names (UUID.toString() -> name)
+
         Map<String, String> namesToSave = new HashMap<>();
         playerNames.forEach((k, v) -> namesToSave.put(k.toString(), v));
         saveFlattened("player_names.json", namesToSave);
+
+        saveFlattened("leaderboard_alltime.json",  flattenUuidIntMap(allTimeCompleted));
+        saveFlattened("leaderboard_monthly.json",  flattenUuidIntMap(monthlyCompleted));
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────
@@ -289,6 +328,12 @@ public class ProgressTracker {
             players.forEach((player, count) -> p.put(player, count.get()));
             out.put(questId, p);
         });
+        return out;
+    }
+
+    private Map<String, Integer> flattenUuidIntMap(Map<UUID, AtomicInteger> src) {
+        Map<String, Integer> out = new HashMap<>();
+        src.forEach((uuid, count) -> out.put(uuid.toString(), count.get()));
         return out;
     }
 

@@ -8,6 +8,7 @@ import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.ProgressTracker.LeaderboardEntry;
 import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.rotation.QuestRotationManager;
+
 import com.doge.quests.sound.QuestSoundPlayer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
@@ -33,14 +34,17 @@ public class QuestGuiManager {
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
     private final QuestRotationManager rotationManager;
+    private final List<QuestReward> monthlyTopRewards;
     private final boolean available;
 
     public QuestGuiManager(List<Quest> quests, ProgressTracker progressTracker,
-                           QuestAcceptStore acceptStore, QuestRotationManager rotationManager) {
+                           QuestAcceptStore acceptStore, QuestRotationManager rotationManager,
+                           List<QuestReward> monthlyTopRewards) {
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.rotationManager = rotationManager;
+        this.monthlyTopRewards = monthlyTopRewards;
         this.available = DogeGuiAPI.isAvailable();
 
         if (available) {
@@ -196,41 +200,65 @@ public class QuestGuiManager {
             row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
         }
 
-        // ── Leaderboard tab rows ──────────────────────────────────────────────
-        List<LeaderboardEntry> leaderboard = progressTracker.getLeaderboard();
-        List<Map<String, Object>> lbRows = new ArrayList<>();
-
-        if (leaderboard.isEmpty()) {
-            row(lbRows, "No quests completed yet. Be the first!", "#AAAAAA", "16");
-        } else {
-            for (int i = 0; i < leaderboard.size(); i++) {
-                LeaderboardEntry entry = leaderboard.get(i);
-                int rank = i + 1;
-                String color = switch (rank) {
-                    case 1  -> "#FFAA00";
-                    case 2  -> "#CCCCCC";
-                    case 3  -> "#CC7744";
-                    default -> "#FFFFFF";
-                };
-                String countText = entry.completedCount() + " quest"
-                    + (entry.completedCount() == 1 ? "" : "s") + " completed";
-                row(lbRows, "  #" + rank + "   " + entry.name() + "   —   " + countText, color, "18");
+        // ── Monthly leaderboard tab rows ──────────────────────────────────────
+        List<Map<String, Object>> monthlyRows = new ArrayList<>();
+        // Show prize rewards at the top so players know what they're competing for
+        if (!monthlyTopRewards.isEmpty()) {
+            row(monthlyRows, "Monthly Prizes", "#FFAA00", "19");
+            for (int i = 0; i < monthlyTopRewards.size(); i++) {
+                String display = monthlyTopRewards.get(i).getDisplay();
+                if (display != null && !display.isBlank()) {
+                    row(monthlyRows, "  " + display, "#00FFFF", "17");
+                }
             }
+            row(monthlyRows, " ", "#000000", "8");
         }
+        buildLeaderboardRows(monthlyRows, progressTracker.getLeaderboardMonthly());
 
-        boolean showLeaderboard = "leaderboard".equals(activeTab);
-        List<Map<String, Object>> contentRows = showLeaderboard ? lbRows : questRows;
-        String questTabLabel  = showLeaderboard ? "Active Quests" : "» Active Quests";
-        String lbTabLabel     = showLeaderboard ? "» Leaderboard"  : "Leaderboard";
+        // ── All-time leaderboard tab rows ─────────────────────────────────────
+        List<Map<String, Object>> allTimeRows = new ArrayList<>();
+        buildLeaderboardRows(allTimeRows, progressTracker.getLeaderboardAllTime());
+
+        // ── Select content for active tab ─────────────────────────────────────
+        List<Map<String, Object>> contentRows = switch (activeTab) {
+            case "monthly" -> monthlyRows;
+            case "alltime" -> allTimeRows;
+            default        -> questRows;
+        };
+
+        String questTabLabel   = "quests".equals(activeTab)  ? "» Active Quests" : "Active Quests";
+        String monthlyTabLabel = "monthly".equals(activeTab) ? "» Monthly"        : "Monthly";
+        String allTimeTabLabel = "alltime".equals(activeTab) ? "» All Time"        : "All Time";
 
         GuiContext context = GuiContext.builder()
             .forPlayer(playerUUID)
-            .set("content_rows",    contentRows)
-            .set("tab_quest_label", questTabLabel)
-            .set("tab_lb_label",    lbTabLabel)
+            .set("content_rows",      contentRows)
+            .set("tab_quest_label",   questTabLabel)
+            .set("tab_monthly_label", monthlyTabLabel)
+            .set("tab_alltime_label", allTimeTabLabel)
             .build();
 
         DogeGuiAPI.get().openGui("quest_main", playerRef, store, context);
+    }
+
+    private void buildLeaderboardRows(List<Map<String, Object>> rows, List<LeaderboardEntry> leaderboard) {
+        if (leaderboard.isEmpty()) {
+            row(rows, "No quests completed yet. Be the first!", "#AAAAAA", "16");
+            return;
+        }
+        for (int i = 0; i < leaderboard.size(); i++) {
+            LeaderboardEntry entry = leaderboard.get(i);
+            int rank = i + 1;
+            String color = switch (rank) {
+                case 1  -> "#FFAA00";
+                case 2  -> "#CCCCCC";
+                case 3  -> "#CC7744";
+                default -> "#FFFFFF";
+            };
+            String countText = entry.completedCount() + " quest"
+                + (entry.completedCount() == 1 ? "" : "s") + " completed";
+            row(rows, "  #" + rank + "   " + entry.name() + "   —   " + countText, color, "18");
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -439,28 +467,32 @@ public class QuestGuiManager {
             "quest_main",
             "Quests",
             "default",
-            560, 580,
+            600, 600,
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // Tab buttons — clicking runs /quest or /quest leaderboard to reopen with the
-                    // correct content. The active tab is indicated by a "»" prefix in its label.
+                    // Three tab buttons. Clicking reopens the GUI with the correct content.
+                    // Active tab shown with a "»" prefix in its label.
                     new ContainerConfig(null, null,
                         Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
                             new ButtonConfig("tab-quests", "{tab_quest_label}", null, null, false,
-                                Map.of("flex-weight", "1", "margin-right", "6"),
+                                Map.of("flex-weight", "3", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest"))
                             ),
-                            new ButtonConfig("tab-leaderboard", "{tab_lb_label}", null, null, false,
-                                Map.of("flex-weight", "1"),
-                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            new ButtonConfig("tab-monthly", "{tab_monthly_label}", null, null, false,
+                                Map.of("flex-weight", "2", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest monthly"))
+                            ),
+                            new ButtonConfig("tab-alltime", "{tab_alltime_label}", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest alltime"))
                             )
                         )
                     ),
                     new SpacerConfig(null, 8, null),
 
-                    // Content area — shows active tab's rows
+                    // Content area — populated with the active tab's rows
                     new ContainerConfig(null, null,
                         Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
                         List.of(

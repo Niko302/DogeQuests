@@ -4,3 +4,20 @@ daily-rotation-hours: 24
 
 # How many hours the weekly shared quest (Rewardo) stays active before rotating
 weekly-rotation-hours: 168
+
+# Monthly leaderboard — rewards handed out to the top 5 players at the end of each month.
+# Each entry maps to one rank position (first entry = 1st place, second = 2nd place, etc.).
+# Supports %player% (replaced with that rank's player name).
+# Also supports %player_1% ... %player_5% positional placeholders in a single command.
+monthly-leaderboard:
+  top-rewards:
+    - command: "eco give 5000 %player%"
+      display: "1st place: 5,000 coins"
+    - command: "eco give 3000 %player%"
+      display: "2nd place: 3,000 coins"
+    - command: "eco give 2000 %player%"
+      display: "3rd place: 2,000 coins"
+    - command: "eco give 1000 %player%"
+      display: "4th place: 1,000 coins"
+    - command: "eco give 500 %player%"
+      display: "5th place: 500 coins"

@@ -98,7 +98,11 @@ public class QuestRotationManager {
 
         saveState();
 
-        // Check for due rotations every hour
+        // Handle any overdue rotations immediately (avoids "less than a minute" on startup
+        // when the server was down past the rotation deadline).
+        checkRotations();
+
+        // Then recheck every hour
         scheduler.scheduleAtFixedRate(this::checkRotations, 1, 1, TimeUnit.HOURS);
         LOGGER.at(Level.INFO).log("DogeQuests: Rotation manager started (" + groups.size() + " group(s)).");
     }

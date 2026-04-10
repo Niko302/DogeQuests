@@ -1,5 +1,6 @@
 package com.doge.quests.command;
 
+import com.doge.quests.DogeQuestsPlugin;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
@@ -43,16 +44,19 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
     private final QuestAcceptStore acceptStore;
     private final NpcBindManager bindManager;
     private final NpcLinkStore linkStore;
+    private final DogeQuestsPlugin plugin;
 
     public DogeQuestsCommand(List<Quest> quests, ProgressTracker progressTracker,
                              QuestAcceptStore acceptStore,
-                             NpcBindManager bindManager, NpcLinkStore linkStore) {
+                             NpcBindManager bindManager, NpcLinkStore linkStore,
+                             DogeQuestsPlugin plugin) {
         super("dogequests", "DogeQuests commands");
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.bindManager = bindManager;
         this.linkStore = linkStore;
+        this.plugin = plugin;
         this.setAllowsExtraArguments(true);
         this.addAliases("dq", "bq");
     }
@@ -80,6 +84,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             case "unlink"       -> handleUnlink(playerRef, store, ref, args);
             case "links"        -> handleLinks(playerRef, store, ref);
             case "resetplayer"  -> handleResetPlayer(playerRef, store, ref, args);
+            case "reload"       -> handleReload(playerRef, store, ref);
             default             -> sendHelp(playerRef);
         }
     }
@@ -251,6 +256,19 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
         }
     }
 
+    // ── /dogequests reload ────────────────────────────────────────────────────
+
+    private void handleReload(PlayerRef playerRef,
+                              Store<EntityStore> store,
+                              Ref<EntityStore> ref) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+        plugin.reload(playerRef);
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private void sendHelp(PlayerRef playerRef) {
@@ -260,6 +278,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             "  /dq link <questId>                  — link an NPC to a quest [admin]\n" +
             "  /dq unlink <questId>                — remove NPC links for a quest [admin]\n" +
             "  /dq links                           — list all NPC links [admin]\n" +
+            "  /dq reload                          — reload config and quest files [admin]\n" +
             "  /bq resetplayer <player> <questId>  — reset a player's quest [admin]\n" +
             "  /bq resetplayer <player> all        — reset all quests for a player [admin]"
         ));

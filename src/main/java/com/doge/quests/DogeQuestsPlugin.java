@@ -19,10 +19,14 @@ import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.rotation.QuestRotationGroup;
 import com.doge.quests.rotation.QuestRotationManager;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerCraftEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
+import com.hypixel.hytale.server.core.universe.PlayerRef;
+
+import java.awt.Color;
 import org.yaml.snakeyaml.Yaml;
 
 import javax.annotation.Nonnull;
@@ -46,7 +50,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private QuestRotationManager rotationManager;
     private LeaderboardManager leaderboardManager;
     private List<Quest> quests;
-    private List<QuestReward> monthlyTopRewards = new ArrayList<>();
+    private final List<QuestReward> monthlyTopRewards = new ArrayList<>();
+    private int dailyHours  = 24;
+    private int weeklyHours = 168;
 
     public DogeQuestsPlugin(@Nonnull JavaPluginInit init) {
         super(init);
@@ -61,9 +67,6 @@ public class DogeQuestsPlugin extends JavaPlugin {
         }
 
         // ── Load config ───────────────────────────────────────────────────────
-        int dailyHours  = 24;
-        int weeklyHours = 168;
-
         copyDefaultConfig();
         try (InputStream in = Files.newInputStream(this.getDataDirectory().resolve("config.yml"))) {
             Map<String, Object> cfg = new Yaml().load(in);
@@ -73,7 +76,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
                 if (d instanceof Number n) dailyHours  = n.intValue();
                 if (w instanceof Number n) weeklyHours = n.intValue();
 
-                monthlyTopRewards = parseMonthlyRewards(cfg);
+                monthlyTopRewards.clear();
+                monthlyTopRewards.addAll(parseMonthlyRewards(cfg));
             }
         } catch (IOException e) {
             this.getLogger().at(Level.WARNING).log("DogeQuests: Could not read config.yml, using defaults.");
@@ -146,7 +150,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         // Commands
         this.getCommandRegistry().registerCommand(
-            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore));
+            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this));
         this.getCommandRegistry().registerCommand(
             new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager));
 
@@ -161,6 +165,70 @@ public class DogeQuestsPlugin extends JavaPlugin {
         acceptStore.save();
         npcLinkStore.save();
         this.getLogger().at(Level.INFO).log("DogeQuests: Progress saved. Shutting down.");
+    }
+
+    // ── Reload ────────────────────────────────────────────────────────────────
+
+    /**
+     * Reloads config.yml and quest YAML files without restarting the server.
+     * GUI accept screens for newly added quests will not be available until restart.
+     */
+    public void reload(PlayerRef requester) {
+        this.getLogger().at(Level.INFO).log("DogeQuests: Reloading...");
+
+        // Shutdown current managers and save state
+        if (rotationManager    != null) rotationManager.shutdown();
+        if (leaderboardManager != null) leaderboardManager.shutdown();
+        progressTracker.save();
+        acceptStore.save();
+
+        // Reload config
+        dailyHours  = 24;
+        weeklyHours = 168;
+        monthlyTopRewards.clear();
+        try (InputStream in = Files.newInputStream(this.getDataDirectory().resolve("config.yml"))) {
+            Map<String, Object> cfg = new Yaml().load(in);
+            if (cfg != null) {
+                Object d = cfg.get("daily-rotation-hours");
+                Object w = cfg.get("weekly-rotation-hours");
+                if (d instanceof Number n) dailyHours  = n.intValue();
+                if (w instanceof Number n) weeklyHours = n.intValue();
+                monthlyTopRewards.addAll(parseMonthlyRewards(cfg));
+            }
+        } catch (IOException e) {
+            this.getLogger().at(Level.WARNING).log("DogeQuests: Could not read config.yml during reload, using current values.");
+        }
+
+        // Reload quest definitions
+        QuestConfigLoader loader = new QuestConfigLoader(this.getDataDirectory());
+        List<QuestRotationGroup> groups = loader.loadGroups();
+        List<Quest> singles = loader.loadSingles();
+        quests.clear();
+        quests.addAll(singles);
+
+        // Recreate rotation manager
+        rotationManager = new QuestRotationManager(
+            groups, dailyHours, weeklyHours,
+            quests, progressTracker, acceptStore,
+            this.getDataDirectory());
+        rotationManager.init();
+        rotationManager.setDispatcher(dispatcher);
+
+        // Recreate leaderboard manager (monthlyTopRewards list is the same reference — already updated)
+        leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
+        leaderboardManager.init();
+
+        // Update GUI manager's rotation reference
+        if (guiManager != null) {
+            guiManager.setRotationManager(rotationManager);
+        }
+
+        this.getLogger().at(Level.INFO).log("DogeQuests: Reload complete — "
+            + quests.size() + " quest(s), daily=" + dailyHours + "h, weekly=" + weeklyHours + "h.");
+
+        if (requester != null) {
+            requester.sendMessage(Message.raw("DogeQuests reloaded successfully.").color(Color.GREEN));
+        }
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

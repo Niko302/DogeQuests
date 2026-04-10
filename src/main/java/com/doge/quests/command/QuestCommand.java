@@ -54,15 +54,14 @@ public class QuestCommand extends AbstractPlayerCommand {
                            @Nonnull PlayerRef playerRef,
                            @Nonnull World world) {
 
-        // Parse optional tab argument: /quest [monthly|alltime]
+        // Parse optional tab argument: /quest [leaderboard]
         String input = context.getInputString().trim();
         String[] args = input.split("\\s+");
         String activeTab = "quests";
         if (args.length >= 2) {
             activeTab = switch (args[1].toLowerCase()) {
-                case "monthly"          -> "monthly";
-                case "alltime", "all"   -> "alltime";
-                default                 -> "quests";
+                case "leaderboard", "lb" -> "leaderboard";
+                default                  -> "quests";
             };
         }
 

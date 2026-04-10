@@ -33,7 +33,7 @@ public class QuestGuiManager {
     private final List<Quest> quests;
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
-    private final QuestRotationManager rotationManager;
+    private QuestRotationManager rotationManager;
     private final List<QuestReward> monthlyTopRewards;
     private final boolean available;
 
@@ -55,6 +55,10 @@ public class QuestGuiManager {
 
     public boolean isAvailable() {
         return available;
+    }
+
+    public void setRotationManager(QuestRotationManager rotationManager) {
+        this.rotationManager = rotationManager;
     }
 
     // ── Open: quest accept GUI (first NPC interact) ───────────────────────────
@@ -200,42 +204,43 @@ public class QuestGuiManager {
             row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
         }
 
-        // ── Monthly leaderboard tab rows ──────────────────────────────────────
-        List<Map<String, Object>> monthlyRows = new ArrayList<>();
-        // Show prize rewards at the top so players know what they're competing for
+        // ── Leaderboard tab rows (prizes + monthly + all-time combined) ───────
+        List<Map<String, Object>> leaderboardRows = new ArrayList<>();
+
+        // Monthly prizes section
+        row(leaderboardRows, "Monthly Prizes", "#FFAA00", "19");
         if (!monthlyTopRewards.isEmpty()) {
-            row(monthlyRows, "Monthly Prizes", "#FFAA00", "19");
-            for (int i = 0; i < monthlyTopRewards.size(); i++) {
-                String display = monthlyTopRewards.get(i).getDisplay();
+            for (QuestReward reward : monthlyTopRewards) {
+                String display = reward.getDisplay();
                 if (display != null && !display.isBlank()) {
-                    row(monthlyRows, "  " + display, "#00FFFF", "17");
+                    row(leaderboardRows, "  " + display, "#00FFFF", "17");
                 }
             }
-            row(monthlyRows, " ", "#000000", "8");
+        } else {
+            row(leaderboardRows, "  No prizes configured.", "#AAAAAA", "16");
         }
-        buildLeaderboardRows(monthlyRows, progressTracker.getLeaderboardMonthly());
+        row(leaderboardRows, " ", "#000000", "10");
 
-        // ── All-time leaderboard tab rows ─────────────────────────────────────
-        List<Map<String, Object>> allTimeRows = new ArrayList<>();
-        buildLeaderboardRows(allTimeRows, progressTracker.getLeaderboardAllTime());
+        // Monthly rankings section
+        row(leaderboardRows, "Monthly Rankings", "#FFAA00", "19");
+        buildLeaderboardRows(leaderboardRows, progressTracker.getLeaderboardMonthly());
+        row(leaderboardRows, " ", "#000000", "14");
+
+        // All-time rankings section
+        row(leaderboardRows, "All Time Rankings", "#FFAA00", "19");
+        buildLeaderboardRows(leaderboardRows, progressTracker.getLeaderboardAllTime());
 
         // ── Select content for active tab ─────────────────────────────────────
-        List<Map<String, Object>> contentRows = switch (activeTab) {
-            case "monthly" -> monthlyRows;
-            case "alltime" -> allTimeRows;
-            default        -> questRows;
-        };
+        List<Map<String, Object>> contentRows = "leaderboard".equals(activeTab) ? leaderboardRows : questRows;
 
-        String questTabLabel   = "quests".equals(activeTab)  ? "» Active Quests" : "Active Quests";
-        String monthlyTabLabel = "monthly".equals(activeTab) ? "» Monthly"        : "Monthly";
-        String allTimeTabLabel = "alltime".equals(activeTab) ? "» All Time"        : "All Time";
+        String questTabLabel       = "quests".equals(activeTab)      ? "» Active Quests" : "Active Quests";
+        String leaderboardTabLabel = "leaderboard".equals(activeTab) ? "» Leaderboard"   : "Leaderboard";
 
         GuiContext context = GuiContext.builder()
             .forPlayer(playerUUID)
-            .set("content_rows",      contentRows)
-            .set("tab_quest_label",   questTabLabel)
-            .set("tab_monthly_label", monthlyTabLabel)
-            .set("tab_alltime_label", allTimeTabLabel)
+            .set("content_rows",          contentRows)
+            .set("tab_quest_label",       questTabLabel)
+            .set("tab_leaderboard_label", leaderboardTabLabel)
             .build();
 
         DogeGuiAPI.get().openGui("quest_main", playerRef, store, context);
@@ -471,8 +476,7 @@ public class QuestGuiManager {
             new ContainerConfig(null, null,
                 Map.of("padding", "20", "layout-mode", "top"),
                 List.of(
-                    // Three tab buttons. Clicking reopens the GUI with the correct content.
-                    // Active tab shown with a "»" prefix in its label.
+                    // Two tab buttons. Active tab shown with a "»" prefix in its label.
                     new ContainerConfig(null, null,
                         Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
@@ -480,13 +484,9 @@ public class QuestGuiManager {
                                 Map.of("flex-weight", "3", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest"))
                             ),
-                            new ButtonConfig("tab-monthly", "{tab_monthly_label}", null, null, false,
-                                Map.of("flex-weight", "2", "margin-right", "5"),
-                                List.of(new ButtonConfig.CommandAction("/quest monthly"))
-                            ),
-                            new ButtonConfig("tab-alltime", "{tab_alltime_label}", null, null, false,
+                            new ButtonConfig("tab-leaderboard", "{tab_leaderboard_label}", null, null, false,
                                 Map.of("flex-weight", "2"),
-                                List.of(new ButtonConfig.CommandAction("/quest alltime"))
+                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
                             )
                         )
                     ),

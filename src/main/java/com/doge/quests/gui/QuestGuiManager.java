@@ -21,6 +21,8 @@ import com.niko.dogegui.api.GuiContext;
 import com.niko.dogegui.config.GuiConfig;
 import com.niko.dogegui.config.elements.*;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.*;
 
 /**
@@ -222,13 +224,30 @@ public class QuestGuiManager {
         row(leaderboardRows, " ", "#000000", "10");
 
         // Monthly rankings section
+        List<LeaderboardEntry> monthlyEntries = progressTracker.getLeaderboardMonthly();
         row(leaderboardRows, "Monthly Rankings", "#FFAA00", "19");
-        buildLeaderboardRows(leaderboardRows, progressTracker.getLeaderboardMonthly());
+        buildLeaderboardRows(leaderboardRows, monthlyEntries);
         row(leaderboardRows, " ", "#000000", "14");
 
         // All-time rankings section
+        List<LeaderboardEntry> allTimeEntries = progressTracker.getLeaderboardAllTime();
         row(leaderboardRows, "All Time Rankings", "#FFAA00", "19");
-        buildLeaderboardRows(leaderboardRows, progressTracker.getLeaderboardAllTime());
+        buildLeaderboardRows(leaderboardRows, allTimeEntries);
+
+        // Player's own rank + monthly reset countdown
+        int monthlyRank = findRank(monthlyEntries, playerUUID);
+        int allTimeRank = findRank(allTimeEntries, playerUUID);
+
+        row(leaderboardRows, " ", "#000000", "12");
+        row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
+        row(leaderboardRows,
+            "  Monthly:   " + (monthlyRank > 0 ? "#" + monthlyRank : "Not ranked yet"),
+            monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        row(leaderboardRows,
+            "  All Time:  " + (allTimeRank > 0 ? "#" + allTimeRank : "Not ranked yet"),
+            allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        row(leaderboardRows, " ", "#000000", "8");
+        row(leaderboardRows, "  Monthly resets in " + monthlyResetText(), "#888888", "15");
 
         // ── Select content for active tab ─────────────────────────────────────
         List<Map<String, Object>> contentRows = "leaderboard".equals(activeTab) ? leaderboardRows : questRows;
@@ -284,6 +303,27 @@ public class QuestGuiManager {
         }
         if (current.length() > 0) lines.add(current.toString());
         return lines;
+    }
+
+    private static int findRank(List<LeaderboardEntry> entries, UUID uuid) {
+        for (int i = 0; i < entries.size(); i++) {
+            if (entries.get(i).uuid().equals(uuid)) return i + 1;
+        }
+        return -1;
+    }
+
+    private static String monthlyResetText() {
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
+        ZonedDateTime nextMonth = now.plusMonths(1)
+            .withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
+        long ms = nextMonth.toInstant().toEpochMilli() - System.currentTimeMillis();
+        if (ms <= 0) return "soon";
+        long days    = ms / 86_400_000L;
+        long hours   = (ms % 86_400_000L) / 3_600_000L;
+        long minutes = (ms % 3_600_000L)  / 60_000L;
+        if (days > 0) return days + "d " + hours + "h " + minutes + "m";
+        if (hours > 0) return hours + "h " + minutes + "m";
+        return minutes + "m";
     }
 
     private static void row(List<Map<String, Object>> rows, String text, String color, String size) {

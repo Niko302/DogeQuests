@@ -621,20 +621,9 @@ public class QuestGuiManager {
                             ),
                             new SpacerConfig(null, 10, null),
 
-                            // Monthly Rankings header row: title (orange) + reset time (grey) vertically aligned
-                            new ContainerConfig(null, null,
-                                Map.of("anchor-height", "28", "layout-mode", "left"),
-                                List.of(
-                                    new TextConfig(null, "Monthly Rankings",
-                                        Map.of("font-size", "19", "color", "#FFAA00")),
-                                    new ContainerConfig(null, null, Map.of("anchor-width", "12"), List.of()),
-                                    new ContainerConfig(null, null,
-                                        Map.of("padding-top", "4"),
-                                        List.of(new TextConfig(null, "(resets in {monthly_reset})",
-                                            Map.of("font-size", "14", "color", "#AAAAAA")))
-                                    )
-                                )
-                            ),
+                            // Monthly Rankings header with reset time inline
+                            new TextConfig(null, "Monthly Rankings  (resets in {monthly_reset})",
+                                Map.of("font-size", "19", "color", "#FFAA00")),
                             new SpacerConfig(null, 4, null),
                             new ForeachConfig(null, "monthly_entries", "entry", null, entryRow),
                             new SpacerConfig(null, 12, null),

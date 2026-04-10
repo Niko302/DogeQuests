@@ -206,8 +206,24 @@ public class QuestGuiManager {
             row(questRows, "You have no active quests. Find a quest NPC to get started!", "#AAAAAA", "13");
         }
 
-        // ── Leaderboard tab rows (prizes + monthly + all-time combined) ───────
+        // ── Leaderboard tab rows (your rank → prizes → monthly → all-time) ─────
         List<Map<String, Object>> leaderboardRows = new ArrayList<>();
+
+        // Fetch leaderboard data upfront (needed for rank lookup and display)
+        List<LeaderboardEntry> monthlyEntries = progressTracker.getLeaderboardMonthly();
+        List<LeaderboardEntry> allTimeEntries = progressTracker.getLeaderboardAllTime();
+        int monthlyRank = findRank(monthlyEntries, playerUUID);
+        int allTimeRank = findRank(allTimeEntries, playerUUID);
+
+        // Your rankings — top of the tab
+        row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
+        row(leaderboardRows,
+            "  Monthly:   " + (monthlyRank > 0 ? "#" + monthlyRank : "Not ranked yet"),
+            monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        row(leaderboardRows,
+            "  All Time:  " + (allTimeRank > 0 ? "#" + allTimeRank : "Not ranked yet"),
+            allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
+        row(leaderboardRows, " ", "#000000", "12");
 
         // Monthly prizes section
         row(leaderboardRows, "Monthly Prizes", "#FFAA00", "19");
@@ -223,31 +239,15 @@ public class QuestGuiManager {
         }
         row(leaderboardRows, " ", "#000000", "10");
 
-        // Monthly rankings section
-        List<LeaderboardEntry> monthlyEntries = progressTracker.getLeaderboardMonthly();
+        // Monthly rankings — header with inline reset countdown
         row(leaderboardRows, "Monthly Rankings", "#FFAA00", "19");
+        row(leaderboardRows, "  resets in " + monthlyResetText(), "#888888", "14");
         buildLeaderboardRows(leaderboardRows, monthlyEntries);
         row(leaderboardRows, " ", "#000000", "14");
 
         // All-time rankings section
-        List<LeaderboardEntry> allTimeEntries = progressTracker.getLeaderboardAllTime();
         row(leaderboardRows, "All Time Rankings", "#FFAA00", "19");
         buildLeaderboardRows(leaderboardRows, allTimeEntries);
-
-        // Player's own rank + monthly reset countdown
-        int monthlyRank = findRank(monthlyEntries, playerUUID);
-        int allTimeRank = findRank(allTimeEntries, playerUUID);
-
-        row(leaderboardRows, " ", "#000000", "12");
-        row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
-        row(leaderboardRows,
-            "  Monthly:   " + (monthlyRank > 0 ? "#" + monthlyRank : "Not ranked yet"),
-            monthlyRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
-        row(leaderboardRows,
-            "  All Time:  " + (allTimeRank > 0 ? "#" + allTimeRank : "Not ranked yet"),
-            allTimeRank > 0 ? "#FFFFFF" : "#AAAAAA", "17");
-        row(leaderboardRows, " ", "#000000", "8");
-        row(leaderboardRows, "  Monthly resets in " + monthlyResetText(), "#888888", "15");
 
         // ── Select content for active tab ─────────────────────────────────────
         List<Map<String, Object>> contentRows = "leaderboard".equals(activeTab) ? leaderboardRows : questRows;

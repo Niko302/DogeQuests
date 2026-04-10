@@ -6,13 +6,13 @@ rotation:
 quests:
   - name: "Timber for All"
     name-color: "#FF55FF"
-    description: "Rewardo has declared a great logging effort! There is a massive timber shortage and the whole server must pitch in. Work together to chop 500 oak trunks over the week. Contribute at least 50 to earn your share."
+    description: "Rewardo has declared a great logging effort! There is a massive timber shortage and the whole server must pitch in. Work together to chop 2500 oak trunks over the week. Contribute at least 50 to earn your share."
     type: GLOBAL
     participation-min: 50
     objectives:
       - action: break
         target: wood_oak_trunk
-        amount: 500
+        amount: 2500
         anti-abuse: true
     rewards:
       - command: "eco give 700 %player%"
@@ -20,13 +20,13 @@ quests:
 
   - name: "Wall of Stone"
     name-color: "#FF55FF"
-    description: "Rewardo is calling on every adventurer to step up — there is a massive stone demand this week! Break 600 stone blocks together. Minimum 60 to earn the reward — no slackers!"
+    description: "Rewardo is calling on every adventurer to step up — there is a massive stone demand this week! Break 3000 stone blocks together. Minimum 60 to earn the reward — no slackers!"
     type: GLOBAL
     participation-min: 60
     objectives:
       - action: break
         target: rock_stone
-        amount: 600
+        amount: 3000
         anti-abuse: true
     rewards:
       - command: "eco give 750 %player%"
@@ -34,26 +34,26 @@ quests:
 
   - name: "Planting Festival"
     name-color: "#FF55FF"
-    description: "Rewardo launches the Great Planting Festival! The whole community must pull together — plant 400 wheat seeds over the week. Sow at least 40 to claim your reward."
+    description: "Rewardo launches the Great Planting Festival! The whole community must pull together — plant 2000 wheat seeds over the week. Sow at least 40 to claim your reward."
     type: GLOBAL
     participation-min: 40
     objectives:
       - action: place
         target: plant_seeds_wheat
-        amount: 400
+        amount: 2000
     rewards:
       - command: "eco give 800 %player%"
         display: "800$"
 
   - name: "Copper Collection"
     name-color: "#FF55FF"
-    description: "Rewardo has a major trade deal lined up with the eastern merchants — but they need copper, and a lot of it. Break 200 copper ore blocks together this week. Dig at least 20 to earn your share of the deal."
+    description: "Rewardo has a major trade deal lined up with the eastern merchants — but they need copper, and a lot of it. Break 1000 copper ore blocks together this week. Dig at least 20 to earn your share of the deal."
     type: GLOBAL
     participation-min: 20
     objectives:
       - action: break
         target: ore_copper_stone
-        amount: 200
+        amount: 1000
         anti-abuse: true
     rewards:
       - command: "eco give 850 %player%"
@@ -61,26 +61,26 @@ quests:
 
   - name: "Sandstone City"
     name-color: "#FF55FF"
-    description: "Rewardo has put out a massive sandstone order and needs every builder on the job! Place 500 sandstone blocks together over the week. Contribute at least 50 to earn your share."
+    description: "Rewardo has put out a massive sandstone order and needs every builder on the job! Place 2500 sandstone blocks together over the week. Contribute at least 50 to earn your share."
     type: GLOBAL
     participation-min: 50
     objectives:
       - action: place
         target: rock_sandstone
-        amount: 500
+        amount: 2500
     rewards:
       - command: "eco give 900 %player%"
         display: "900$"
 
   - name: "Iron for the Forge"
     name-color: "#FF55FF"
-    description: "Every tool is wearing thin and the forge master is desperate. Break 200 iron ore blocks as a community this week. Contribute at least 20 to keep the smiths going and earn your reward."
+    description: "Every tool is wearing thin and the forge master is desperate. Break 1000 iron ore blocks as a community this week. Contribute at least 20 to keep the smiths going and earn your reward."
     type: GLOBAL
     participation-min: 20
     objectives:
       - action: break
         target: ore_iron_stone
-        amount: 200
+        amount: 1000
         anti-abuse: true
     rewards:
       - command: "eco give 950 %player%"
@@ -88,26 +88,26 @@ quests:
 
   - name: "Marble Monument"
     name-color: "#FF55FF"
-    description: "Rewardo is commissioning a grand marble monument and needs the whole community's help. Place 250 marble blocks together over the week. Contribute at least 25 to have your name remembered."
+    description: "Rewardo is commissioning a grand marble monument and needs the whole community's help. Place 1250 marble blocks together over the week. Contribute at least 25 to have your name remembered."
     type: GLOBAL
     participation-min: 25
     objectives:
       - action: place
         target: rock_marble
-        amount: 250
+        amount: 1250
     rewards:
       - command: "eco give 1100 %player%"
         display: "1100$"
 
   - name: "Silver Rush"
     name-color: "#FF55FF"
-    description: "Rewardo got word of a massive silver opportunity and needs every pickaxe available! Break 100 silver ore blocks together this week. Contribute at least 10 to claim your cut."
+    description: "Rewardo got word of a massive silver opportunity and needs every pickaxe available! Break 500 silver ore blocks together this week. Contribute at least 10 to claim your cut."
     type: GLOBAL
     participation-min: 10
     objectives:
       - action: break
         target: ore_silver_stone
-        amount: 100
+        amount: 500
         anti-abuse: true
     rewards:
       - command: "eco give 1200 %player%"
@@ -115,13 +115,13 @@ quests:
 
   - name: "Great Corn Harvest"
     name-color: "#FF55FF"
-    description: "Rewardo is organising the biggest harvest festival ever and he needs corn — mountains of it! Plant 350 corn seeds together over the week. Sow at least 35 to earn your share of the feast."
+    description: "Rewardo is organising the biggest harvest festival ever and he needs corn — mountains of it! Plant 1750 corn seeds together over the week. Sow at least 35 to earn your share of the feast."
     type: GLOBAL
     participation-min: 35
     objectives:
       - action: place
         target: plant_seeds_corn
-        amount: 350
+        amount: 1750
     rewards:
       - command: "eco give 900 %player%"
         display: "900$"

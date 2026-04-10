@@ -568,18 +568,18 @@ public class QuestGuiManager {
     private GuiConfig buildLeaderboardGui() {
         // Reusable entry row element: rank column | name column | count column
         ContainerConfig entryRow = new ContainerConfig(null, null,
-            Map.of("anchor-height", "34", "layout-mode", "left", "padding-top", "4", "padding-bottom", "4", "margin-bottom", "2"),
+            Map.of("anchor-height", "40", "layout-mode", "left", "padding-top", "4", "padding-bottom", "4", "margin-bottom", "2"),
             List.of(
-                new ContainerConfig(null, null, Map.of("anchor-width", "44"), List.of(
+                new ContainerConfig(null, null, Map.of("anchor-width", "50"), List.of(
                     new TextConfig(null, "#{entry.rank}",
-                        Map.of("font-size", "18", "color", "{entry.rank_color}"))
+                        Map.of("font-size", "21", "color", "{entry.rank_color}"))
                 )),
                 new ContainerConfig(null, null, Map.of("flex-weight", "1"), List.of(
-                    new TextConfig(null, "{entry.name}", Map.of("font-size", "18"))
+                    new TextConfig(null, "{entry.name}", Map.of("font-size", "21"))
                 )),
-                new ContainerConfig(null, null, Map.of("anchor-width", "110"), List.of(
+                new ContainerConfig(null, null, Map.of("anchor-width", "120"), List.of(
                     new TextConfig(null, "{entry.count}",
-                        Map.of("font-size", "15", "color", "#55FF55"))
+                        Map.of("font-size", "18", "color", "#55FF55"))
                 ))
             )
         );
@@ -588,7 +588,7 @@ public class QuestGuiManager {
             "quest_leaderboard",
             "Leaderboard",
             "default",
-            700, 600,
+            700, 620,
             new ContainerConfig(null, null,
                 Map.of("padding-top", "15", "padding-left", "15", "padding-right", "15", "padding-bottom", "15", "layout-mode", "top"),
                 List.of(
@@ -614,23 +614,23 @@ public class QuestGuiManager {
                         List.of(
                             // Monthly Prizes header — centered
                             new TextConfig(null, "Monthly Prizes",
-                                Map.of("font-size", "19", "color", "#FFAA00", "text-align", "center")),
+                                Map.of("font-size", "22", "color", "#FFAA00", "text-align", "center")),
                             new ForeachConfig(null, "prizes", "prize", null,
                                 new TextConfig(null, "{prize.text}",
-                                    Map.of("font-size", "17", "color", "#00FFFF", "text-align", "center"))
+                                    Map.of("font-size", "19", "color", "#00FFFF", "text-align", "center"))
                             ),
-                            new SpacerConfig(null, 10, null),
+                            new SpacerConfig(null, 12, null),
 
                             // Monthly Rankings header with reset time inline
                             new TextConfig(null, "Monthly Rankings  (resets in {monthly_reset})",
-                                Map.of("font-size", "19", "color", "#FFAA00")),
+                                Map.of("font-size", "22", "color", "#FFAA00")),
                             new SpacerConfig(null, 4, null),
                             new ForeachConfig(null, "monthly_entries", "entry", null, entryRow),
-                            new SpacerConfig(null, 12, null),
+                            new SpacerConfig(null, 14, null),
 
                             // All Time Rankings header
                             new TextConfig(null, "All Time Rankings",
-                                Map.of("font-size", "19", "color", "#FFAA00")),
+                                Map.of("font-size", "22", "color", "#FFAA00")),
                             new SpacerConfig(null, 4, null),
                             new ForeachConfig(null, "alltime_entries", "entry", null, entryRow)
                         )
@@ -640,17 +640,17 @@ public class QuestGuiManager {
 
                     // Your Rankings footer (fixed, always visible)
                     new ContainerConfig(null, null,
-                        Map.of("anchor-height", "26", "layout-mode", "left", "padding-left", "5"),
+                        Map.of("anchor-height", "32", "layout-mode", "left", "padding-left", "5"),
                         List.of(
-                            new TextConfig(null, "Monthly: ", Map.of("font-size", "16", "color", "#AAAAAA")),
-                            new TextConfig(null, "{player_monthly_rank}", Map.of("font-size", "16", "color", "{player_monthly_color}")),
+                            new TextConfig(null, "Monthly: ", Map.of("font-size", "20", "color", "#AAAAAA")),
+                            new TextConfig(null, "{player_monthly_rank}", Map.of("font-size", "20", "color", "{player_monthly_color}")),
                             new ContainerConfig(null, null, Map.of("anchor-width", "8"), List.of()),
-                            new TextConfig(null, "{player_monthly_count}", Map.of("font-size", "15", "color", "#55FFFF")),
+                            new TextConfig(null, "{player_monthly_count}", Map.of("font-size", "19", "color", "#55FFFF")),
                             new ContainerConfig(null, null, Map.of("anchor-width", "30"), List.of()),
-                            new TextConfig(null, "All Time: ", Map.of("font-size", "16", "color", "#AAAAAA")),
-                            new TextConfig(null, "{player_alltime_rank}", Map.of("font-size", "16", "color", "{player_alltime_color}")),
+                            new TextConfig(null, "All Time: ", Map.of("font-size", "20", "color", "#AAAAAA")),
+                            new TextConfig(null, "{player_alltime_rank}", Map.of("font-size", "20", "color", "{player_alltime_color}")),
                             new ContainerConfig(null, null, Map.of("anchor-width", "8"), List.of()),
-                            new TextConfig(null, "{player_alltime_count}", Map.of("font-size", "15", "color", "#55FFFF"))
+                            new TextConfig(null, "{player_alltime_count}", Map.of("font-size", "19", "color", "#55FFFF"))
                         )
                     ),
 

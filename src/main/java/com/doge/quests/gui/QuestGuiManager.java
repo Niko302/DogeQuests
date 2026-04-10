@@ -209,11 +209,13 @@ public class QuestGuiManager {
         // ── Leaderboard tab rows (your rank → prizes → monthly → all-time) ─────
         List<Map<String, Object>> leaderboardRows = new ArrayList<>();
 
-        // Fetch leaderboard data upfront (needed for rank lookup and display)
+        // Fetch leaderboard data upfront (full list for rank lookup, capped at 10 for display)
         List<LeaderboardEntry> monthlyEntries = progressTracker.getLeaderboardMonthly();
         List<LeaderboardEntry> allTimeEntries = progressTracker.getLeaderboardAllTime();
         int monthlyRank = findRank(monthlyEntries, playerUUID);
         int allTimeRank = findRank(allTimeEntries, playerUUID);
+        List<LeaderboardEntry> monthlyTop10 = monthlyEntries.stream().limit(10).toList();
+        List<LeaderboardEntry> allTimeTop10 = allTimeEntries.stream().limit(10).toList();
 
         // Your rankings — top of the tab
         row(leaderboardRows, "Your Rankings", "#FFAA00", "19");
@@ -241,15 +243,14 @@ public class QuestGuiManager {
         }
         row(leaderboardRows, " ", "#000000", "10");
 
-        // Monthly rankings — header with inline reset countdown
-        row(leaderboardRows, "Monthly Rankings", "#FFAA00", "19");
-        row(leaderboardRows, "  resets in " + monthlyResetText(), "#888888", "14");
-        buildLeaderboardRows(leaderboardRows, monthlyEntries);
+        // Monthly rankings — header + reset time on same row, then top 10
+        row(leaderboardRows, "Monthly Rankings   (resets in " + monthlyResetText() + ")", "#FFAA00", "19");
+        buildLeaderboardRows(leaderboardRows, monthlyTop10);
         row(leaderboardRows, " ", "#000000", "14");
 
-        // All-time rankings section
+        // All-time rankings — top 10
         row(leaderboardRows, "All Time Rankings", "#FFAA00", "19");
-        buildLeaderboardRows(leaderboardRows, allTimeEntries);
+        buildLeaderboardRows(leaderboardRows, allTimeTop10);
 
         // ── Select content for active tab ─────────────────────────────────────
         List<Map<String, Object>> contentRows = "leaderboard".equals(activeTab) ? leaderboardRows : questRows;

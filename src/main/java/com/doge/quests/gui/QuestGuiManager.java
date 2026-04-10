@@ -120,7 +120,7 @@ public class QuestGuiManager {
         List<Map<String, Object>> rewards = new ArrayList<>();
         for (QuestReward r : quest.getRewards()) {
             Map<String, Object> row = new HashMap<>();
-            row.put("text", "  * " + r.getDisplay());
+            row.put("text", "  +  " + r.getDisplay());
             rewards.add(row);
         }
 

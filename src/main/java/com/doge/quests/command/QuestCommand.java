@@ -45,6 +45,7 @@ public class QuestCommand extends AbstractPlayerCommand {
         this.rotationManager = rotationManager;
         this.addAliases("quests");
         this.setAllowsExtraArguments(true);
+        this.requirePermission("dogequests.open");
     }
 
     @Override

@@ -12,6 +12,7 @@ import com.doge.quests.rotation.QuestRotationManager;
 import com.doge.quests.sound.QuestSoundPlayer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.command.system.CommandManager;
+import com.hypixel.hytale.server.core.console.ConsoleSender;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.niko.dogegui.DogeGuiPlugin;
@@ -353,7 +354,7 @@ public class QuestGuiManager {
         String username = playerRef.getUsername();
         for (QuestReward reward : quest.getRewards()) {
             String cmd = reward.getCommand().replace("%player%", username);
-            CommandManager.get().handleCommand(playerRef, cmd);
+            CommandManager.get().handleCommand(ConsoleSender.INSTANCE, cmd);
         }
     }
 

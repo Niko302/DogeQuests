@@ -296,8 +296,8 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             return;
         }
 
-        if (editorManager == null || !editorManager.isAvailable()) {
-            playerRef.sendMessage(Message.raw("Quest editor requires DogeGui to be installed.").color(Color.RED));
+        if (editorManager == null) {
+            playerRef.sendMessage(Message.raw("Quest editor is not available.").color(Color.RED));
             return;
         }
 

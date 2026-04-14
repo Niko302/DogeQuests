@@ -1,0 +1,28 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Bottom: 3, Height: 32);
+  Padding: (Left: 6, Right: 4);
+
+  Label #RewDesc {
+    Text: "reward";
+    Style: (FontSize: 14, TextColor: #aaffff);
+    FlexWeight: 1;
+    Anchor: (Vertical: 0);
+  }
+
+  TextButton #DelRewButton {
+    Anchor: (Width: 36, Height: 26);
+    Padding: (Horizontal: 4);
+    Text: "✕";
+    Style: @Btn;
+  }
+}

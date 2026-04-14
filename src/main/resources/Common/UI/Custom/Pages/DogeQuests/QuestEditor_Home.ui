@@ -1,0 +1,59 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 620, Height: 540);
+
+    #Title {
+      $C.@Title { @Text = "Quest Editor"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Label {
+        Text: "Select a quest file to edit, or create a new one.";
+        Style: (FontSize: 14, TextColor: #aaaaaa);
+        Anchor: (Bottom: 10);
+      }
+
+      Group #FileList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4);
+
+        Group #FileCards {
+          LayoutMode: Top;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 10);
+
+        TextButton #NewFileButton {
+          FlexWeight: 1;
+          Anchor: (Right: 8, Height: 36);
+          Padding: (Horizontal: 12);
+          Text: "+ New Quest File";
+          Style: @Btn;
+        }
+
+        TextButton #CloseButton {
+          Anchor: (Width: 90, Height: 36);
+          Padding: (Horizontal: 12);
+          Text: "Close";
+          Style: @Btn;
+        }
+      }
+    }
+  }
+}

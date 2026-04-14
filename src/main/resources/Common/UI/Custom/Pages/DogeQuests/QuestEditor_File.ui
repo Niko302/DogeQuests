@@ -1,0 +1,108 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 640, Height: 560);
+
+    #Title {
+      $C.@Title { @Text = "Edit Quest File"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      // NPC Name row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 38, Bottom: 4);
+
+        Label {
+          Text: "NPC Name:";
+          Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
+          Anchor: (Width: 110, Vertical: 0);
+        }
+        Label #NpcNameValue {
+          Text: "-";
+          Style: (FontSize: 15, TextColor: #ffff55);
+          FlexWeight: 1;
+          Anchor: (Vertical: 0);
+        }
+        TextButton #EditNpcButton {
+          Anchor: (Width: 70, Height: 30);
+          Padding: (Horizontal: 8);
+          Text: "Edit";
+          Style: @Btn;
+        }
+      }
+
+      // Rotation row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 38, Bottom: 10);
+
+        Label {
+          Text: "Rotation:";
+          Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
+          Anchor: (Width: 110, Vertical: 0);
+        }
+        TextButton #ToggleRotationButton {
+          FlexWeight: 1;
+          Anchor: (Height: 30);
+          Padding: (Horizontal: 8);
+          Text: "Daily";
+          Style: @Btn;
+        }
+      }
+
+      Label {
+        Text: "Quest Variants:";
+        Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true);
+        Anchor: (Bottom: 4);
+      }
+
+      Group #QuestList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4);
+
+        Group #QuestCards {
+          LayoutMode: Top;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 10);
+
+        TextButton #AddQuestButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "+ Add Quest";
+          Style: @Btn;
+        }
+        TextButton #SaveButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Save & Reload";
+          Style: @Btn;
+        }
+        TextButton #BackButton {
+          Anchor: (Width: 80, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Back";
+          Style: @Btn;
+        }
+      }
+    }
+  }
+}

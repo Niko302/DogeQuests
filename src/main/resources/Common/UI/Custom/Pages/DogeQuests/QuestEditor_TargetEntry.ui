@@ -1,0 +1,29 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Bottom: 3, Height: 36);
+  Padding: (Right: 4);
+
+  Label #CategoryLabel {
+    Text: "[BLOCK]";
+    Style: (FontSize: 13, TextColor: #888888);
+    Anchor: (Width: 90, Vertical: 0);
+    Padding: (Left: 4);
+  }
+
+  TextButton #SelectButton {
+    FlexWeight: 1;
+    Anchor: (Height: 30);
+    Padding: (Horizontal: 8);
+    Text: "select";
+    Style: @Btn;
+  }
+}

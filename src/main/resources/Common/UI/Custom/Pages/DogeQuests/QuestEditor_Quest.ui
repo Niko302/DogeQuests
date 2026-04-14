@@ -1,0 +1,125 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 660, Height: 660);
+
+    #Title {
+      $C.@Title { @Text = "Edit Quest"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Label #QuestTitle {
+        Text: "Quest Name";
+        Style: (FontSize: 19, TextColor: #ffaa00, RenderBold: true);
+        Anchor: (Bottom: 6);
+      }
+
+      // Name row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label #NameValue { Text: "-"; Style: (FontSize: 15, TextColor: #ffff55); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #EditNameButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+      }
+
+      // Color row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { Text: "Color:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label #ColorValue { Text: "-"; Style: (FontSize: 15, TextColor: #ffffff); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #EditColorButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+      }
+
+      // Description row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { Text: "Description:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label #DescValue { Text: "-"; Style: (FontSize: 14, TextColor: #aaaaaa); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #EditDescButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+      }
+
+      // Type row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 3);
+        Label { Text: "Type:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        TextButton #ToggleTypeButton { FlexWeight: 1; Anchor: (Height: 28); Padding: (Horizontal: 8); Text: "INDIVIDUAL"; Style: @Btn; }
+      }
+
+      // Part. Min row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 8);
+        Label { Text: "Part. Min:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label #PartMinValue { Text: "1"; Style: (FontSize: 15, TextColor: #aaaaaa); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #EditPartMinButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+      }
+
+      Label { Text: "Objectives:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }
+
+      Group #ObjList {
+        Anchor: (Height: 110);
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4);
+        Group #ObjCards { LayoutMode: Top; }
+      }
+
+      TextButton #AddObjButton {
+        Anchor: (Height: 32, Bottom: 8, Top: 4);
+        Padding: (Horizontal: 12);
+        Text: "+ Add Objective";
+        Style: @Btn;
+      }
+
+      Label { Text: "Rewards:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }
+
+      Group #RewList {
+        Anchor: (Height: 90);
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4);
+        Group #RewCards { LayoutMode: Top; }
+      }
+
+      TextButton #AddRewButton {
+        Anchor: (Height: 32, Bottom: 6, Top: 4);
+        Padding: (Horizontal: 12);
+        Text: "+ Add Reward";
+        Style: @Btn;
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 4);
+
+        TextButton #SaveFileButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Save File";
+          Style: @Btn;
+        }
+        TextButton #BackButton {
+          Anchor: (Width: 80, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Back";
+          Style: @Btn;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 500, Height: 300);
+
+    #Title {
+      $C.@Title { @Text = "Select Action Type"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Label {
+        Text: "What should this objective track?";
+        Style: (FontSize: 15, TextColor: #aaaaaa);
+        Anchor: (Bottom: 16);
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Bottom: 8, Height: 44);
+        TextButton #BreakButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Break"; Style: @Btn; }
+        TextButton #PlaceButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Place"; Style: @Btn; }
+        TextButton #KillButton  { FlexWeight: 1; Anchor: (Height: 38); Padding: (Horizontal: 8); Text: "Kill"; Style: @Btn; }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Bottom: 12, Height: 44);
+        TextButton #CraftButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Craft"; Style: @Btn; }
+        TextButton #FishButton  { FlexWeight: 1; Anchor: (Height: 38); Padding: (Horizontal: 8); Text: "Fish"; Style: @Btn; }
+      }
+
+      TextButton #BackButton {
+        Anchor: (Height: 34);
+        Padding: (Horizontal: 12);
+        Text: "Back";
+        Style: @Btn;
+      }
+    }
+  }
+}

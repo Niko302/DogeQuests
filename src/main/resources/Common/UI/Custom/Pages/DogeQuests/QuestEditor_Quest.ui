@@ -29,8 +29,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
         Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        Label #NameValue { Text: "-"; Style: (FontSize: 15, TextColor: #ffff55); FlexWeight: 1; Anchor: (Vertical: 0); }
-        TextButton #EditNameButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+        $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Quest name…"; }
       }
 
       // Color row
@@ -38,8 +37,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
         Label { Text: "Color:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        Label #ColorValue { Text: "-"; Style: (FontSize: 15, TextColor: #ffffff); FlexWeight: 1; Anchor: (Vertical: 0); }
-        TextButton #EditColorButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+        $C.@TextField #ColorField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "#FFAA00"; }
       }
 
       // Description row
@@ -47,8 +45,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
         Label { Text: "Description:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        Label #DescValue { Text: "-"; Style: (FontSize: 14, TextColor: #aaaaaa); FlexWeight: 1; Anchor: (Vertical: 0); }
-        TextButton #EditDescButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+        $C.@TextField #DescField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Quest description…"; }
       }
 
       // Type row
@@ -64,8 +61,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 8);
         Label { Text: "Part. Min:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        Label #PartMinValue { Text: "1"; Style: (FontSize: 15, TextColor: #aaaaaa); FlexWeight: 1; Anchor: (Vertical: 0); }
-        TextButton #EditPartMinButton { Anchor: (Width: 70, Height: 28); Padding: (Horizontal: 8); Text: "Edit"; Style: @Btn; }
+        $C.@TextField #PartMinField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "1"; }
       }
 
       Label { Text: "Objectives:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }
@@ -95,11 +91,29 @@ $C.@PageOverlay {
         Group #RewCards { LayoutMode: Top; }
       }
 
-      TextButton #AddRewButton {
+      // Inline reward add row
+      Group {
+        LayoutMode: Left;
         Anchor: (Height: 32, Bottom: 6, Top: 4);
-        Padding: (Horizontal: 12);
-        Text: "+ Add Reward";
-        Style: @Btn;
+
+        $C.@TextField #RewCmdField {
+          FlexWeight: 2;
+          Anchor: (Height: 28, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "command (e.g. eco give 500 %player%)";
+        }
+        $C.@TextField #RewDisplayField {
+          FlexWeight: 1;
+          Anchor: (Height: 28, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "display text";
+        }
+        TextButton #AddRewButton {
+          Anchor: (Width: 80, Height: 28);
+          Padding: (Horizontal: 8);
+          Text: "+ Add";
+          Style: @Btn;
+        }
       }
 
       Group {

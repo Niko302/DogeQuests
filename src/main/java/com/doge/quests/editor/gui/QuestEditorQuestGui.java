@@ -9,7 +9,6 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
-import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -18,7 +17,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import javax.annotation.Nonnull;
-import java.awt.Color;
 
 public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQuestGui.Data> {
 
@@ -38,15 +36,13 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         QuestDraft q = session.getCurrentQuest();
         if (q == null) return;
 
-        String descPreview = q.description.isBlank() ? "(none)"
-            : (q.description.length() > 60 ? q.description.substring(0, 60) + "…" : q.description);
-
+        // Pre-fill inline text fields
         cmd.set("#QuestTitle.Text", q.name);
-        cmd.set("#NameValue.Text", q.name);
-        cmd.set("#ColorValue.Text", q.nameColor);
-        cmd.set("#DescValue.Text", descPreview);
+        cmd.set("#NameField.Value", q.name);
+        cmd.set("#ColorField.Value", q.nameColor);
+        cmd.set("#DescField.Value", q.description);
         cmd.set("#ToggleTypeButton.Text", q.type.name());
-        cmd.set("#PartMinValue.Text", String.valueOf(q.participationMin));
+        cmd.set("#PartMinField.Value", String.valueOf(q.participationMin));
 
         // Objectives
         for (int i = 0; i < q.objectives.size(); i++) {
@@ -70,20 +66,28 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                 EventData.of("Button", "DelRew").append("Idx", String.valueOf(i)), false);
         }
 
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#EditNameButton",
-            EventData.of("Button", "EditName"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#EditColorButton",
-            EventData.of("Button", "EditColor"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#EditDescButton",
-            EventData.of("Button", "EditDesc"), false);
+        // Live field updates
+        evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#NameField",
+            EventData.of("@Name", "#NameField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#ColorField",
+            EventData.of("@Color", "#ColorField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#DescField",
+            EventData.of("@Desc", "#DescField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#PartMinField",
+            EventData.of("@PartMin", "#PartMinField.Value"), false);
+
+        // Buttons
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#ToggleTypeButton",
             EventData.of("Button", "ToggleType"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#EditPartMinButton",
-            EventData.of("Button", "EditPartMin"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
             EventData.of("Button", "AddObj"), false);
+
+        // Capture both reward fields when Add is clicked — @ prefix reads live field value
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddRewButton",
-            EventData.of("Button", "AddRew"), false);
+            EventData.of("Button", "AddRew")
+                .append("@RewCmd", "#RewCmdField.Value")
+                .append("@RewDisplay", "#RewDisplayField.Value"), false);
+
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#SaveFileButton",
             EventData.of("Button", "SaveFile"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
@@ -94,17 +98,22 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
                                 @Nonnull Data data) {
         super.handleDataEvent(ref, store, data);
-        if (data.button == null) return;
 
         QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
         QuestDraft q = session.getCurrentQuest();
 
-        switch (data.button) {
-            case "EditName" -> prompt(session, "q_name", "Type the new quest name:");
-            case "EditColor" -> prompt(session, "q_color", "Type the new hex color (e.g. #FF5500):");
-            case "EditDesc" -> prompt(session, "q_desc", "Type the new description:");
-            case "EditPartMin" -> prompt(session, "q_part_min", "Type the participation minimum (number):");
+        // Live field updates (ValueChanged events — no button set)
+        if (data.name != null && q != null) q.name = data.name;
+        if (data.color != null && q != null) q.nameColor = data.color;
+        if (data.desc != null && q != null) q.description = data.desc;
+        if (data.partMin != null && q != null) {
+            try { q.participationMin = Integer.parseInt(data.partMin.trim()); }
+            catch (NumberFormatException ignored) {}
+        }
 
+        if (data.button == null) return;
+
+        switch (data.button) {
             case "ToggleType" -> {
                 if (q != null) {
                     QuestType[] types = QuestType.values();
@@ -113,10 +122,8 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     upd.set("#ToggleTypeButton.Text", q.type.name());
                     upd.set("#QuestTitle.Text", q.name);
                     this.sendUpdate(upd, new UIEventBuilder(), false);
-                    return;
                 }
             }
-
             case "DelObj" -> {
                 if (data.idx != null && q != null) {
                     int i = Integer.parseInt(data.idx);
@@ -133,26 +140,20 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                         session.currentFileId, session.currentQuestIdx);
                 }
             }
-
             case "AddObj" -> manager.openObjActionPicker(playerRef, store, ref, session.world);
-
             case "AddRew" -> {
-                session.pendingReward = null;
-                session.awaitingChatInput = "reward_cmd";
-                playerRef.sendMessage(Message.raw(
-                    "Type the reward command in chat (use %player% for name, e.g. eco give 500 %player%):")
-                    .color(new Color(0xFFAA00)));
+                if (q != null && data.rewCmd != null && !data.rewCmd.isBlank()) {
+                    String cmd = data.rewCmd.trim();
+                    String display = (data.rewDisplay != null && !data.rewDisplay.isBlank())
+                        ? data.rewDisplay.trim() : cmd;
+                    q.rewards.add(new RewardDraft(cmd, display));
+                    manager.openQuest(playerRef, store, ref, session.world,
+                        session.currentFileId, session.currentQuestIdx);
+                }
             }
-
             case "SaveFile" -> manager.saveCurrentFile(session);
             case "Back" -> manager.openFile(playerRef, store, ref, session.world, session.currentFileId);
         }
-    }
-
-    private void prompt(QuestEditorSession session, String field, String message) {
-        session.awaitingChatInput = field;
-        playerRef.sendMessage(
-            com.hypixel.hytale.server.core.Message.raw(message).color(new Color(0xFFAA00)));
     }
 
     public static class Data {
@@ -160,9 +161,21 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             .<Data>builder(Data.class, Data::new)
             .addField(new KeyedCodec<>("Button", Codec.STRING), (d, v) -> d.button = v, d -> d.button)
             .addField(new KeyedCodec<>("Idx", Codec.STRING), (d, v) -> d.idx = v, d -> d.idx)
+            .addField(new KeyedCodec<>("@Name", Codec.STRING), (d, v) -> d.name = v, d -> d.name)
+            .addField(new KeyedCodec<>("@Color", Codec.STRING), (d, v) -> d.color = v, d -> d.color)
+            .addField(new KeyedCodec<>("@Desc", Codec.STRING), (d, v) -> d.desc = v, d -> d.desc)
+            .addField(new KeyedCodec<>("@PartMin", Codec.STRING), (d, v) -> d.partMin = v, d -> d.partMin)
+            .addField(new KeyedCodec<>("@RewCmd", Codec.STRING), (d, v) -> d.rewCmd = v, d -> d.rewCmd)
+            .addField(new KeyedCodec<>("@RewDisplay", Codec.STRING), (d, v) -> d.rewDisplay = v, d -> d.rewDisplay)
             .build();
 
         private String button;
         private String idx;
+        private String name;
+        private String color;
+        private String desc;
+        private String partMin;
+        private String rewCmd;
+        private String rewDisplay;
     }
 }

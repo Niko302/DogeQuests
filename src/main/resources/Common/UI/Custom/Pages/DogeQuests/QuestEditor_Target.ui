@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 640, Height: 560);
+    Anchor: (Width: 660, Height: 640);
 
     #Title {
       $C.@Title { @Text = "Select Target"; }
@@ -18,6 +18,7 @@ $C.@PageOverlay {
     #Content {
       LayoutMode: Top;
 
+      // Action + page header
       Group {
         LayoutMode: Left;
         Anchor: (Height: 32, Bottom: 6);
@@ -28,7 +29,6 @@ $C.@PageOverlay {
           FlexWeight: 1;
           Anchor: (Vertical: 0);
         }
-
         Label #PageLabel {
           Text: "Page 1 / 1";
           Style: (FontSize: 14, TextColor: #888888);
@@ -36,6 +36,26 @@ $C.@PageOverlay {
         }
       }
 
+      // Search row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 32, Bottom: 8);
+
+        $C.@TextField #SearchField {
+          FlexWeight: 1;
+          Anchor: (Height: 28, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "Search targets…";
+        }
+        TextButton #SearchButton {
+          Anchor: (Width: 80, Height: 28);
+          Padding: (Horizontal: 8);
+          Text: "Search";
+          Style: @Btn;
+        }
+      }
+
+      // Target list
       Group #TargetList {
         FlexWeight: 1;
         LayoutMode: TopScrolling;
@@ -47,13 +67,41 @@ $C.@PageOverlay {
         }
       }
 
+      // Selected item preview row
       Group {
         LayoutMode: Left;
-        Anchor: (Height: 44, Top: 10);
+        Anchor: (Height: 40, Top: 8);
 
-        TextButton #PrevButton   { Anchor: (Width: 90, Height: 36, Right: 6); Padding: (Horizontal: 8); Text: "◄ Prev"; Style: @Btn; }
-        TextButton #CustomButton { FlexWeight: 1; Anchor: (Height: 36, Right: 6); Padding: (Horizontal: 8); Text: "Custom ID…"; Style: @Btn; }
-        TextButton #NextButton   { Anchor: (Width: 90, Height: 36); Padding: (Horizontal: 8); Text: "Next ►"; Style: @Btn; }
+        ItemIcon #SelectedIcon {
+          Anchor: (Width: 32, Height: 32, Right: 8, Vertical: 0);
+        }
+        Label #SelectedLabel {
+          Text: "None selected — click a target above or type a custom ID below";
+          Style: (FontSize: 13, TextColor: #888888);
+          FlexWeight: 1;
+          Anchor: (Vertical: 0);
+        }
+      }
+
+      // Custom ID + amount + navigation row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 36, Top: 4);
+
+        TextButton #PrevButton   { Anchor: (Width: 80, Height: 30, Right: 4); Padding: (Horizontal: 8); Text: "< Prev"; Style: @Btn; }
+        $C.@TextField #CustomTargetField {
+          FlexWeight: 2;
+          Anchor: (Height: 30, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "or type custom ID";
+        }
+        $C.@TextField #AmountField {
+          Anchor: (Width: 72, Height: 30, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "amount";
+        }
+        TextButton #AddObjButton { Anchor: (Width: 72, Height: 30, Right: 4); Padding: (Horizontal: 8); Text: "+ Add"; Style: @Btn; }
+        TextButton #NextButton   { Anchor: (Width: 80, Height: 30); Padding: (Horizontal: 8); Text: "Next >"; Style: @Btn; }
       }
     }
   }

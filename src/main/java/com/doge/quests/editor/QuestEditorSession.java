@@ -28,7 +28,8 @@ public class QuestEditorSession {
     // ── Pending objective being built ─────────────────────────────────────────
 
     public ObjectiveDraft pendingObjective;
-    public int            targetPage = 0;   // pagination in target picker
+    public int            targetPage = 0;    // pagination in target picker
+    public String         targetSearch = ""; // search filter in target picker
 
     // ── Pending reward being built ────────────────────────────────────────────
 

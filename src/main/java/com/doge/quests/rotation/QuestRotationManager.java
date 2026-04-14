@@ -113,6 +113,50 @@ public class QuestRotationManager {
     }
 
     /**
+     * Returns the index of the currently active variant for a group,
+     * or {@code 0} if the group is unknown.
+     */
+    public int getActiveIndex(String baseId) {
+        RotationState rs = state.get(baseId);
+        return rs != null ? rs.currentIndex() : 0;
+    }
+
+    /**
+     * Forces a specific variant index to become active for the given group,
+     * updates the shared quest list and rebuilds the dispatcher.
+     * The rotation timer ({@code lastRotatedMs}) is preserved so the next
+     * automatic rotation fires on its normal schedule.
+     */
+    public void forceActivate(String baseId, int index) {
+        QuestRotationGroup group = groups.stream()
+            .filter(g -> g.getBaseId().equals(baseId))
+            .findFirst().orElse(null);
+        if (group == null || index < 0 || index >= group.getVariants().size()) return;
+
+        // Preserve the existing timer so automatic rotation isn't disrupted
+        RotationState existing = state.get(baseId);
+        long lastMs = existing != null ? existing.lastRotatedMs() : System.currentTimeMillis();
+        state.put(baseId, new RotationState(index, lastMs));
+
+        Quest nextQuest = group.getVariants().get(index);
+
+        // Swap the active quest in the shared list
+        for (int i = 0; i < activeQuests.size(); i++) {
+            if (activeQuests.get(i).getId().equals(baseId)) {
+                activeQuests.set(i, nextQuest);
+                break;
+            }
+        }
+
+        if (dispatcher != null) dispatcher.rebuild(activeQuests);
+        saveState();
+
+        LOGGER.at(Level.INFO).log(
+            "DogeQuests: Editor forced group \"" + baseId + "\" → variant " + index
+            + " (\"" + nextQuest.getDisplayName() + "\")");
+    }
+
+    /**
      * Returns a human-readable "Xh Ym" string for how long until this quest group next rotates,
      * or {@code null} if {@code baseId} is not a known rotation group.
      */

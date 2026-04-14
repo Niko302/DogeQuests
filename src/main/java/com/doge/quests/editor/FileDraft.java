@@ -8,6 +8,7 @@ public class FileDraft {
     public String  baseId;
     public String  npcName;
     public boolean weekly;
+    public int     activeQuestIdx = 0; // which variant is currently active in the rotation
 
     public List<QuestDraft> quests = new ArrayList<>();
 

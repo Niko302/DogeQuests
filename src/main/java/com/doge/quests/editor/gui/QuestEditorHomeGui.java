@@ -10,6 +10,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.protocol.packets.interface_.CustomPageLifetime;
 import com.hypixel.hytale.protocol.packets.interface_.CustomUIEventBindingType;
+import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.entities.player.pages.InteractiveCustomUIPage;
 import com.hypixel.hytale.server.core.ui.builder.EventData;
 import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
@@ -18,6 +19,8 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import javax.annotation.Nonnull;
+import java.awt.Color;
+import java.util.ArrayList;
 import java.util.List;
 
 public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeGui.Data> {
@@ -52,8 +55,9 @@ public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeG
                 EventData.of("Button", "Edit").append("FileId", fd.baseId), false);
         }
 
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#NewFileButton",
-            EventData.of("Button", "NewFile"), false);
+        // Capture field value at the moment the button is clicked — @ prefix reads live field value
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#CreateButton",
+            EventData.of("Button", "Create").append("@NewFileId", "#NewFileIdField.Value"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
             EventData.of("Button", "Close"), false);
     }
@@ -72,15 +76,39 @@ public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeG
                     manager.openFile(playerRef, store, ref, session.world, data.fileId);
                 }
             }
-            case "NewFile" -> {
-                session.awaitingChatInput = "new_file_id";
-                playerRef.sendMessage(
-                    com.hypixel.hytale.server.core.Message.raw(
-                        "Type the new file ID in chat (e.g. blacksmith):")
-                    .color(new java.awt.Color(0xFFAA00)));
+            case "Create" -> {
+                String raw = data.newFileId != null ? data.newFileId.trim() : "";
+                String baseId = raw.toLowerCase().replaceAll("[^a-z0-9_]", "_");
+                if (baseId.isBlank()) {
+                    playerRef.sendMessage(Message.raw("Please enter a file ID.").color(Color.RED));
+                    return;
+                }
+                boolean exists = session.fileDrafts != null && session.fileDrafts.stream()
+                    .anyMatch(f -> f.baseId.equals(baseId));
+                if (exists) {
+                    playerRef.sendMessage(Message.raw("File already exists: " + baseId).color(Color.RED));
+                    return;
+                }
+                FileDraft newFile = new FileDraft(baseId, toTitleCase(baseId) + " NPC", false);
+                if (session.fileDrafts == null) session.fileDrafts = new ArrayList<>();
+                session.fileDrafts.add(newFile);
+                session.currentFileId = baseId;
+                playerRef.sendMessage(Message.raw(
+                    "Created new file: " + baseId + ".yml  — edit it below.").color(Color.GREEN));
+                manager.openFile(playerRef, store, ref, session.world, baseId);
             }
             case "Close" -> { /* page dismisses automatically */ }
         }
+    }
+
+    private static String toTitleCase(String snake) {
+        String[] parts = snake.split("[_\\-]");
+        StringBuilder sb = new StringBuilder();
+        for (String p : parts) {
+            if (!p.isEmpty())
+                sb.append(Character.toUpperCase(p.charAt(0))).append(p.substring(1)).append(' ');
+        }
+        return sb.toString().trim();
     }
 
     public static class Data {
@@ -88,9 +116,11 @@ public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeG
             .<Data>builder(Data.class, Data::new)
             .addField(new KeyedCodec<>("Button", Codec.STRING), (d, v) -> d.button = v, d -> d.button)
             .addField(new KeyedCodec<>("FileId", Codec.STRING), (d, v) -> d.fileId = v, d -> d.fileId)
+            .addField(new KeyedCodec<>("@NewFileId", Codec.STRING), (d, v) -> d.newFileId = v, d -> d.newFileId)
             .build();
 
         private String button;
         private String fileId;
+        private String newFileId;
     }
 }

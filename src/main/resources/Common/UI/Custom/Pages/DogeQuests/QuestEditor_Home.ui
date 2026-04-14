@@ -35,21 +35,28 @@ $C.@PageOverlay {
         }
       }
 
+      // Create new file row — type an ID then click Create
       Group {
         LayoutMode: Left;
         Anchor: (Height: 44, Top: 10);
 
-        TextButton #NewFileButton {
+        $C.@TextField #NewFileIdField {
           FlexWeight: 1;
-          Anchor: (Right: 8, Height: 36);
-          Padding: (Horizontal: 12);
-          Text: "+ New Quest File";
+          Anchor: (Height: 36, Right: 6);
+          PlaceholderText: "new-file-id (e.g. blacksmith)";
+          Style: (FontSize: 14, TextColor: #ffffff);
+        }
+
+        TextButton #CreateButton {
+          Anchor: (Width: 90, Height: 36, Right: 6);
+          Padding: (Horizontal: 8);
+          Text: "+ Create";
           Style: @Btn;
         }
 
         TextButton #CloseButton {
-          Anchor: (Width: 90, Height: 36);
-          Padding: (Horizontal: 12);
+          Anchor: (Width: 70, Height: 36);
+          Padding: (Horizontal: 8);
           Text: "Close";
           Style: @Btn;
         }

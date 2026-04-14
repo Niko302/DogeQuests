@@ -205,6 +205,10 @@ public class DogeQuestsPlugin extends JavaPlugin {
      * Reloads config.yml and quest YAML files without restarting the server.
      * GUI accept screens for newly added quests will not be available until restart.
      */
+    public QuestRotationManager getRotationManager() {
+        return rotationManager;
+    }
+
     public void reload(PlayerRef requester) {
         this.getLogger().at(Level.INFO).log("DogeQuests: Reloading...");
 

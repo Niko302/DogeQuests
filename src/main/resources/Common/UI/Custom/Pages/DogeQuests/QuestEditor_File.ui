@@ -28,17 +28,11 @@ $C.@PageOverlay {
           Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
           Anchor: (Width: 110, Vertical: 0);
         }
-        Label #NpcNameValue {
-          Text: "-";
-          Style: (FontSize: 15, TextColor: #ffff55);
+        $C.@TextField #NpcNameField {
           FlexWeight: 1;
-          Anchor: (Vertical: 0);
-        }
-        TextButton #EditNpcButton {
-          Anchor: (Width: 70, Height: 30);
-          Padding: (Horizontal: 8);
-          Text: "Edit";
-          Style: @Btn;
+          Anchor: (Height: 30);
+          Style: (FontSize: 14, TextColor: #ffffff);
+          PlaceholderText: "Enter NPC name…";
         }
       }
 

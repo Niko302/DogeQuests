@@ -24,6 +24,7 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import javax.annotation.Nonnull;
 import java.awt.Color;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTargetGui.Data> {
 
@@ -46,7 +47,17 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                       @Nonnull UIEventBuilder evt, @Nonnull Store<EntityStore> store) {
         cmd.append("Pages/DogeQuests/QuestEditor_Target.ui");
 
-        List<HytaleTypes.TargetEntry> all = HytaleTypes.forAction(action);
+        QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
+
+        // Filter by search
+        String search = session.targetSearch != null ? session.targetSearch.toLowerCase() : "";
+        List<HytaleTypes.TargetEntry> all = HytaleTypes.forAction(action).stream()
+            .filter(t -> search.isBlank()
+                || t.display().toLowerCase().contains(search)
+                || t.id().toLowerCase().contains(search)
+                || t.category().toLowerCase().contains(search))
+            .collect(Collectors.toList());
+
         int totalPages = Math.max(1, (int) Math.ceil((double) all.size() / PER_PAGE));
         int clampedPage = Math.max(0, Math.min(page, totalPages - 1));
 
@@ -57,6 +68,23 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
         cmd.set("#ActionLabel.Text", HytaleTypes.actionLabel(action));
         cmd.set("#PageLabel.Text", "Page " + (clampedPage + 1) + " / " + totalPages);
 
+        // Pre-fill search field
+        if (!search.isBlank()) cmd.set("#SearchField.Value", session.targetSearch);
+
+        // Pre-fill previously selected target (if user navigates pages / searches)
+        if (session.pendingObjective != null
+                && session.pendingObjective.target != null
+                && !session.pendingObjective.target.isBlank()) {
+            String existingTarget = session.pendingObjective.target;
+            cmd.set("#CustomTargetField.Value", existingTarget);
+            cmd.set("#SelectedIcon.ItemId", existingTarget);
+            HytaleTypes.TargetEntry existing = HytaleTypes.forAction(action).stream()
+                .filter(t -> t.id().equals(existingTarget)).findFirst().orElse(null);
+            cmd.set("#SelectedLabel.Text",
+                existing != null ? existing.display() + "  (" + existingTarget + ")" : existingTarget);
+        }
+
+        // Target list entries
         for (int i = 0; i < items.size(); i++) {
             HytaleTypes.TargetEntry t = items.get(i);
             cmd.append("#TargetCards", "Pages/DogeQuests/QuestEditor_TargetEntry.ui");
@@ -67,12 +95,20 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                 EventData.of("Button", "Select").append("TargetId", t.id()), false);
         }
 
+        // Search button — capture field value with @ prefix
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#SearchButton",
+            EventData.of("Button", "Search").append("@SearchQuery", "#SearchField.Value"), false);
+
+        // Add button — capture both fields with @ prefix
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
+            EventData.of("Button", "AddObj")
+                .append("@CustomTarget", "#CustomTargetField.Value")
+                .append("@Amount", "#AmountField.Value"), false);
+
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#PrevButton",
             EventData.of("Button", "Prev"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#NextButton",
             EventData.of("Button", "Next"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#CustomButton",
-            EventData.of("Button", "Custom"), false);
     }
 
     @Override
@@ -82,20 +118,69 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
         if (data.button == null) return;
 
         QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
-        List<HytaleTypes.TargetEntry> all = HytaleTypes.forAction(action);
+
+        String search = session.targetSearch != null ? session.targetSearch.toLowerCase() : "";
+        List<HytaleTypes.TargetEntry> all = HytaleTypes.forAction(action).stream()
+            .filter(t -> search.isBlank()
+                || t.display().toLowerCase().contains(search)
+                || t.id().toLowerCase().contains(search)
+                || t.category().toLowerCase().contains(search))
+            .collect(Collectors.toList());
         int totalPages = Math.max(1, (int) Math.ceil((double) all.size() / PER_PAGE));
         int clampedPage = Math.max(0, Math.min(page, totalPages - 1));
 
         switch (data.button) {
             case "Select" -> {
+                // Clicking a list entry fills the target field + updates icon/label via partial update
                 if (data.targetId != null) {
                     if (session.pendingObjective == null) session.pendingObjective = new ObjectiveDraft();
                     session.pendingObjective.target = data.targetId;
-                    session.awaitingChatInput = "obj_amount";
-                    playerRef.sendMessage(Message.raw(
-                        "Selected: " + data.targetId + "  —  type the amount in chat (e.g. 30):")
-                        .color(new Color(0xFFAA00)));
+
+                    HytaleTypes.TargetEntry entry = HytaleTypes.forAction(action).stream()
+                        .filter(t -> t.id().equals(data.targetId)).findFirst().orElse(null);
+                    String displayName = entry != null
+                        ? entry.display() + "  (" + data.targetId + ")" : data.targetId;
+
+                    UICommandBuilder upd = new UICommandBuilder();
+                    upd.set("#CustomTargetField.Value", data.targetId);
+                    upd.set("#SelectedIcon.ItemId", data.targetId);
+                    upd.set("#SelectedLabel.Text", displayName);
+                    this.sendUpdate(upd, new UIEventBuilder(), false);
                 }
+            }
+            case "Search" -> {
+                // Apply search filter and reload page 0
+                session.targetSearch = data.searchQuery != null ? data.searchQuery.trim() : "";
+                manager.openTargetPicker(playerRef, store, ref, session.world, action, 0);
+            }
+            case "AddObj" -> {
+                String targetId = data.customTarget != null ? data.customTarget.trim() : "";
+                if (targetId.isBlank()) {
+                    playerRef.sendMessage(Message.raw(
+                        "Select a target from the list or type a custom ID.")
+                        .color(Color.RED));
+                    return;
+                }
+                int amount = 1;
+                if (data.amount != null && !data.amount.isBlank()) {
+                    try { amount = Math.max(1, Integer.parseInt(data.amount.trim())); }
+                    catch (NumberFormatException ignored) {}
+                }
+
+                if (session.pendingObjective == null) session.pendingObjective = new ObjectiveDraft();
+                session.pendingObjective.target = targetId;
+                session.pendingObjective.amount = amount;
+
+                QuestDraft q = session.getCurrentQuest();
+                if (q != null) {
+                    q.objectives.add(session.pendingObjective);
+                    playerRef.sendMessage(Message.raw(
+                        "Objective added: " + session.pendingObjective.action.name()
+                        + " " + targetId + " x" + amount).color(Color.GREEN));
+                }
+                session.pendingObjective = null;
+                manager.openQuest(playerRef, store, ref, session.world,
+                    session.currentFileId, session.currentQuestIdx);
             }
             case "Prev" ->
                 manager.openTargetPicker(playerRef, store, ref, session.world, action,
@@ -103,23 +188,23 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
             case "Next" ->
                 manager.openTargetPicker(playerRef, store, ref, session.world, action,
                     Math.min(totalPages - 1, clampedPage + 1));
-            case "Custom" -> {
-                session.awaitingChatInput = "custom_target";
-                playerRef.sendMessage(Message.raw(
-                    "Type the custom target ID (e.g. stone, wolf, oak_log):")
-                    .color(new Color(0xFFAA00)));
-            }
         }
     }
 
     public static class Data {
         public static final BuilderCodec<Data> CODEC = BuilderCodec
             .<Data>builder(Data.class, Data::new)
-            .addField(new KeyedCodec<>("Button", Codec.STRING), (d, v) -> d.button = v, d -> d.button)
-            .addField(new KeyedCodec<>("TargetId", Codec.STRING), (d, v) -> d.targetId = v, d -> d.targetId)
+            .addField(new KeyedCodec<>("Button",       Codec.STRING), (d, v) -> d.button = v,      d -> d.button)
+            .addField(new KeyedCodec<>("TargetId",     Codec.STRING), (d, v) -> d.targetId = v,    d -> d.targetId)
+            .addField(new KeyedCodec<>("@SearchQuery", Codec.STRING), (d, v) -> d.searchQuery = v, d -> d.searchQuery)
+            .addField(new KeyedCodec<>("@CustomTarget",Codec.STRING), (d, v) -> d.customTarget = v,d -> d.customTarget)
+            .addField(new KeyedCodec<>("@Amount",      Codec.STRING), (d, v) -> d.amount = v,      d -> d.amount)
             .build();
 
         private String button;
         private String targetId;
+        private String searchQuery;
+        private String customTarget;
+        private String amount;
     }
 }

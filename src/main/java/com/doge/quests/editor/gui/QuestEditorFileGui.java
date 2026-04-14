@@ -19,7 +19,6 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 
 import javax.annotation.Nonnull;
-import java.awt.Color;
 
 public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileGui.Data> {
 
@@ -39,26 +38,41 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
         FileDraft fd = session.getCurrentFile();
         if (fd == null) return;
 
-        cmd.set("#NpcNameValue.Text", fd.npcName);
+        // Pre-fill inline fields
+        cmd.set("#NpcNameField.Value", fd.npcName);
         cmd.set("#ToggleRotationButton.Text", fd.weekly ? "Weekly" : "Daily");
 
         for (int i = 0; i < fd.quests.size(); i++) {
             QuestDraft q = fd.quests.get(i);
+            boolean isActive = (i == fd.activeQuestIdx);
+
             cmd.append("#QuestCards", "Pages/DogeQuests/QuestEditor_FileEntry.ui");
             cmd.set("#QuestCards[" + i + "] #QuestName.Text", q.name);
-            cmd.set("#QuestCards[" + i + "] #QuestType.Text", q.type.name());
+            cmd.set("#QuestCards[" + i + "] #QuestType.Text",
+                isActive ? q.type.name() + "  —  ACTIVE" : q.type.name());
 
-            int finalI = i;
+            if (isActive) {
+                // Show static "(ACTIVE)" label — no binding so click is a no-op
+                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "(ACTIVE)");
+            } else {
+                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "Activate");
+                evt.addEventBinding(CustomUIEventBindingType.Activating,
+                    "#QuestCards[" + i + "] #SetActiveButton",
+                    EventData.of("Button", "SetActive").append("QuestIdx", String.valueOf(i)), false);
+            }
+
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#QuestCards[" + i + "] #EditQuestButton",
-                EventData.of("Button", "EditQuest").append("QuestIdx", String.valueOf(finalI)), false);
+                EventData.of("Button", "EditQuest").append("QuestIdx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#QuestCards[" + i + "] #DeleteQuestButton",
-                EventData.of("Button", "DeleteQuest").append("QuestIdx", String.valueOf(finalI)), false);
+                EventData.of("Button", "DeleteQuest").append("QuestIdx", String.valueOf(i)), false);
         }
 
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#EditNpcButton",
-            EventData.of("Button", "EditNpc"), false);
+        // Live NPC name updates
+        evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#NpcNameField",
+            EventData.of("@NpcName", "#NpcNameField.Value"), false);
+
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#ToggleRotationButton",
             EventData.of("Button", "ToggleRotation"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddQuestButton",
@@ -73,18 +87,16 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
                                 @Nonnull Data data) {
         super.handleDataEvent(ref, store, data);
-        if (data.button == null) return;
 
         QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
         FileDraft fd = session.getCurrentFile();
 
+        // Live field updates (ValueChanged — no button set)
+        if (data.npcName != null && fd != null) fd.npcName = data.npcName;
+
+        if (data.button == null) return;
+
         switch (data.button) {
-            case "EditNpc" -> {
-                session.awaitingChatInput = "npc_name";
-                playerRef.sendMessage(
-                    com.hypixel.hytale.server.core.Message.raw("Type the new NPC name:")
-                    .color(new Color(0xFFAA00)));
-            }
             case "ToggleRotation" -> {
                 if (fd != null) {
                     fd.weekly = !fd.weekly;
@@ -92,7 +104,12 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
                     UIEventBuilder evtUpd = new UIEventBuilder();
                     upd.set("#ToggleRotationButton.Text", fd.weekly ? "Weekly" : "Daily");
                     this.sendUpdate(upd, evtUpd, false);
-                    return;
+                }
+            }
+            case "SetActive" -> {
+                if (data.questIdx != null) {
+                    int idx = Integer.parseInt(data.questIdx);
+                    manager.setActiveQuest(session, idx);
                 }
             }
             case "EditQuest" -> {
@@ -125,9 +142,11 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
             .<Data>builder(Data.class, Data::new)
             .addField(new KeyedCodec<>("Button", Codec.STRING), (d, v) -> d.button = v, d -> d.button)
             .addField(new KeyedCodec<>("QuestIdx", Codec.STRING), (d, v) -> d.questIdx = v, d -> d.questIdx)
+            .addField(new KeyedCodec<>("@NpcName", Codec.STRING), (d, v) -> d.npcName = v, d -> d.npcName)
             .build();
 
         private String button;
         private String questIdx;
+        private String npcName;
     }
 }

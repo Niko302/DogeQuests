@@ -22,7 +22,7 @@ Group {
   TextButton #DelRewButton {
     Anchor: (Width: 36, Height: 26);
     Padding: (Horizontal: 4);
-    Text: "✕";
+    Text: "X";
     Style: @Btn;
   }
 }

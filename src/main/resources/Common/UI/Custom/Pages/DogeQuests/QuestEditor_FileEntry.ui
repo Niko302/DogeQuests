@@ -29,17 +29,24 @@ Group {
     }
   }
 
-  TextButton #EditQuestButton {
+  TextButton #SetActiveButton {
     Anchor: (Width: 65, Height: 30, Right: 4);
+    Padding: (Horizontal: 4);
+    Text: "Activate";
+    Style: @Btn;
+  }
+
+  TextButton #EditQuestButton {
+    Anchor: (Width: 55, Height: 30, Right: 4);
     Padding: (Horizontal: 6);
     Text: "Edit";
     Style: @Btn;
   }
 
   TextButton #DeleteQuestButton {
-    Anchor: (Width: 36, Height: 30);
+    Anchor: (Width: 30, Height: 30);
     Padding: (Horizontal: 4);
-    Text: "✕";
+    Text: "X";
     Style: @Btn;
   }
 }

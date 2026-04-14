@@ -3,6 +3,7 @@ package com.doge.quests.editor;
 import com.doge.quests.DogeQuestsPlugin;
 import com.doge.quests.editor.gui.*;
 import com.doge.quests.model.QuestAction;
+import com.doge.quests.rotation.QuestRotationManager;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.Message;
@@ -24,6 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.stream.Stream;
+
 
 /**
  * Manages the in-game Quest Editor using the native Hytale UI system
@@ -134,6 +136,7 @@ public class QuestEditorManager {
         session.updateContext(store, ref, playerRef, world);
         session.screen = QuestEditorSession.Screen.OBJ_ACTION;
         session.pendingObjective = new ObjectiveDraft();
+        session.targetSearch = "";
 
         Player player = store.getComponent(ref, Player.getComponentType());
         player.getPageManager().openCustomPage(ref, store,
@@ -156,146 +159,33 @@ public class QuestEditorManager {
             new QuestEditorTargetGui(playerRef, this, action, page));
     }
 
-    // ── Chat-input handler (called from PlayerChatEvent listener) ─────────────
+    // ── Chat-input handler (legacy — kept for any remaining command-based cases) ─
 
     /**
      * Returns {@code true} if the message was consumed (cancel the chat event).
+     * All text input is now handled inline in the GUI; this is a no-op stub.
      */
     public boolean handleChatInput(UUID playerUUID, String message) {
         QuestEditorSession session = sessions.get(playerUUID);
         if (session == null || session.awaitingChatInput == null) return false;
-
-        String field = session.awaitingChatInput;
         session.awaitingChatInput = null;
-        String value = message.trim();
-
-        PlayerRef playerRef = session.playerRef;
-
-        switch (field) {
-            // ── Quest fields ─────────────────────────────────────────────────
-            case "q_name" -> {
-                QuestDraft q = session.getCurrentQuest();
-                if (q != null) q.name = value;
-                scheduleReopenQuest(session);
-            }
-            case "q_color" -> {
-                QuestDraft q = session.getCurrentQuest();
-                if (q != null) q.nameColor = value.startsWith("#") ? value : "#" + value;
-                scheduleReopenQuest(session);
-            }
-            case "q_desc" -> {
-                QuestDraft q = session.getCurrentQuest();
-                if (q != null) q.description = value;
-                scheduleReopenQuest(session);
-            }
-            case "q_part_min" -> {
-                QuestDraft q = session.getCurrentQuest();
-                if (q != null) {
-                    try { q.participationMin = Integer.parseInt(value); }
-                    catch (NumberFormatException e) {
-                        playerRef.sendMessage(Message.raw("Not a number: " + value).color(Color.RED));
-                    }
-                }
-                scheduleReopenQuest(session);
-            }
-            // ── Objective amount ──────────────────────────────────────────────
-            case "obj_amount" -> {
-                try {
-                    int amount = Integer.parseInt(value);
-                    ObjectiveDraft pending = session.pendingObjective;
-                    if (pending != null && !pending.target.isBlank()) {
-                        pending.amount = amount;
-                        QuestDraft q = session.getCurrentQuest();
-                        if (q != null) q.objectives.add(pending);
-                        session.pendingObjective = null;
-                        playerRef.sendMessage(Message.raw(
-                            "Objective added: " + pending.action.name() + " " + pending.target + " x" + amount)
-                            .color(Color.GREEN));
-                    }
-                } catch (NumberFormatException e) {
-                    playerRef.sendMessage(Message.raw("Not a number: " + value).color(Color.RED));
-                }
-                scheduleReopenQuest(session);
-            }
-            // ── Custom target ─────────────────────────────────────────────────
-            case "custom_target" -> {
-                ObjectiveDraft pending = session.pendingObjective;
-                if (pending != null) {
-                    pending.target = value;
-                    promptChatInput(session, "obj_amount", "Enter the amount (e.g. 30):");
-                }
-            }
-            // ── File fields ───────────────────────────────────────────────────
-            case "npc_name" -> {
-                FileDraft fd = session.getCurrentFile();
-                if (fd != null) fd.npcName = value;
-                scheduleReopenFile(session);
-            }
-            // ── New file ──────────────────────────────────────────────────────
-            case "new_file_id" -> {
-                String baseId = value.toLowerCase().replaceAll("[^a-z0-9_]", "_");
-                if (baseId.isBlank()) {
-                    playerRef.sendMessage(Message.raw("Invalid file ID.").color(Color.RED));
-                    scheduleReopenHome(session);
-                    break;
-                }
-                boolean exists = session.fileDrafts != null && session.fileDrafts.stream()
-                    .anyMatch(f -> f.baseId.equals(baseId));
-                if (exists) {
-                    playerRef.sendMessage(Message.raw("File already exists: " + baseId).color(Color.RED));
-                    scheduleReopenHome(session);
-                    break;
-                }
-                FileDraft newFile = new FileDraft(baseId, toTitleCase(baseId) + " NPC", false);
-                if (session.fileDrafts == null) session.fileDrafts = new ArrayList<>();
-                session.fileDrafts.add(newFile);
-                session.currentFileId = baseId;
-                playerRef.sendMessage(Message.raw("Created new file: " + baseId + ".yml  — edit it below.").color(Color.GREEN));
-                scheduleReopenFile(session);
-            }
-            // ── Reward command ────────────────────────────────────────────────
-            case "reward_cmd" -> {
-                session.pendingReward = new RewardDraft();
-                session.pendingReward.command = value;
-                session.pendingReward.display = value;
-                promptChatInput(session, "reward_display",
-                    "Enter the display text (or type SAME to reuse the command):");
-            }
-            // ── Reward display ────────────────────────────────────────────────
-            case "reward_display" -> {
-                if (session.pendingReward != null) {
-                    session.pendingReward.display =
-                        value.equalsIgnoreCase("SAME") ? session.pendingReward.command : value;
-                    QuestDraft q = session.getCurrentQuest();
-                    if (q != null) q.rewards.add(session.pendingReward);
-                    session.pendingReward = null;
-                    playerRef.sendMessage(Message.raw("Reward added.").color(Color.GREEN));
-                }
-                scheduleReopenQuest(session);
-            }
-        }
-
-        return true;
-    }
-
-    public void promptChatInput(QuestEditorSession session, String field, String prompt) {
-        session.awaitingChatInput = field;
-        session.playerRef.sendMessage(Message.raw(prompt).color(new Color(0xFFAA00)));
-    }
-
-    private void scheduleReopenQuest(QuestEditorSession session) {
-        session.world.execute(() -> refreshQuestGui(session));
-    }
-
-    private void scheduleReopenFile(QuestEditorSession session) {
-        final String fid = session.currentFileId;
-        session.world.execute(() ->
-            openFile(session.playerRef, session.store, session.ref, session.world, fid));
+        return false;
     }
 
     private void scheduleReopenHome(QuestEditorSession session) {
         session.world.execute(() ->
             openHome(session.playerRef, session.store, session.ref, session.world));
+    }
+
+    // ── Active quest switching ────────────────────────────────────────────────
+
+    public void setActiveQuest(QuestEditorSession session, int idx) {
+        FileDraft fd = session.getCurrentFile();
+        if (fd == null || idx < 0 || idx >= fd.quests.size()) return;
+        fd.activeQuestIdx = idx;
+        QuestRotationManager rm = plugin.getRotationManager();
+        if (rm != null) rm.forceActivate(fd.baseId, idx);
+        openFile(session.playerRef, session.store, session.ref, session.world, fd.baseId);
     }
 
     // ── Save ──────────────────────────────────────────────────────────────────
@@ -338,6 +228,10 @@ public class QuestEditorManager {
                           boolean weekly = Boolean.TRUE.equals(rotMap.get("weekly"));
 
                           FileDraft fd = new FileDraft(baseId, npcName, weekly);
+
+                          // Load active variant index from rotation state
+                          QuestRotationManager rm = plugin.getRotationManager();
+                          if (rm != null) fd.activeQuestIdx = rm.getActiveIndex(baseId);
 
                           List<Map<String, Object>> rawQuests =
                               (List<Map<String, Object>>) root.get("quests");

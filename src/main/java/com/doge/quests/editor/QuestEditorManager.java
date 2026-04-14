@@ -696,13 +696,13 @@ public class QuestEditorManager {
                                     Map.of("anchor-height", "42", "layout-mode", "left",
                                            "margin-bottom", "4"),
                                     List.of(
-                                        new ContainerConfig(null, null, Map.of("flex-weight", "1"), List.of(
+                                        new ContainerConfig(null, null, Map.of("flex-weight", "1", "layout-mode", "top"), List.of(
                                             new TextConfig(null, "{f.npc_name}  §7({f.file_id})",
                                                 Map.of("font-size", "19")),
                                             new TextConfig(null, "{f.rotation} · {f.q_count}",
                                                 Map.of("font-size", "16", "color", "#888888"))
                                         )),
-                                        new ButtonConfig("edit-btn", "Edit", null, null, false,
+                                        new ButtonConfig("edit-btn-{f.file_id}", "Edit", null, null, false,
                                             Map.of("anchor-width", "80"),
                                             List.of(new ButtonConfig.CommandAction("/dq editor file {f.file_id}")))
                                     )
@@ -774,17 +774,17 @@ public class QuestEditorManager {
                                     Map.of("anchor-height", "38", "layout-mode", "left",
                                            "margin-bottom", "3"),
                                     List.of(
-                                        new ContainerConfig(null, null, Map.of("flex-weight", "1"), List.of(
+                                        new ContainerConfig(null, null, Map.of("flex-weight", "1", "layout-mode", "top"), List.of(
                                             new TextConfig(null, "{qr.name}",
                                                 Map.of("font-size", "18", "color", "{qr.color}")),
                                             new TextConfig(null, "{qr.type}",
                                                 Map.of("font-size", "15", "color", "#888888"))
                                         )),
-                                        new ButtonConfig("edit-quest", "Edit", null, null, false,
+                                        new ButtonConfig("edit-quest-{qr.idx}", "Edit", null, null, false,
                                             Map.of("anchor-width", "65", "margin-right", "4"),
                                             List.of(new ButtonConfig.CommandAction(
                                                 "/dq editor quest {file_id} {qr.idx}"))),
-                                        new ButtonConfig("del-quest", "✕", null, null, false,
+                                        new ButtonConfig("del-quest-{qr.idx}", "✕", null, null, false,
                                             Map.of("anchor-width", "36"),
                                             List.of(new ButtonConfig.CommandAction(
                                                 "/dq editor removequest {qr.idx}")))
@@ -856,7 +856,7 @@ public class QuestEditorManager {
                                         new TextConfig(null, "{obj.desc}",
                                             Map.of("font-size", "17", "flex-weight", "1",
                                                    "color", "#CCFFCC")),
-                                        new ButtonConfig("del-obj", "✕", null, null, false,
+                                        new ButtonConfig("del-obj-{obj.idx}", "✕", null, null, false,
                                             Map.of("anchor-width", "36"),
                                             List.of(new ButtonConfig.CommandAction(
                                                 "/dq editor removeobj {obj.idx}")))
@@ -883,7 +883,7 @@ public class QuestEditorManager {
                                         new TextConfig(null, "{rew.desc}",
                                             Map.of("font-size", "17", "flex-weight", "1",
                                                    "color", "#AAFFFF")),
-                                        new ButtonConfig("del-rew", "✕", null, null, false,
+                                        new ButtonConfig("del-rew-{rew.idx}", "✕", null, null, false,
                                             Map.of("anchor-width", "36"),
                                             List.of(new ButtonConfig.CommandAction(
                                                 "/dq editor removereward {rew.idx}")))
@@ -979,7 +979,7 @@ public class QuestEditorManager {
                                             List.of(new TextConfig(null, "[{t.category}]",
                                                 Map.of("font-size", "14", "color", "#888888")))
                                         ),
-                                        new ButtonConfig("target-btn", "{t.display}", null, null, false,
+                                        new ButtonConfig("target-btn-{t.id}", "{t.display}", null, null, false,
                                             Map.of("flex-weight", "1"),
                                             List.of(new ButtonConfig.CommandAction(
                                                 "/dq editor settarget {t.id}")))

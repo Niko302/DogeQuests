@@ -1,5 +1,6 @@
 package com.doge.quests.command;
 
+import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
@@ -33,16 +34,18 @@ public class QuestCommand extends AbstractPlayerCommand {
     private final QuestAcceptStore acceptStore;
     private final QuestGuiManager guiManager;
     private final QuestRotationManager rotationManager;
+    private final QuestEditorManager editorManager;
 
     public QuestCommand(List<Quest> quests, ProgressTracker progressTracker,
                         QuestAcceptStore acceptStore, QuestGuiManager guiManager,
-                        QuestRotationManager rotationManager) {
+                        QuestRotationManager rotationManager, QuestEditorManager editorManager) {
         super("quest", "View your active quests");
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.guiManager = guiManager;
         this.rotationManager = rotationManager;
+        this.editorManager = editorManager;
         this.addAliases("quests");
         this.setAllowsExtraArguments(true);
         this.requirePermission("dogequests.open");
@@ -55,15 +58,30 @@ public class QuestCommand extends AbstractPlayerCommand {
                            @Nonnull PlayerRef playerRef,
                            @Nonnull World world) {
 
-        // Parse optional tab argument: /quest [leaderboard]
+        // Parse optional tab argument: /quest [leaderboard | create]
         String input = context.getInputString().trim();
         String[] args = input.split("\\s+");
         String activeTab = "quests";
         if (args.length >= 2) {
-            activeTab = switch (args[1].toLowerCase()) {
-                case "leaderboard", "lb" -> "leaderboard";
-                default                  -> "quests";
-            };
+            switch (args[1].toLowerCase()) {
+                case "leaderboard", "lb" -> activeTab = "leaderboard";
+                case "create", "editor"  -> {
+                    // Open the quest editor for admins
+                    if (editorManager != null && editorManager.isAvailable()) {
+                        com.hypixel.hytale.server.core.entity.entities.Player p =
+                            store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                        if (p != null && p.hasPermission("dogequests.admin")) {
+                            editorManager.getOrCreateSession(playerRef.getUuid())
+                                .updateContext(store, ref, playerRef, world);
+                            editorManager.openHome(playerRef, store, ref, world);
+                            return;
+                        }
+                    }
+                    playerRef.sendMessage(Message.raw("You need dogequests.admin to use the editor.").color(Color.RED));
+                    return;
+                }
+                default -> activeTab = "quests";
+            }
         }
 
         if (guiManager.isAvailable()) {

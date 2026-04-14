@@ -4,6 +4,7 @@ import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
 import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
+import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
@@ -20,6 +21,7 @@ import com.doge.quests.progress.QuestAcceptStore;
 import com.doge.quests.rotation.QuestRotationGroup;
 import com.doge.quests.rotation.QuestRotationManager;
 import com.hypixel.hytale.server.core.Message;
+import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerCraftEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
@@ -47,6 +49,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
     private QuestGuiManager guiManager;
+    private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
     private NpcBindManager npcBindManager;
     private NpcLinkStore npcLinkStore;
@@ -159,15 +162,28 @@ public class DogeQuestsPlugin extends JavaPlugin {
         guiManager = new QuestGuiManager(
             quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards);
 
+        // Quest editor GUI (no-op if DogeGui not installed)
+        editorManager = new QuestEditorManager(this);
+
         // NPC interaction via HyCitizens (no-op if HyCitizens not installed)
         new NpcInteractionHandler(npcBindManager, npcLinkStore, progressTracker, acceptStore,
             guiManager, rotationManager, quests);
 
+        // Chat event: capture editor chat-input mode (field editing, amounts, etc.)
+        this.getEventRegistry().registerGlobal(PlayerChatEvent.class, event -> {
+            if (event.getSender() == null) return;
+            boolean consumed = editorManager.handleChatInput(
+                event.getSender().getUuid(),
+                event.getContent()
+            );
+            if (consumed) event.setCancelled(true);
+        });
+
         // Commands
         this.getCommandRegistry().registerCommand(
-            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this));
+            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this, editorManager));
         this.getCommandRegistry().registerCommand(
-            new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager));
+            new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager, editorManager));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }

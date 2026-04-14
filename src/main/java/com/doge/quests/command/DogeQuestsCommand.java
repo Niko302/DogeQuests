@@ -1,6 +1,9 @@
 package com.doge.quests.command;
 
 import com.doge.quests.DogeQuestsPlugin;
+import com.doge.quests.editor.QuestEditorManager;
+import com.doge.quests.editor.QuestEditorSession;
+import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
@@ -45,11 +48,13 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
     private final NpcBindManager bindManager;
     private final NpcLinkStore linkStore;
     private final DogeQuestsPlugin plugin;
+    private final QuestEditorManager editorManager;
 
     public DogeQuestsCommand(List<Quest> quests, ProgressTracker progressTracker,
                              QuestAcceptStore acceptStore,
                              NpcBindManager bindManager, NpcLinkStore linkStore,
-                             DogeQuestsPlugin plugin) {
+                             DogeQuestsPlugin plugin,
+                             QuestEditorManager editorManager) {
         super("dogequests", "DogeQuests commands");
         this.quests = quests;
         this.progressTracker = progressTracker;
@@ -57,6 +62,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
         this.bindManager = bindManager;
         this.linkStore = linkStore;
         this.plugin = plugin;
+        this.editorManager = editorManager;
         this.setAllowsExtraArguments(true);
         this.addAliases("dq", "bq");
     }
@@ -90,6 +96,9 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             case "links"        -> handleLinks(playerRef, store, ref);
             case "resetplayer"  -> handleResetPlayer(playerRef, store, ref, args);
             case "reload"       -> handleReload(playerRef, store, ref);
+            // ── Quest editor ──────────────────────────────────────────────────
+            case "editor",
+                 "create"       -> handleEditor(playerRef, store, ref, world, args);
             default             -> sendHelp(playerRef);
         }
     }
@@ -274,12 +283,164 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
         plugin.reload(playerRef);
     }
 
+    // ── /dq editor (quest editor GUI) ────────────────────────────────────────
+
+    private void handleEditor(PlayerRef playerRef,
+                              Store<EntityStore> store,
+                              Ref<EntityStore> ref,
+                              World world,
+                              String[] args) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You need dogequests.admin to use the editor.").color(Color.RED));
+            return;
+        }
+
+        if (editorManager == null || !editorManager.isAvailable()) {
+            playerRef.sendMessage(Message.raw("Quest editor requires DogeGui to be installed.").color(Color.RED));
+            return;
+        }
+
+        // Update session context so chat-input handler can reopen GUIs
+        QuestEditorSession session = editorManager.getOrCreateSession(playerRef.getUuid());
+        session.updateContext(store, ref, playerRef, world);
+
+        // args[0] = "dq"/"dogequests", args[1] = "editor"/"create", args[2+] = sub-subcommand
+        String sub = args.length >= 3 ? args[2].toLowerCase() : "";
+
+        switch (sub) {
+            // ── Open screens ─────────────────────────────────────────────────
+            case "" -> editorManager.openHome(playerRef, store, ref, world);
+
+            case "file" -> {
+                if (args.length < 4) { editorManager.openHome(playerRef, store, ref, world); return; }
+                editorManager.openFile(playerRef, store, ref, world, args[3]);
+            }
+
+            case "quest" -> {
+                // /dq editor quest <fileId> <questIdx>   (questIdx = -1 for new)
+                if (args.length < 5) { editorManager.openHome(playerRef, store, ref, world); return; }
+                int idx;
+                try { idx = Integer.parseInt(args[4]); } catch (NumberFormatException e) { idx = -1; }
+                editorManager.openQuest(playerRef, store, ref, world, args[3], idx);
+            }
+
+            // ── New file ──────────────────────────────────────────────────────
+            case "newfile" -> {
+                session.awaitingChatInput = "new_file_id";
+                playerRef.sendMessage(Message.raw(
+                    "Type the new file ID in chat (e.g. blacksmith):").color(new java.awt.Color(0xFFAA00)));
+            }
+
+            // ── Field editing (triggers chat input) ───────────────────────────
+            case "editfield" -> {
+                if (args.length < 4) return;
+                String field = args[3];
+                String prompt = switch (field) {
+                    case "q_name"      -> "Type the new quest name:";
+                    case "q_color"     -> "Type the new hex color (e.g. #FF5500 or FF5500):";
+                    case "q_desc"      -> "Type the new description:";
+                    case "q_part_min"  -> "Type the participation minimum (number):";
+                    case "npc_name"    -> "Type the new NPC name:";
+                    default            -> "Type the new value:";
+                };
+                session.awaitingChatInput = field;
+                playerRef.sendMessage(Message.raw(prompt).color(new java.awt.Color(0xFFAA00)));
+            }
+
+            // ── Add objective flow ────────────────────────────────────────────
+            case "addobj" ->
+                editorManager.openObjActionPicker(playerRef, store, ref, world);
+
+            case "setaction" -> {
+                if (args.length < 4) return;
+                QuestAction action;
+                try { action = QuestAction.fromString(args[3]); }
+                catch (Exception e) {
+                    playerRef.sendMessage(Message.raw("Unknown action: " + args[3]).color(Color.RED));
+                    return;
+                }
+                if (session.pendingObjective == null) session.pendingObjective = new com.doge.quests.editor.ObjectiveDraft();
+                session.pendingObjective.action = action;
+                editorManager.openTargetPicker(playerRef, store, ref, world, action, 0);
+            }
+
+            case "settarget" -> {
+                if (args.length < 4) return;
+                String target = args[3];
+                if (session.pendingObjective == null) session.pendingObjective = new com.doge.quests.editor.ObjectiveDraft();
+                session.pendingObjective.target = target;
+                session.awaitingChatInput = "obj_amount";
+                playerRef.sendMessage(Message.raw(
+                    "Selected: " + target + "  —  type the amount in chat (e.g. 30):")
+                    .color(new java.awt.Color(0xFFAA00)));
+            }
+
+            // ── Remove objective/reward ───────────────────────────────────────
+            case "removeobj" -> {
+                if (args.length < 4) return;
+                try {
+                    int idx = Integer.parseInt(args[3]);
+                    com.doge.quests.editor.QuestDraft q = session.getCurrentQuest();
+                    if (q != null && idx >= 0 && idx < q.objectives.size()) {
+                        q.objectives.remove(idx);
+                    }
+                } catch (NumberFormatException ignored) {}
+                editorManager.refreshQuestGui(session);
+            }
+
+            case "removereward" -> {
+                if (args.length < 4) return;
+                try {
+                    int idx = Integer.parseInt(args[3]);
+                    com.doge.quests.editor.QuestDraft q = session.getCurrentQuest();
+                    if (q != null && idx >= 0 && idx < q.rewards.size()) {
+                        q.rewards.remove(idx);
+                    }
+                } catch (NumberFormatException ignored) {}
+                editorManager.refreshQuestGui(session);
+            }
+
+            case "removequest" -> {
+                if (args.length < 4) return;
+                try {
+                    int idx = Integer.parseInt(args[3]);
+                    com.doge.quests.editor.FileDraft fd = session.getCurrentFile();
+                    if (fd != null && idx >= 0 && idx < fd.quests.size()) {
+                        fd.quests.remove(idx);
+                        // If current quest index is now invalid, reset it
+                        if (session.currentQuestIdx >= fd.quests.size()) {
+                            session.currentQuestIdx = -1;
+                        }
+                        playerRef.sendMessage(Message.raw("Quest variant removed.").color(Color.GREEN));
+                    }
+                } catch (NumberFormatException ignored) {}
+                editorManager.openFile(playerRef, store, ref, world, session.currentFileId);
+            }
+
+            // ── Add reward (chat flow) ────────────────────────────────────────
+            case "addreward" -> {
+                session.pendingReward = null;
+                session.awaitingChatInput = "reward_cmd";
+                playerRef.sendMessage(Message.raw(
+                    "Type the reward command in chat (use %player% for player name, e.g.  eco give 500 %player%):")
+                    .color(new java.awt.Color(0xFFAA00)));
+            }
+
+            // ── Save current file ─────────────────────────────────────────────
+            case "savefile" -> editorManager.saveCurrentFile(session);
+
+            default -> editorManager.openHome(playerRef, store, ref, world);
+        }
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private void sendHelp(PlayerRef playerRef) {
         playerRef.sendMessage(Message.raw(
             "=== DogeQuests ===\n" +
             "  /dq progress                        — show your quest progress\n" +
+            "  /dq editor                          — open quest editor GUI [admin]\n" +
             "  /dq link <questId>                  — link an NPC to a quest [admin]\n" +
             "  /dq unlink <questId>                — remove NPC links for a quest [admin]\n" +
             "  /dq links                           — list all NPC links [admin]\n" +

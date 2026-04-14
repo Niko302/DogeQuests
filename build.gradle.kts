@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.doge"
-version = "1.9.7"
+version = "2.0.0"
 val javaVersion = 25
 
 repositories {

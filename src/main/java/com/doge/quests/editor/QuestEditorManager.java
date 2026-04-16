@@ -36,14 +36,18 @@ public class QuestEditorManager {
 
     private final DogeQuestsPlugin plugin;
     private final Path questsDir;
-    private final QuestWriter writer;
+    private final Path challengesDir;
+    private final QuestWriter     writer;
+    private final ChallengeWriter challengeWriter;
 
     private final Map<UUID, QuestEditorSession> sessions = new ConcurrentHashMap<>();
 
     public QuestEditorManager(DogeQuestsPlugin plugin) {
-        this.plugin    = plugin;
-        this.questsDir = plugin.getDataDirectory().resolve("quests");
-        this.writer    = new QuestWriter(plugin.getDataDirectory());
+        this.plugin          = plugin;
+        this.questsDir       = plugin.getDataDirectory().resolve("quests");
+        this.challengesDir   = plugin.getDataDirectory().resolve("challenges");
+        this.writer          = new QuestWriter(plugin.getDataDirectory());
+        this.challengeWriter = new ChallengeWriter(plugin.getDataDirectory());
     }
 
     public boolean isAvailable() { return true; }
@@ -119,6 +123,100 @@ public class QuestEditorManager {
         Player player = store.getComponent(ref, Player.getComponentType());
         player.getPageManager().openCustomPage(ref, store,
             new QuestEditorQuestGui(playerRef, this));
+    }
+
+    // ── Open: challenges home (list of categories) ────────────────────────────
+
+    public void openChallengesHome(PlayerRef playerRef, Store<EntityStore> store,
+                                   Ref<EntityStore> ref, World world) {
+        QuestEditorSession session = getOrCreateSession(playerRef.getUuid());
+        session.updateContext(store, ref, playerRef, world);
+        session.screen = QuestEditorSession.Screen.CHALLENGES_HOME;
+        session.editingChallenge = false;
+        session.awaitingChatInput = null;
+        session.categoryDrafts = loadCategoryDrafts();
+
+        Player player = store.getComponent(ref, Player.getComponentType());
+        player.getPageManager().openCustomPage(ref, store,
+            new QuestEditorChallengesHomeGui(playerRef, this));
+    }
+
+    // ── Open: category editor ─────────────────────────────────────────────────
+
+    public void openCategory(PlayerRef playerRef, Store<EntityStore> store,
+                             Ref<EntityStore> ref, World world, String categoryId) {
+        QuestEditorSession session = getOrCreateSession(playerRef.getUuid());
+        session.updateContext(store, ref, playerRef, world);
+        session.screen = QuestEditorSession.Screen.CATEGORY;
+        session.editingChallenge = false;
+        session.currentCategoryId = categoryId;
+        session.awaitingChatInput = null;
+
+        if (session.getCurrentCategory() == null) {
+            playerRef.sendMessage(Message.raw("Category not found: " + categoryId).color(java.awt.Color.RED));
+            return;
+        }
+
+        Player player = store.getComponent(ref, Player.getComponentType());
+        player.getPageManager().openCustomPage(ref, store,
+            new QuestEditorCategoryGui(playerRef, this));
+    }
+
+    // ── Open: challenge editor ────────────────────────────────────────────────
+
+    public void openChallenge(PlayerRef playerRef, Store<EntityStore> store,
+                              Ref<EntityStore> ref, World world,
+                              String categoryId, int challengeIdx) {
+        QuestEditorSession session = getOrCreateSession(playerRef.getUuid());
+        session.updateContext(store, ref, playerRef, world);
+        session.screen = QuestEditorSession.Screen.CHALLENGE;
+        session.editingChallenge = true;
+        session.currentCategoryId = categoryId;
+        session.currentChallengeIdx = challengeIdx;
+        session.awaitingChatInput = null;
+
+        CategoryDraft cat = session.getCurrentCategory();
+        if (cat == null) {
+            playerRef.sendMessage(Message.raw("Category not found: " + categoryId).color(java.awt.Color.RED));
+            return;
+        }
+
+        if (challengeIdx < 0 || challengeIdx >= cat.challenges.size()) {
+            cat.challenges.add(new ChallengeDraft());
+            session.currentChallengeIdx = cat.challenges.size() - 1;
+        }
+
+        Player player = store.getComponent(ref, Player.getComponentType());
+        player.getPageManager().openCustomPage(ref, store,
+            new QuestEditorChallengeGui(playerRef, this));
+    }
+
+    /** Reopen the challenge editor with current session state. */
+    public void refreshChallengeGui(QuestEditorSession session) {
+        Player player = session.store.getComponent(session.ref, Player.getComponentType());
+        player.getPageManager().openCustomPage(session.ref, session.store,
+            new QuestEditorChallengeGui(session.playerRef, this));
+    }
+
+    // ── Save challenge category ───────────────────────────────────────────────
+
+    public void saveCurrentCategory(QuestEditorSession session) {
+        CategoryDraft cat = session.getCurrentCategory();
+        if (cat == null) {
+            session.playerRef.sendMessage(Message.raw("No category selected.").color(java.awt.Color.RED));
+            return;
+        }
+        try {
+            challengeWriter.write(cat);
+            session.playerRef.sendMessage(
+                Message.raw("Saved " + cat.categoryId + ".yml  —  reloading…").color(java.awt.Color.GREEN));
+            plugin.reload(session.playerRef);
+            session.world.execute(() ->
+                openChallengesHome(session.playerRef, session.store, session.ref, session.world));
+        } catch (IOException e) {
+            session.playerRef.sendMessage(
+                Message.raw("Failed to save: " + e.getMessage()).color(java.awt.Color.RED));
+        }
     }
 
     /** Reopen the quest editor with current session state. */
@@ -206,6 +304,83 @@ public class QuestEditorManager {
             session.playerRef.sendMessage(
                 Message.raw("Failed to save: " + e.getMessage()).color(Color.RED));
         }
+    }
+
+    // ── Load CategoryDrafts from disk ────────────────────────────────────────
+
+    @SuppressWarnings("unchecked")
+    private List<CategoryDraft> loadCategoryDrafts() {
+        List<CategoryDraft> drafts = new ArrayList<>();
+        if (!Files.exists(challengesDir)) return drafts;
+
+        try (Stream<Path> stream = Files.list(challengesDir)) {
+            stream.filter(p -> p.getFileName().toString().endsWith(".yml"))
+                  .sorted()
+                  .forEach(path -> {
+                      try (InputStream in = Files.newInputStream(path)) {
+                          Map<String, Object> root = new Yaml().load(in);
+                          if (root == null || !root.containsKey("category")) return;
+
+                          Map<String, Object> catMap = (Map<String, Object>) root.get("category");
+                          String catId   = (String) catMap.get("id");
+                          String catName = (String) catMap.getOrDefault("name", catId);
+                          if (catId == null) return;
+
+                          CategoryDraft cat = new CategoryDraft(catId, catName);
+
+                          List<Map<String, Object>> rawChallenges =
+                              (List<Map<String, Object>>) root.get("challenges");
+                          if (rawChallenges != null) {
+                              for (Map<String, Object> cm : rawChallenges) {
+                                  cat.challenges.add(parseChallengeDraft(cm));
+                              }
+                          }
+                          drafts.add(cat);
+                      } catch (Exception e) {
+                          plugin.getLogger().at(Level.WARNING).log(
+                              "QuestEditor: failed to load " + path.getFileName() + ": " + e.getMessage());
+                      }
+                  });
+        } catch (IOException e) {
+            plugin.getLogger().at(Level.WARNING).log(
+                "QuestEditor: failed to list challenge files: " + e.getMessage());
+        }
+
+        return drafts;
+    }
+
+    @SuppressWarnings("unchecked")
+    private ChallengeDraft parseChallengeDraft(Map<String, Object> m) {
+        ChallengeDraft ch = new ChallengeDraft();
+        ch.localId      = str(m, "id",          "new_challenge");
+        ch.name         = str(m, "name",         "Challenge");
+        ch.nameColor    = str(m, "name-color",   "#FFAA00");
+        ch.description  = str(m, "description",  "");
+
+        List<Map<String, Object>> rawObjs = (List<Map<String, Object>>) m.get("objectives");
+        if (rawObjs != null) {
+            for (Map<String, Object> o : rawObjs) {
+                ObjectiveDraft obj = new ObjectiveDraft();
+                try { obj.action = com.doge.quests.model.QuestAction.fromString(str(o, "action", "BREAK")); }
+                catch (Exception ignored) {}
+                obj.target = str(o, "target", "");
+                Object amt = o.get("amount");
+                if (amt instanceof Number n) obj.amount = n.intValue();
+                ch.objectives.add(obj);
+            }
+        }
+
+        List<?> rawRews = (List<?>) m.get("rewards");
+        if (rawRews != null) {
+            for (Object r : rawRews) {
+                if (r instanceof Map<?, ?> rMap) {
+                    String cmd = (String) rMap.get("command");
+                    String dis = (String) rMap.get("display");
+                    if (cmd != null) ch.rewards.add(new RewardDraft(cmd, dis != null ? dis : cmd));
+                }
+            }
+        }
+        return ch;
     }
 
     // ── Load FileDrafts from disk ─────────────────────────────────────────────

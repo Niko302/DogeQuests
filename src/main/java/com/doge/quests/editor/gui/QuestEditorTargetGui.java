@@ -171,16 +171,23 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                 session.pendingObjective.target = targetId;
                 session.pendingObjective.amount = amount;
 
-                QuestDraft q = session.getCurrentQuest();
-                if (q != null) {
-                    q.objectives.add(session.pendingObjective);
-                    playerRef.sendMessage(Message.raw(
-                        "Objective added: " + session.pendingObjective.action.name()
-                        + " " + targetId + " x" + amount).color(Color.GREEN));
+                playerRef.sendMessage(Message.raw(
+                    "Objective added: " + session.pendingObjective.action.name()
+                    + " " + targetId + " x" + amount).color(Color.GREEN));
+
+                if (session.editingChallenge) {
+                    com.doge.quests.editor.ChallengeDraft ch = session.getCurrentChallenge();
+                    if (ch != null) ch.objectives.add(session.pendingObjective);
+                    session.pendingObjective = null;
+                    manager.openChallenge(playerRef, store, ref, session.world,
+                        session.currentCategoryId, session.currentChallengeIdx);
+                } else {
+                    QuestDraft q = session.getCurrentQuest();
+                    if (q != null) q.objectives.add(session.pendingObjective);
+                    session.pendingObjective = null;
+                    manager.openQuest(playerRef, store, ref, session.world,
+                        session.currentFileId, session.currentQuestIdx);
                 }
-                session.pendingObjective = null;
-                manager.openQuest(playerRef, store, ref, session.world,
-                    session.currentFileId, session.currentQuestIdx);
             }
             case "Prev" ->
                 manager.openTargetPicker(playerRef, store, ref, session.world, action,

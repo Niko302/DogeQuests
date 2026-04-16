@@ -1,5 +1,9 @@
 package com.doge.quests;
 
+import com.doge.quests.challenge.ChallengeCategory;
+import com.doge.quests.challenge.ChallengeConfigLoader;
+import com.doge.quests.challenge.ChallengeDispatcher;
+import com.doge.quests.challenge.ChallengeProgressStore;
 import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
 import com.doge.quests.config.QuestConfigLoader;
@@ -49,6 +53,10 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private QuestGuiManager guiManager;
     private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
+    private ChallengeDispatcher challengeDispatcher;
+    private ChallengeProgressStore challengeProgressStore;
+    private ChallengeConfigLoader challengeConfigLoader;
+    private List<ChallengeCategory> challengeCategories;
     private NpcBindManager npcBindManager;
     private NpcLinkStore npcLinkStore;
     private QuestRotationManager rotationManager;
@@ -124,6 +132,15 @@ public class DogeQuestsPlugin extends JavaPlugin {
         dispatcher = new ActionDispatcher(quests, progressTracker, acceptStore);
         rotationManager.setDispatcher(dispatcher);
 
+        // ── Challenge definitions & progress ──────────────────────────────────
+        challengeConfigLoader = new ChallengeConfigLoader(this.getDataDirectory());
+        challengeCategories   = new CopyOnWriteArrayList<>(challengeConfigLoader.loadCategories());
+
+        challengeProgressStore = new ChallengeProgressStore(this.getDataDirectory());
+        challengeProgressStore.load();
+
+        challengeDispatcher = new ChallengeDispatcher(challengeCategories, challengeProgressStore);
+
         // ── Leaderboard manager ───────────────────────────────────────────────
         leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
     }
@@ -131,9 +148,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
     @Override
     protected void start() {
         // Block and kill action listeners
-        this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher));
-        this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher));
-        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher));
+        this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher, challengeDispatcher));
+        this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher));
+        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher));
 
         // Record player names on connect (needed for leaderboard display)
         this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,
@@ -151,11 +168,13 @@ public class DogeQuestsPlugin extends JavaPlugin {
         autoSaveScheduler.scheduleWithFixedDelay(() -> {
             progressTracker.save();
             acceptStore.save();
+            challengeProgressStore.save();
         }, 5, 5, TimeUnit.MINUTES);
 
         // GUI integration (no-op if DogeGui not installed)
         guiManager = new QuestGuiManager(
-            quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards);
+            quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards,
+            challengeCategories, challengeProgressStore);
 
         // Quest editor GUI (no-op if DogeGui not installed)
         editorManager = new QuestEditorManager(this);
@@ -191,6 +210,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         progressTracker.save();
         acceptStore.save();
         npcLinkStore.save();
+        if (challengeProgressStore != null) challengeProgressStore.save();
         this.getLogger().at(Level.INFO).log("DogeQuests: Progress saved. Shutting down.");
     }
 
@@ -213,6 +233,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         if (leaderboardManager != null) leaderboardManager.shutdown();
         progressTracker.save();
         acceptStore.save();
+        if (challengeProgressStore != null) challengeProgressStore.save();
 
         // Reload config
         dailyHours  = 24;
@@ -259,11 +280,18 @@ public class DogeQuestsPlugin extends JavaPlugin {
         autoSaveScheduler.scheduleWithFixedDelay(() -> {
             progressTracker.save();
             acceptStore.save();
+            challengeProgressStore.save();
         }, 5, 5, TimeUnit.MINUTES);
 
-        // Update GUI manager's rotation reference
+        // Reload challenge categories and rebuild dispatcher index
+        challengeCategories.clear();
+        challengeCategories.addAll(challengeConfigLoader.loadCategories());
+        if (challengeDispatcher != null) challengeDispatcher.rebuild(challengeCategories);
+
+        // Update GUI manager references
         if (guiManager != null) {
             guiManager.setRotationManager(rotationManager);
+            guiManager.setChallengeCategories(challengeCategories);
         }
 
         this.getLogger().at(Level.INFO).log("DogeQuests: Reload complete — "

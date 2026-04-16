@@ -49,8 +49,13 @@ public class QuestEditorObjActionGui extends InteractiveCustomUIPage<QuestEditor
         QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
 
         if (data.button.equals("Back")) {
-            manager.openQuest(playerRef, store, ref, session.world,
-                session.currentFileId, session.currentQuestIdx);
+            if (session.editingChallenge) {
+                manager.openChallenge(playerRef, store, ref, session.world,
+                    session.currentCategoryId, session.currentChallengeIdx);
+            } else {
+                manager.openQuest(playerRef, store, ref, session.world,
+                    session.currentFileId, session.currentQuestIdx);
+            }
             return;
         }
 

@@ -1,5 +1,6 @@
 package com.doge.quests.listener;
 
+import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.CommandBuffer;
@@ -25,10 +26,12 @@ import javax.annotation.Nonnull;
  */
 public class KillListener extends RefChangeSystem<EntityStore, DeathComponent> {
 
-    private final ActionDispatcher dispatcher;
+    private final ActionDispatcher    dispatcher;
+    private final ChallengeDispatcher challengeDispatcher;
 
-    public KillListener(ActionDispatcher dispatcher) {
-        this.dispatcher = dispatcher;
+    public KillListener(ActionDispatcher dispatcher, ChallengeDispatcher challengeDispatcher) {
+        this.dispatcher          = dispatcher;
+        this.challengeDispatcher = challengeDispatcher;
     }
 
     @Nonnull
@@ -73,6 +76,7 @@ public class KillListener extends RefChangeSystem<EntityStore, DeathComponent> {
         if (killer == null || killerPlayerRef == null) return;
 
         dispatcher.dispatch(killerPlayerRef.getUuid(), QuestAction.KILL, mobId);
+        challengeDispatcher.dispatch(killerPlayerRef.getUuid(), QuestAction.KILL, mobId);
     }
 
     @Override

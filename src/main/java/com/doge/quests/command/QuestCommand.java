@@ -80,6 +80,19 @@ public class QuestCommand extends AbstractPlayerCommand {
                     playerRef.sendMessage(Message.raw("You need dogequests.admin to use the editor.").color(Color.RED));
                     return;
                 }
+                case "challenges" -> {
+                    if (guiManager.isAvailable()) {
+                        String catId = args.length >= 3 ? args[2] : null;
+                        guiManager.openChallengesGui(playerRef, store, catId);
+                    }
+                    return;
+                }
+                case "claimchallenge" -> {
+                    if (args.length >= 3 && guiManager.isAvailable()) {
+                        guiManager.claimChallenge(playerRef, store, args[2]);
+                    }
+                    return;
+                }
                 default -> activeTab = "quests";
             }
         }

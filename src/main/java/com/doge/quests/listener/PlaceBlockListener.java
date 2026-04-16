@@ -1,6 +1,7 @@
 package com.doge.quests.listener;
 
 import com.doge.quests.antiabuse.PlacedBlockTracker;
+import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -18,11 +19,13 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  */
 public class PlaceBlockListener extends EntityEventSystem<EntityStore, PlaceBlockEvent> {
 
-    private final ActionDispatcher dispatcher;
+    private final ActionDispatcher    dispatcher;
+    private final ChallengeDispatcher challengeDispatcher;
 
-    public PlaceBlockListener(ActionDispatcher dispatcher) {
+    public PlaceBlockListener(ActionDispatcher dispatcher, ChallengeDispatcher challengeDispatcher) {
         super(PlaceBlockEvent.class);
-        this.dispatcher = dispatcher;
+        this.dispatcher          = dispatcher;
+        this.challengeDispatcher = challengeDispatcher;
     }
 
     @Override
@@ -50,5 +53,6 @@ public class PlaceBlockListener extends EntityEventSystem<EntityStore, PlaceBloc
         }
 
         dispatcher.dispatch(playerRef.getUuid(), QuestAction.PLACE, itemId);
+        challengeDispatcher.dispatch(playerRef.getUuid(), QuestAction.PLACE, itemId);
     }
 }

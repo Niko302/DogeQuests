@@ -1,0 +1,83 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 640, Height: 560);
+
+    #Title {
+      $C.@Title { @Text = "Edit Challenge Category"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      // Category Name row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 38, Bottom: 4);
+
+        Label {
+          Text: "Category Name:";
+          Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
+          Anchor: (Width: 140, Vertical: 0);
+        }
+        $C.@TextField #CategoryNameField {
+          FlexWeight: 1;
+          Anchor: (Height: 30);
+          Style: (FontSize: 14, TextColor: #ffffff);
+          PlaceholderText: "e.g. Mining, Woodcutting…";
+        }
+      }
+
+      Label {
+        Text: "Challenges:";
+        Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true);
+        Anchor: (Bottom: 4);
+      }
+
+      Group #ChallengeList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4);
+
+        Group #ChallengeCards {
+          LayoutMode: Top;
+        }
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 44, Top: 10);
+
+        TextButton #AddChallengeButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "+ Add Challenge";
+          Style: @Btn;
+        }
+        TextButton #SaveButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Save & Reload";
+          Style: @Btn;
+        }
+        TextButton #BackButton {
+          Anchor: (Width: 80, Height: 36);
+          Padding: (Horizontal: 8);
+          Text: "Back";
+          Style: @Btn;
+        }
+      }
+    }
+  }
+}

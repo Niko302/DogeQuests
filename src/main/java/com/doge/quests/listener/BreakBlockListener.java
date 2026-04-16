@@ -1,6 +1,7 @@
 package com.doge.quests.listener;
 
 import com.doge.quests.antiabuse.PlacedBlockTracker;
+import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.ArchetypeChunk;
@@ -18,11 +19,13 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
  */
 public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBlockEvent> {
 
-    private final ActionDispatcher dispatcher;
+    private final ActionDispatcher     dispatcher;
+    private final ChallengeDispatcher  challengeDispatcher;
 
-    public BreakBlockListener(ActionDispatcher dispatcher) {
+    public BreakBlockListener(ActionDispatcher dispatcher, ChallengeDispatcher challengeDispatcher) {
         super(BreakBlockEvent.class);
-        this.dispatcher = dispatcher;
+        this.dispatcher          = dispatcher;
+        this.challengeDispatcher = challengeDispatcher;
     }
 
     @Override
@@ -48,8 +51,10 @@ public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBloc
             int x = target.getX(), y = target.getY(), z = target.getZ();
             PlacedBlockTracker.getInstance().removeBlock(x, y, z);
             dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId, x, y, z);
+            challengeDispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);
         } else {
             dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);
+            challengeDispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);
         }
     }
 }

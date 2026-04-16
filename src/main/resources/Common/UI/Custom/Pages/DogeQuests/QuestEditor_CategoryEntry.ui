@@ -1,0 +1,45 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Background: $C.@InputBoxBackground;
+  Anchor: (Bottom: 3, Height: 46);
+  Padding: (Left: 12, Right: 8, Top: 4, Bottom: 4);
+
+  Group {
+    FlexWeight: 1;
+    LayoutMode: Top;
+
+    Label #ChallengeName {
+      Text: "Challenge";
+      Style: (FontSize: 15, TextColor: #ffaa00, RenderBold: true);
+      Anchor: (Bottom: 1);
+    }
+
+    Label #ChallengeDesc {
+      Text: "No description";
+      Style: (FontSize: 13, TextColor: #888888);
+    }
+  }
+
+  TextButton #EditChallengeButton {
+    Anchor: (Width: 55, Height: 30, Right: 4);
+    Padding: (Horizontal: 6);
+    Text: "Edit";
+    Style: @Btn;
+  }
+
+  TextButton #DeleteChallengeButton {
+    Anchor: (Width: 30, Height: 30);
+    Padding: (Horizontal: 4);
+    Text: "X";
+    Style: @Btn;
+  }
+}

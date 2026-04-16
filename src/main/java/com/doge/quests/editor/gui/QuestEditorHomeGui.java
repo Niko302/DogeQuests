@@ -58,6 +58,8 @@ public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeG
         // Capture field value at the moment the button is clicked — @ prefix reads live field value
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CreateButton",
             EventData.of("Button", "Create").append("@NewFileId", "#NewFileIdField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#ChallengesButton",
+            EventData.of("Button", "Challenges"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
             EventData.of("Button", "Close"), false);
     }
@@ -97,6 +99,8 @@ public class QuestEditorHomeGui extends InteractiveCustomUIPage<QuestEditorHomeG
                     "Created new file: " + baseId + ".yml  — edit it below.").color(Color.GREEN));
                 manager.openFile(playerRef, store, ref, session.world, baseId);
             }
+            case "Challenges" ->
+                manager.openChallengesHome(playerRef, store, ref, session.world);
             case "Close" -> { /* page dismisses automatically */ }
         }
     }

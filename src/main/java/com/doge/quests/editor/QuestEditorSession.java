@@ -13,35 +13,42 @@ import java.util.List;
  */
 public class QuestEditorSession {
 
-    public enum Screen { HOME, FILE, QUEST, OBJ_ACTION, OBJ_TARGET }
+    public enum Screen { HOME, FILE, QUEST, OBJ_ACTION, OBJ_TARGET, CHALLENGES_HOME, CATEGORY, CHALLENGE }
 
     // ── Navigation state ─────────────────────────────────────────────────────
 
-    public Screen screen       = Screen.HOME;
+    public Screen screen         = Screen.HOME;
     public String currentFileId;
-    public int    currentQuestIdx = -1;   // -1 = new quest
+    public int    currentQuestIdx = -1;
 
-    // ── All files loaded from disk (refreshed when home is opened) ───────────
+    // ── Challenge navigation state ────────────────────────────────────────────
 
-    public List<FileDraft> fileDrafts;
+    /** Whether the active editing context is a challenge (vs a rotation quest). */
+    public boolean editingChallenge = false;
+    public String  currentCategoryId;
+    public int     currentChallengeIdx = -1;
+
+    // ── All files / categories loaded from disk ────────────────────────────────
+
+    public List<FileDraft>     fileDrafts;
+    public List<CategoryDraft> categoryDrafts;
 
     // ── Pending objective being built ─────────────────────────────────────────
 
     public ObjectiveDraft pendingObjective;
-    public int            targetPage = 0;    // pagination in target picker
-    public String         targetSearch = ""; // search filter in target picker
+    public int            targetPage    = 0;
+    public String         targetSearch  = "";
 
     // ── Pending reward being built ────────────────────────────────────────────
 
     public RewardDraft pendingReward;
-    public boolean     awaitingRewardDisplay = false;  // second step of reward flow
+    public boolean     awaitingRewardDisplay = false;
 
     // ── Chat-input capture ────────────────────────────────────────────────────
 
-    /** Which field we're waiting for input on, or {@code null} if not waiting. */
     public String awaitingChatInput;
 
-    // ── GUI context stored for reopening after chat input ─────────────────────
+    // ── GUI context stored for reopening ──────────────────────────────────────
 
     public Store<EntityStore> store;
     public Ref<EntityStore>   ref;
@@ -65,7 +72,21 @@ public class QuestEditorSession {
         return file.quests.get(currentQuestIdx);
     }
 
-    /** Update the stored GUI context (called on every command entry). */
+    public CategoryDraft getCurrentCategory() {
+        if (currentCategoryId == null || categoryDrafts == null) return null;
+        for (CategoryDraft c : categoryDrafts) {
+            if (c.categoryId.equals(currentCategoryId)) return c;
+        }
+        return null;
+    }
+
+    public ChallengeDraft getCurrentChallenge() {
+        CategoryDraft cat = getCurrentCategory();
+        if (cat == null) return null;
+        if (currentChallengeIdx < 0 || currentChallengeIdx >= cat.challenges.size()) return null;
+        return cat.challenges.get(currentChallengeIdx);
+    }
+
     public void updateContext(Store<EntityStore> store, Ref<EntityStore> ref,
                               PlayerRef playerRef, World world) {
         this.store     = store;

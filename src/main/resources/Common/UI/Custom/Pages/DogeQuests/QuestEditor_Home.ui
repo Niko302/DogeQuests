@@ -54,6 +54,13 @@ $C.@PageOverlay {
           Style: @Btn;
         }
 
+        TextButton #ChallengesButton {
+          Anchor: (Width: 110, Height: 36, Right: 6);
+          Padding: (Horizontal: 8);
+          Text: "Challenges →";
+          Style: @Btn;
+        }
+
         TextButton #CloseButton {
           Anchor: (Width: 70, Height: 36);
           Padding: (Horizontal: 8);

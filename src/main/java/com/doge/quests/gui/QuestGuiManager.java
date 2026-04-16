@@ -1,5 +1,8 @@
 package com.doge.quests.gui;
 
+import com.doge.quests.challenge.Challenge;
+import com.doge.quests.challenge.ChallengeCategory;
+import com.doge.quests.challenge.ChallengeProgressStore;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestReward;
@@ -40,14 +43,21 @@ public class QuestGuiManager {
     private final List<QuestReward> monthlyTopRewards;
     private final boolean available;
 
+    private List<ChallengeCategory> challengeCategories;
+    private ChallengeProgressStore  challengeProgressStore;
+
     public QuestGuiManager(List<Quest> quests, ProgressTracker progressTracker,
                            QuestAcceptStore acceptStore, QuestRotationManager rotationManager,
-                           List<QuestReward> monthlyTopRewards) {
+                           List<QuestReward> monthlyTopRewards,
+                           List<ChallengeCategory> challengeCategories,
+                           ChallengeProgressStore challengeProgressStore) {
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.rotationManager = rotationManager;
         this.monthlyTopRewards = monthlyTopRewards;
+        this.challengeCategories = challengeCategories;
+        this.challengeProgressStore = challengeProgressStore;
         this.available = DogeGuiAPI.isAvailable();
 
         if (available) {
@@ -535,12 +545,16 @@ public class QuestGuiManager {
                         Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
                             new ButtonConfig("tab-quests", "» Active Quests", null, null, false,
-                                Map.of("flex-weight", "3", "margin-right", "5"),
+                                Map.of("flex-weight", "2", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest"))
                             ),
                             new ButtonConfig("tab-leaderboard", "Leaderboard", null, null, false,
-                                Map.of("flex-weight", "2"),
+                                Map.of("flex-weight", "2", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            ),
+                            new ButtonConfig("tab-challenges", "Challenges", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest challenges"))
                             )
                         )
                     ),
@@ -560,6 +574,221 @@ public class QuestGuiManager {
                     new ButtonConfig("close-btn", "Close", null, null, true,
                         Map.of("anchor-height", "40"),
                         List.of()
+                    )
+                )
+            )
+        );
+    }
+
+    // ── Challenges GUI ────────────────────────────────────────────────────────
+
+    public void setChallengeCategories(List<ChallengeCategory> categories) {
+        this.challengeCategories = categories;
+    }
+
+    public void openChallengesGui(PlayerRef playerRef, Store<EntityStore> store, String categoryId) {
+        if (!available) return;
+        UUID uuid = playerRef.getUuid();
+
+        if (categoryId == null || categoryId.isEmpty()) {
+            GuiConfig homeConfig = buildChallengesHomeGui();
+            DogeGuiPlugin.getInstance().getGuiRegistry().register("quest_challenges_home", homeConfig);
+            DogeGuiAPI.get().openGui("quest_challenges_home", playerRef, store,
+                GuiContext.builder().forPlayer(uuid).build());
+            return;
+        }
+
+        ChallengeCategory cat = challengeCategories.stream()
+            .filter(c -> c.getId().equals(categoryId))
+            .findFirst()
+            .orElse(null);
+        if (cat == null) return;
+
+        // Per-player GUI so two players don't overwrite each other's progress view
+        String guiId = "quest_chal_" + categoryId + "_" + uuid.toString().substring(0, 8);
+        DogeGuiPlugin.getInstance().getGuiRegistry().register(guiId, buildPlayerCategoryGui(cat, uuid, guiId));
+        DogeGuiAPI.get().openGui(guiId, playerRef, store,
+            GuiContext.builder().forPlayer(uuid).build());
+    }
+
+    public void claimChallenge(PlayerRef playerRef, Store<EntityStore> store, String challengeId) {
+        if (!available) return;
+        UUID uuid = playerRef.getUuid();
+
+        Challenge challenge = null;
+        ChallengeCategory foundCat = null;
+        outer:
+        for (ChallengeCategory cat : challengeCategories) {
+            for (Challenge ch : cat.getChallenges()) {
+                if (ch.getId().equals(challengeId)) {
+                    challenge = ch;
+                    foundCat  = cat;
+                    break outer;
+                }
+            }
+        }
+        if (challenge == null || foundCat == null) return;
+
+        if (!challengeProgressStore.hasClaimed(challengeId, uuid)
+                && challengeProgressStore.isComplete(challenge, uuid)) {
+            challengeProgressStore.markClaimed(challengeId, uuid);
+            QuestSoundPlayer.playComplete(playerRef);
+            String username = playerRef.getUsername();
+            for (QuestReward reward : challenge.getRewards()) {
+                String cmd = reward.getCommand().replace("%player%", username);
+                CommandManager.get().handleCommand(ConsoleSender.INSTANCE, cmd);
+            }
+        }
+
+        // Re-open the category GUI to reflect the new COMPLETED state
+        openChallengesGui(playerRef, store, foundCat.getId());
+    }
+
+    private GuiConfig buildChallengesHomeGui() {
+        List<ElementConfig> catRows = new ArrayList<>();
+        if (challengeCategories.isEmpty()) {
+            catRows.add(new TextConfig(null, "No challenge categories configured yet.",
+                Map.of("font-size", "18", "color", "#AAAAAA")));
+        } else {
+            for (ChallengeCategory cat : challengeCategories) {
+                catRows.add(new ButtonConfig(null, cat.getName(), null, null, false,
+                    Map.of("anchor-height", "44", "margin-bottom", "6"),
+                    List.of(new ButtonConfig.CommandAction("/quest challenges " + cat.getId()))
+                ));
+            }
+        }
+
+        return new GuiConfig(
+            "quest_challenges_home",
+            "Challenges",
+            "default",
+            600, 560,
+            new ContainerConfig(null, null,
+                Map.of("padding", "20", "layout-mode", "top"),
+                List.of(
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "38", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("tab-quests", "Active Quests", null, null, false,
+                                Map.of("flex-weight", "2", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest"))
+                            ),
+                            new ButtonConfig("tab-leaderboard", "Leaderboard", null, null, false,
+                                Map.of("flex-weight", "2", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            ),
+                            new ButtonConfig("tab-challenges", "» Challenges", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest challenges"))
+                            )
+                        )
+                    ),
+                    new SpacerConfig(null, 12, null),
+                    new TextConfig(null, "Challenges", Map.of("font-size", "22", "color", "#FFAA00")),
+                    new SpacerConfig(null, 8, null),
+                    new ContainerConfig(null, null,
+                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
+                        catRows
+                    ),
+                    new SpacerConfig(null, 8, null),
+                    new ButtonConfig("close-btn", "Close", null, null, true,
+                        Map.of("anchor-height", "40"),
+                        List.of()
+                    )
+                )
+            )
+        );
+    }
+
+    private GuiConfig buildPlayerCategoryGui(ChallengeCategory cat, UUID uuid, String guiId) {
+        List<ElementConfig> content = new ArrayList<>();
+
+        for (Challenge ch : cat.getChallenges()) {
+            boolean claimed  = challengeProgressStore.hasClaimed(ch.getId(), uuid);
+            boolean complete = !claimed && challengeProgressStore.isComplete(ch, uuid);
+
+            content.add(new TextConfig(null, ch.getName(),
+                Map.of("font-size", "21", "color",
+                    ch.getNameColor() != null && !ch.getNameColor().isBlank() ? ch.getNameColor() : "#FFFFFF")));
+
+            if (ch.getDescription() != null && !ch.getDescription().isBlank()) {
+                for (String line : wrapText(ch.getDescription(), 60)) {
+                    content.add(new TextConfig(null, "  " + line,
+                        Map.of("font-size", "18", "color", "#BBBBBB")));
+                }
+            }
+
+            for (QuestObjective obj : ch.getObjectives()) {
+                int current = Math.min(challengeProgressStore.get(uuid, ch.getId(), obj.getId()), obj.getAmount());
+                boolean done = current >= obj.getAmount();
+                content.add(new TextConfig(null,
+                    "  > " + obj.getDescription() + ":  " + current + " / " + obj.getAmount(),
+                    Map.of("font-size", "19", "color", done ? "#55FF55" : "#FFFFFF")));
+            }
+
+            if (claimed) {
+                content.add(new TextConfig(null, "  \u2714 COMPLETED",
+                    Map.of("font-size", "19", "color", "#55FF55")));
+            } else if (complete) {
+                content.add(new ButtonConfig(null, "Claim Reward", null, null, false,
+                    Map.of("anchor-height", "36", "margin-top", "4"),
+                    List.of(new ButtonConfig.CommandAction("/quest claimchallenge " + ch.getId()))
+                ));
+            }
+
+            content.add(new SpacerConfig(null, 14, null));
+        }
+
+        if (content.isEmpty()) {
+            content.add(new TextConfig(null, "No challenges in this category.",
+                Map.of("font-size", "18", "color", "#AAAAAA")));
+        }
+
+        return new GuiConfig(
+            guiId,
+            "Challenges \u2014 " + cat.getName(),
+            "default",
+            640, 620,
+            new ContainerConfig(null, null,
+                Map.of("padding", "18", "layout-mode", "top"),
+                List.of(
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "38", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("tab-quests", "Active Quests", null, null, false,
+                                Map.of("flex-weight", "2", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest"))
+                            ),
+                            new ButtonConfig("tab-leaderboard", "Leaderboard", null, null, false,
+                                Map.of("flex-weight", "2", "margin-right", "5"),
+                                List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            ),
+                            new ButtonConfig("tab-challenges", "» Challenges", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest challenges"))
+                            )
+                        )
+                    ),
+                    new SpacerConfig(null, 8, null),
+                    new TextConfig(null, cat.getName(), Map.of("font-size", "22", "color", "#FFAA00")),
+                    new SpacerConfig(null, 6, null),
+                    new ContainerConfig(null, null,
+                        Map.of("flex-weight", "1", "layout-mode", "top-scrolling"),
+                        content
+                    ),
+                    new SpacerConfig(null, 8, null),
+                    new ContainerConfig(null, null,
+                        Map.of("anchor-height", "40", "layout-mode", "left"),
+                        List.of(
+                            new ButtonConfig("back-btn", "\u2190 Back", null, null, false,
+                                Map.of("flex-weight", "1", "margin-right", "8"),
+                                List.of(new ButtonConfig.CommandAction("/quest challenges"))
+                            ),
+                            new ButtonConfig("close-btn", "Close", null, null, true,
+                                Map.of("flex-weight", "1"),
+                                List.of()
+                            )
+                        )
                     )
                 )
             )
@@ -598,12 +827,16 @@ public class QuestGuiManager {
                         Map.of("anchor-height", "38", "layout-mode", "left"),
                         List.of(
                             new ButtonConfig("tab-quests", "Active Quests", null, null, false,
-                                Map.of("flex-weight", "3", "margin-right", "5"),
+                                Map.of("flex-weight", "2", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest"))
                             ),
                             new ButtonConfig("tab-leaderboard", "» Leaderboard", null, null, false,
-                                Map.of("flex-weight", "2"),
+                                Map.of("flex-weight", "2", "margin-right", "5"),
                                 List.of(new ButtonConfig.CommandAction("/quest leaderboard"))
+                            ),
+                            new ButtonConfig("tab-challenges", "Challenges", null, null, false,
+                                Map.of("flex-weight", "2"),
+                                List.of(new ButtonConfig.CommandAction("/quest challenges"))
                             )
                         )
                     ),

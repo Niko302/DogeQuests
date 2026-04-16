@@ -54,7 +54,6 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
             if (isActive) {
                 // Show static "Active" in green — no binding so click is a no-op
                 cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "Active");
-                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Style", "@ActiveBtn");
             } else {
                 cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "Activate");
                 evt.addEventBinding(CustomUIEventBindingType.Activating,

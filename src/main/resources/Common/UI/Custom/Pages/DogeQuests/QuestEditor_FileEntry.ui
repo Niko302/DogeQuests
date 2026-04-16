@@ -7,6 +7,13 @@ $C = "../../Common.ui";
   Sounds: ()
 );
 
+@ActiveBtn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #33dd66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #33dd66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #33dd66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
 Group {
   LayoutMode: Left;
   Background: $C.@InputBoxBackground;
@@ -23,14 +30,24 @@ Group {
       Anchor: (Bottom: 1);
     }
 
-    Label #QuestType {
-      Text: "INDIVIDUAL";
-      Style: (FontSize: 13, TextColor: #888888);
+    Group {
+      LayoutMode: Left;
+
+      Label #QuestType {
+        Text: "INDIVIDUAL";
+        Style: (FontSize: 13, TextColor: #888888);
+      }
+
+      Label #ActiveTag {
+        Text: "";
+        Style: (FontSize: 13, TextColor: #33dd66, RenderBold: true);
+        Anchor: (Left: 5);
+      }
     }
   }
 
   TextButton #SetActiveButton {
-    Anchor: (Width: 65, Height: 30, Right: 4);
+    Anchor: (Width: 80, Height: 30, Right: 4);
     Padding: (Horizontal: 4);
     Text: "Activate";
     Style: @Btn;

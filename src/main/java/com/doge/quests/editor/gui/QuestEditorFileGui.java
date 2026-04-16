@@ -48,12 +48,13 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
 
             cmd.append("#QuestCards", "Pages/DogeQuests/QuestEditor_FileEntry.ui");
             cmd.set("#QuestCards[" + i + "] #QuestName.Text", q.name);
-            cmd.set("#QuestCards[" + i + "] #QuestType.Text",
-                isActive ? q.type.name() + "  —  ACTIVE" : q.type.name());
+            cmd.set("#QuestCards[" + i + "] #QuestType.Text", q.type.name());
+            cmd.set("#QuestCards[" + i + "] #ActiveTag.Text", isActive ? "— ACTIVE" : "");
 
             if (isActive) {
-                // Show static "(ACTIVE)" label — no binding so click is a no-op
-                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "(ACTIVE)");
+                // Show static "Active" in green — no binding so click is a no-op
+                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "Active");
+                cmd.set("#QuestCards[" + i + "] #SetActiveButton.Style", "@ActiveBtn");
             } else {
                 cmd.set("#QuestCards[" + i + "] #SetActiveButton.Text", "Activate");
                 evt.addEventBinding(CustomUIEventBindingType.Activating,

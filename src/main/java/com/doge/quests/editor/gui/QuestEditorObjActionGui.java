@@ -37,8 +37,6 @@ public class QuestEditorObjActionGui extends InteractiveCustomUIPage<QuestEditor
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BreakButton", EventData.of("Button", "BREAK"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#PlaceButton", EventData.of("Button", "PLACE"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#KillButton",  EventData.of("Button", "KILL"),  false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#CraftButton", EventData.of("Button", "CRAFT"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#FishButton",  EventData.of("Button", "FISH"),  false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",  EventData.of("Button", "Back"),  false);
     }
 

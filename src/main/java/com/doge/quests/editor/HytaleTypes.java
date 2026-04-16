@@ -100,32 +100,6 @@ public final class HytaleTypes {
         new TargetEntry("zombie",      "Zombie",      "Monster")
     );
 
-    // ── CRAFT targets ─────────────────────────────────────────────────────────
-
-    public static final List<TargetEntry> CRAFT = List.of(
-        // Weapons / tools (common recipe IDs — adjust to match your server's recipe registry)
-        new TargetEntry("pickaxe_stone", "Stone Pickaxe", "Tool"),
-        new TargetEntry("pickaxe_iron",  "Iron Pickaxe",  "Tool"),
-        new TargetEntry("axe_stone",     "Stone Axe",     "Tool"),
-        new TargetEntry("axe_iron",      "Iron Axe",      "Tool"),
-        new TargetEntry("sword_stone",   "Stone Sword",   "Weapon"),
-        new TargetEntry("sword_iron",    "Iron Sword",    "Weapon"),
-        new TargetEntry("bow",           "Bow",           "Weapon"),
-        new TargetEntry("torch",         "Torch",         "Block"),
-        new TargetEntry("chest",         "Chest",         "Block"),
-        new TargetEntry("furnace",       "Furnace",       "Block")
-    );
-
-    // ── FISH targets ──────────────────────────────────────────────────────────
-
-    public static final List<TargetEntry> FISH = List.of(
-        new TargetEntry("fish_salmon", "Salmon",  "Fish"),
-        new TargetEntry("fish_trout",  "Trout",   "Fish"),
-        new TargetEntry("fish_bass",   "Bass",    "Fish"),
-        new TargetEntry("fish_carp",   "Carp",    "Fish"),
-        new TargetEntry("fish_pike",   "Pike",    "Fish")
-    );
-
     // ── Lookup ────────────────────────────────────────────────────────────────
 
     public static List<TargetEntry> forAction(QuestAction action) {
@@ -133,8 +107,6 @@ public final class HytaleTypes {
             case BREAK -> BREAK;
             case PLACE -> PLACE;
             case KILL  -> KILL;
-            case CRAFT -> CRAFT;
-            case FISH  -> FISH;
         };
     }
 
@@ -144,8 +116,6 @@ public final class HytaleTypes {
             case BREAK -> "Break Block";
             case PLACE -> "Place Block";
             case KILL  -> "Kill Entity";
-            case CRAFT -> "Craft Item";
-            case FISH  -> "Catch Fish";
         };
     }
 }

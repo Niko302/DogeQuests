@@ -8,7 +8,6 @@ import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.QuestGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
-import com.doge.quests.listener.CraftListener;
 import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
 import com.doge.quests.model.Quest;
@@ -23,7 +22,6 @@ import com.doge.quests.rotation.QuestRotationManager;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
-import com.hypixel.hytale.server.core.event.events.player.PlayerCraftEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -136,9 +134,6 @@ public class DogeQuestsPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher));
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher));
         this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher));
-
-        // Player-level events
-        this.getEventRegistry().registerGlobal(PlayerCraftEvent.class, new CraftListener(dispatcher));
 
         // Record player names on connect (needed for leaderboard display)
         this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,

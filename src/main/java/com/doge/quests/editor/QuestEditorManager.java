@@ -182,7 +182,10 @@ public class QuestEditorManager {
         }
 
         if (challengeIdx < 0 || challengeIdx >= cat.challenges.size()) {
-            cat.challenges.add(new ChallengeDraft());
+            ChallengeDraft draft = new ChallengeDraft();
+            draft.localId = "challenge_" + (cat.challenges.size() + 1);
+            draft.name = "New Challenge " + (cat.challenges.size() + 1);
+            cat.challenges.add(draft);
             session.currentChallengeIdx = cat.challenges.size() - 1;
         }
 

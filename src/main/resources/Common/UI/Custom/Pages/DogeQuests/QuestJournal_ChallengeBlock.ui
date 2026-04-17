@@ -14,7 +14,7 @@ Group {
 
   Label #ChallengeName {
     Text: "Challenge";
-    Style: (FontSize: 26, TextColor: #ffffff, RenderBold: true);
+    Style: (FontSize: 27, TextColor: #ffffff, RenderBold: true);
     Anchor: (Bottom: 3);
   }
 
@@ -25,6 +25,10 @@ Group {
   }
 
   Group #ChallengeObjRows {
+    LayoutMode: Top;
+  }
+
+  Group #RewardRows {
     LayoutMode: Top;
   }
 

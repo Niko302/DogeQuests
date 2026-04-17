@@ -75,9 +75,14 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
                         obj.getDescription() + ":  " + current + " / " + obj.getAmount());
                     cmd.set(prefix + "#ChallengeObjRows[" + j + "] #ObjLabel.Style.TextColor",
                         done ? "#55ff55" : "#ffffff");
-                    if (obj.getTarget() != null && !obj.getTarget().isBlank()) {
-                        cmd.set(prefix + "#ChallengeObjRows[" + j + "] #ObjIcon.ItemId", obj.getTarget());
-                    }
+                    cmd.set(prefix + "#ChallengeObjRows[" + j + "] #ObjIcon.ItemId", toItemId(obj));
+                }
+
+                List<QuestReward> rewards = ch.getRewards();
+                for (int j = 0; j < rewards.size(); j++) {
+                    cmd.append(prefix + "#RewardRows", "Pages/DogeQuests/QuestJournal_RewardRow.ui");
+                    cmd.set(prefix + "#RewardRows[" + j + "] #RewardLabel.Text",
+                        "+  " + rewards.get(j).getDisplay());
                 }
 
                 if (claimed) {
@@ -112,6 +117,23 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
                 }
             }
         }
+    }
+
+    private static String toItemId(QuestObjective obj) {
+        if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) {
+            return "Deco_Bone_Skulls_Feran_Large";
+        }
+        String target = obj.getTarget();
+        if (target == null || target.isBlank()) return "";
+        String[] parts = target.split("_");
+        StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            if (!part.isEmpty()) {
+                if (sb.length() > 0) sb.append('_');
+                sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+            }
+        }
+        return sb.toString();
     }
 
     public static class Data {

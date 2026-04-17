@@ -70,6 +70,9 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
 
                 cmd.append("#QuestCards", "Pages/DogeQuests/QuestJournal_QuestBlock.ui");
                 cmd.set(prefix + "#QuestName.Text", quest.getDisplayName());
+                if (quest.getNameColor() != null && !quest.getNameColor().isBlank()) {
+                    cmd.set(prefix + "#QuestName.Style.TextColor", quest.getNameColor());
+                }
 
                 if (!quest.getDescription().isEmpty()) {
                     cmd.set(prefix + "#QuestDesc.Text", quest.getDescription());

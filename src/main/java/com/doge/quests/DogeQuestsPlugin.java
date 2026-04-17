@@ -9,7 +9,7 @@ import com.doge.quests.command.QuestCommand;
 import com.doge.quests.config.QuestConfigLoader;
 import com.doge.quests.dispatcher.ActionDispatcher;
 import com.doge.quests.editor.QuestEditorManager;
-import com.doge.quests.gui.QuestGuiManager;
+import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
 import com.doge.quests.listener.KillListener;
@@ -50,7 +50,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
-    private QuestGuiManager guiManager;
+    private QuestNativeGuiManager guiManager;
     private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
     private ChallengeDispatcher challengeDispatcher;
@@ -172,7 +172,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         }, 5, 5, TimeUnit.MINUTES);
 
         // GUI integration (no-op if DogeGui not installed)
-        guiManager = new QuestGuiManager(
+        guiManager = new QuestNativeGuiManager(
             quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards,
             challengeCategories, challengeProgressStore);
 
@@ -282,6 +282,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
             acceptStore.save();
             challengeProgressStore.save();
         }, 5, 5, TimeUnit.MINUTES);
+
+        // Clear target-picker block cache so next open rescans the asset map
+        com.doge.quests.editor.HytaleTypes.clearCache();
 
         // Reload challenge categories and rebuild dispatcher index
         challengeCategories.clear();

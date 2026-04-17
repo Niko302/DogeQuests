@@ -103,7 +103,7 @@ public class QuestEditorChallengesHomeGui extends InteractiveCustomUIPage<QuestE
             }
             case "QuestFiles" ->
                 manager.openHome(playerRef, store, ref, session.world);
-            case "Close" -> { /* page dismisses automatically */ }
+            case "Close" -> close();
         }
     }
 

@@ -651,7 +651,7 @@ public class QuestGuiManager {
                 Map.of("font-size", "18", "color", "#AAAAAA")));
         } else {
             for (ChallengeCategory cat : challengeCategories) {
-                catRows.add(new ButtonConfig(null, cat.getName(), null, null, false,
+                catRows.add(new ButtonConfig("cat-" + cat.getId(), cat.getName(), null, null, false,
                     Map.of("anchor-height", "44", "margin-bottom", "6"),
                     List.of(new ButtonConfig.CommandAction("/quest challenges " + cat.getId()))
                 ));
@@ -730,7 +730,7 @@ public class QuestGuiManager {
                 content.add(new TextConfig(null, "  \u2714 COMPLETED",
                     Map.of("font-size", "19", "color", "#55FF55")));
             } else if (complete) {
-                content.add(new ButtonConfig(null, "Claim Reward", null, null, false,
+                content.add(new ButtonConfig("claim-" + ch.getId(), "Claim Reward", null, null, false,
                     Map.of("anchor-height", "36", "margin-top", "4"),
                     List.of(new ButtonConfig.CommandAction("/quest claimchallenge " + ch.getId()))
                 ));

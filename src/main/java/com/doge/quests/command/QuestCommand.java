@@ -1,7 +1,7 @@
 package com.doge.quests.command;
 
 import com.doge.quests.editor.QuestEditorManager;
-import com.doge.quests.gui.QuestGuiManager;
+import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestReward;
@@ -32,12 +32,12 @@ public class QuestCommand extends AbstractPlayerCommand {
     private final List<Quest> quests;
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
-    private final QuestGuiManager guiManager;
+    private final QuestNativeGuiManager guiManager;
     private final QuestRotationManager rotationManager;
     private final QuestEditorManager editorManager;
 
     public QuestCommand(List<Quest> quests, ProgressTracker progressTracker,
-                        QuestAcceptStore acceptStore, QuestGuiManager guiManager,
+                        QuestAcceptStore acceptStore, QuestNativeGuiManager guiManager,
                         QuestRotationManager rotationManager, QuestEditorManager editorManager) {
         super("quest", "View your active quests");
         this.quests = quests;

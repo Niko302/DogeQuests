@@ -1,0 +1,30 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 42, Bottom: 4);
+
+  Label #Rank {
+    Text: "#1";
+    Style: (FontSize: 24, TextColor: #ffaa00, RenderBold: true);
+    Anchor: (Width: 66, Vertical: 0);
+  }
+  Label #PlayerName {
+    Text: "Player";
+    Style: (FontSize: 24, TextColor: #ffffff);
+    FlexWeight: 1;
+    Anchor: (Vertical: 0);
+  }
+  Label #QuestCount {
+    Text: "0 quests";
+    Style: (FontSize: 21, TextColor: #55ff55);
+    Anchor: (Width: 100, Vertical: 0);
+  }
+}

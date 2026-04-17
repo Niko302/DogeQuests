@@ -1,0 +1,40 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Top;
+  Anchor: (Bottom: 14);
+  Padding: (Left: 4, Right: 4);
+
+  Label #QuestName {
+    Text: "Quest Name";
+    Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+    Anchor: (Bottom: 3);
+  }
+
+  Label #QuestDesc {
+    Text: "";
+    Style: (FontSize: 21, TextColor: #bbbbbb, Wrap: true);
+    Anchor: (Bottom: 4);
+  }
+
+  Group #ObjRows {
+    LayoutMode: Top;
+  }
+
+  Group #RewardRows {
+    LayoutMode: Top;
+  }
+
+  Label #ResetTime {
+    Text: "";
+    Style: (FontSize: 20, TextColor: #888888);
+    Anchor: (Top: 2);
+  }
+}

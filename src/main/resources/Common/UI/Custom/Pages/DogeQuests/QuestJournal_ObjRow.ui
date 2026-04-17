@@ -1,0 +1,24 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Height: 40, Bottom: 4);
+
+  ItemIcon #ObjIcon {
+    Anchor: (Width: 32, Height: 32, Right: 8, Vertical: 0);
+  }
+
+  Label #ObjLabel {
+    Text: "objective";
+    Style: (FontSize: 21, TextColor: #ffffff);
+    FlexWeight: 1;
+    Anchor: (Vertical: 0);
+  }
+}

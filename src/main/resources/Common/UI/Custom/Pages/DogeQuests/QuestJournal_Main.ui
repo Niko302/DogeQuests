@@ -1,0 +1,64 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 640, Height: 560);
+
+    #Title {
+      $C.@Title { @Text = "Quest Journal"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 36, Bottom: 10);
+
+        TextButton #TabQuests {
+          FlexWeight: 1;
+          Anchor: (Height: 34, Right: 5);
+          Text: "» Active Quests";
+          Style: @Btn;
+        }
+        TextButton #TabLeaderboard {
+          FlexWeight: 1;
+          Anchor: (Height: 34, Right: 5);
+          Text: "Leaderboard";
+          Style: @Btn;
+        }
+        TextButton #TabChallenges {
+          FlexWeight: 1;
+          Anchor: (Height: 34);
+          Text: "Challenges";
+          Style: @Btn;
+        }
+      }
+
+      Group #QuestList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 4, Right: 4);
+
+        Group #QuestCards {
+          LayoutMode: Top;
+        }
+      }
+
+      TextButton #CloseButton {
+        Anchor: (Height: 36, Top: 10);
+        Padding: (Horizontal: 8);
+        Text: "Close";
+        Style: @Btn;
+      }
+    }
+  }
+}

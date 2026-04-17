@@ -1,0 +1,141 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 640, Height: 580);
+
+    #Title {
+      $C.@Title { @Text = "Leaderboard"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 36, Bottom: 10);
+
+        TextButton #TabQuests {
+          FlexWeight: 1;
+          Anchor: (Height: 34, Right: 5);
+          Text: "Active Quests";
+          Style: @Btn;
+        }
+        TextButton #TabLeaderboard {
+          FlexWeight: 1;
+          Anchor: (Height: 34, Right: 5);
+          Text: "» Leaderboard";
+          Style: @Btn;
+        }
+        TextButton #TabChallenges {
+          FlexWeight: 1;
+          Anchor: (Height: 34);
+          Text: "Challenges";
+          Style: @Btn;
+        }
+      }
+
+      Group #ScrollArea {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 6, Right: 6);
+
+        Label #PrizesTitle {
+          Text: "Monthly Prizes";
+          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Bottom: 4);
+        }
+
+        Group #PrizeRows {
+          LayoutMode: Top;
+        }
+
+        Group {
+          Anchor: (Height: 12);
+        }
+
+        Label #MonthlyTitle {
+          Text: "Monthly Rankings";
+          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Bottom: 4);
+        }
+
+        Label #MonthlyReset {
+          Text: "Resets in ...";
+          Style: (FontSize: 20, TextColor: #888888);
+          Anchor: (Bottom: 6);
+        }
+
+        Group #MonthlyEntries {
+          LayoutMode: Top;
+        }
+
+        Group {
+          Anchor: (Height: 12);
+        }
+
+        Label #AllTimeTitle {
+          Text: "All Time Rankings";
+          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Bottom: 6);
+        }
+
+        Group #AllTimeEntries {
+          LayoutMode: Top;
+        }
+      }
+
+      Group #PlayerRankBar {
+        LayoutMode: Left;
+        Anchor: (Height: 40, Top: 6, Bottom: 6);
+        Padding: (Left: 4);
+
+        Label #MonthlyLabel {
+          Text: "Monthly:";
+          Style: (FontSize: 23, TextColor: #aaaaaa);
+          Anchor: (Width: 105, Vertical: 0);
+        }
+        Label #MonthlyRank {
+          Text: "-";
+          Style: (FontSize: 23, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 80, Vertical: 0);
+        }
+        Label #MonthlyCount {
+          Text: "";
+          Style: (FontSize: 21, TextColor: #55ffff);
+          Anchor: (Width: 130, Vertical: 0);
+        }
+        Label #AllTimeLabel {
+          Text: "All Time:";
+          Style: (FontSize: 23, TextColor: #aaaaaa);
+          Anchor: (Width: 105, Vertical: 0);
+        }
+        Label #AllTimeRank {
+          Text: "-";
+          Style: (FontSize: 23, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 80, Vertical: 0);
+        }
+        Label #AllTimeCount {
+          Text: "";
+          Style: (FontSize: 21, TextColor: #55ffff);
+          Anchor: (Width: 130, Vertical: 0);
+        }
+      }
+
+      TextButton #CloseButton {
+        Anchor: (Height: 36, Top: 4);
+        Padding: (Horizontal: 8);
+        Text: "Close";
+        Style: @Btn;
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 package com.doge.quests.npc;
 
-import com.doge.quests.gui.QuestGuiManager;
+import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestReward;
 import com.doge.quests.model.QuestObjective;
@@ -44,7 +44,7 @@ public class NpcInteractionHandler {
                                  NpcLinkStore linkStore,
                                  ProgressTracker progressTracker,
                                  QuestAcceptStore acceptStore,
-                                 QuestGuiManager guiManager,
+                                 QuestNativeGuiManager guiManager,
                                  QuestRotationManager rotationManager,
                                  List<Quest> quests) {
         this.rotationManager = rotationManager;
@@ -107,7 +107,7 @@ public class NpcInteractionHandler {
                     } else {
                         progressTracker.markRewardClaimed(quest.getId(), playerUUID);
                         QuestSoundPlayer.playComplete(playerRef);
-                        QuestGuiManager.executeRewards(playerRef, quest);
+                        QuestNativeGuiManager.executeRewards(playerRef, quest);
                         playerRef.sendMessage(Message.raw("Quest complete! Rewards granted.").color(Color.GREEN));
                     }
                 } else {

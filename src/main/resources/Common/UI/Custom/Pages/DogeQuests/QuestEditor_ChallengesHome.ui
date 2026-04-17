@@ -56,7 +56,7 @@ $C.@PageOverlay {
         TextButton #QuestFilesButton {
           Anchor: (Width: 100, Height: 36, Right: 6);
           Padding: (Horizontal: 8);
-          Text: "← Quest Files";
+          Text: "Quest Files";
           Style: @Btn;
         }
 

@@ -23,6 +23,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 /**
@@ -60,6 +61,8 @@ public class ProgressTracker {
     private final Map<UUID, String> playerNames = new ConcurrentHashMap<>();
 
     private final Path dataDir;
+
+    private Consumer<UUID> onRewardClaimedCallback;
 
     public ProgressTracker(Path dataDir) {
         this.dataDir = dataDir;
@@ -134,11 +137,15 @@ public class ProgressTracker {
         return claimed != null && claimed.contains(player);
     }
 
+    public void setOnRewardClaimedCallback(Consumer<UUID> callback) {
+        this.onRewardClaimedCallback = callback;
+    }
+
     public void markRewardClaimed(String questId, UUID player) {
         claimedRewards.computeIfAbsent(questId, k -> ConcurrentHashMap.newKeySet()).add(player);
-        // Increment persistent leaderboard counters
         allTimeCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
         monthlyCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
+        if (onRewardClaimedCallback != null) onRewardClaimedCallback.accept(player);
     }
 
     // ── Leaderboard ───────────────────────────────────────────────────────────

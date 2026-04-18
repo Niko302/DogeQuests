@@ -1,6 +1,7 @@
 package com.doge.quests.dispatcher;
 
 import com.doge.quests.antiabuse.PlacedBlockTracker;
+import com.doge.quests.hud.QuestProgressHudManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.QuestObjective;
@@ -36,6 +37,12 @@ public class ActionDispatcher {
 
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
+
+    private QuestProgressHudManager hudManager;
+
+    public void setHudManager(QuestProgressHudManager hudManager) {
+        this.hudManager = hudManager;
+    }
 
     public ActionDispatcher(List<Quest> quests, ProgressTracker progressTracker, QuestAcceptStore acceptStore) {
         this.progressTracker = progressTracker;
@@ -98,6 +105,8 @@ public class ActionDispatcher {
             if (progressTracker.isQuestComplete(quest, playerUUID)) {
                 LOGGER.at(Level.INFO).log("DogeQuests: Player " + playerUUID + " completed quest: " + quest.getId());
             }
+
+            if (hudManager != null) hudManager.refresh(playerUUID);
         }
     }
 

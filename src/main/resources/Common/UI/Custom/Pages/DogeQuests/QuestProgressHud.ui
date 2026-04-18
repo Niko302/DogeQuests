@@ -1,0 +1,98 @@
+Group #QuestProgressHud {
+  Anchor: (Right: 5, Top: 340, Width: 220);
+  LayoutMode: Top;
+
+  Group #QuestHudHeader {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 6);
+    Background: (Color: #1a1e2d99);
+    Label {
+      Text: "Active Quests";
+      Style: (FontSize: 15, RenderBold: true, TextColor: #ffaa00, HorizontalAlignment: Center);
+      Anchor: (Height: 20);
+    }
+    Label {
+      Text: "/quests togglehud";
+      Style: (FontSize: 11, TextColor: #ffaa00, HorizontalAlignment: Center);
+      Anchor: (Height: 15, Top: 2);
+    }
+  }
+
+  Group #QuestHudEntry0 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName0 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj00 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj01 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj02 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj03 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry1 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName1 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj10 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj11 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj12 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj13 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry2 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName2 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj20 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj21 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj22 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj23 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry3 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName3 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj30 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj31 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj32 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj33 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry4 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName4 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj40 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj41 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj42 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj43 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry5 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName5 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj50 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj51 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj52 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj53 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+  Group #QuestHudEntry6 {
+    LayoutMode: Top;
+    Padding: (Left: 10, Right: 10, Top: 6, Bottom: 4);
+    Background: (Color: #1a1e2d99);
+    Label #QuestHudName6 { Style: (FontSize: 13, RenderBold: true, TextColor: #ffaa00); Anchor: (Height: 18); Text: " "; }
+    Label #QuestHudObj60 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj61 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj62 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+    Label #QuestHudObj63 { Style: (FontSize: 11, TextColor: #cccccc); Anchor: (Height: 15); Text: " "; }
+  }
+
+}

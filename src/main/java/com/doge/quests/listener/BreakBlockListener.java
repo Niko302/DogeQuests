@@ -3,12 +3,14 @@ package com.doge.quests.listener;
 import com.doge.quests.antiabuse.PlacedBlockTracker;
 import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.dispatcher.ActionDispatcher;
+import com.doge.quests.hud.QuestProgressHudManager;
 import com.doge.quests.model.QuestAction;
 import com.hypixel.hytale.component.ArchetypeChunk;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.EntityEventSystem;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.hypixel.hytale.server.core.event.events.ecs.BreakBlockEvent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
@@ -21,11 +23,14 @@ public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBloc
 
     private final ActionDispatcher     dispatcher;
     private final ChallengeDispatcher  challengeDispatcher;
+    private final QuestProgressHudManager hudManager;
 
-    public BreakBlockListener(ActionDispatcher dispatcher, ChallengeDispatcher challengeDispatcher) {
+    public BreakBlockListener(ActionDispatcher dispatcher, ChallengeDispatcher challengeDispatcher,
+                              QuestProgressHudManager hudManager) {
         super(BreakBlockEvent.class);
         this.dispatcher          = dispatcher;
         this.challengeDispatcher = challengeDispatcher;
+        this.hudManager          = hudManager;
     }
 
     @Override
@@ -41,6 +46,11 @@ public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBloc
                        BreakBlockEvent event) {
         PlayerRef playerRef = chunk.getComponent(entityIndex, PlayerRef.getComponentType());
         if (playerRef == null) return;
+
+        if (hudManager != null) {
+            Player player = store.getComponent(playerRef.getReference(), Player.getComponentType());
+            if (player != null) hudManager.ensureRegistered(player, playerRef);
+        }
 
         String blockId = event.getBlockType().getId();
 

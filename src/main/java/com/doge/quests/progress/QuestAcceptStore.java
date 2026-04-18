@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 
 /**
@@ -31,6 +32,8 @@ public class QuestAcceptStore {
     private final Map<UUID, Set<String>> acceptedQuests = new ConcurrentHashMap<>();
     private final Path dataDir;
 
+    private Consumer<UUID> onAcceptCallback;
+
     public QuestAcceptStore(Path dataDir) {
         this.dataDir = dataDir;
     }
@@ -40,9 +43,14 @@ public class QuestAcceptStore {
         return quests != null && quests.contains(questId);
     }
 
+    public void setOnAcceptCallback(Consumer<UUID> callback) {
+        this.onAcceptCallback = callback;
+    }
+
     public void accept(UUID player, String questId) {
         acceptedQuests.computeIfAbsent(player, k -> ConcurrentHashMap.newKeySet()).add(questId);
         CompletableFuture.runAsync(this::save);
+        if (onAcceptCallback != null) onAcceptCallback.accept(player);
     }
 
     /** Returns the set of quest IDs this player has accepted. Never null. */

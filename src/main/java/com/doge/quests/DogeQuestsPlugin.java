@@ -1,6 +1,7 @@
 package com.doge.quests;
 
 import com.doge.quests.challenge.ChallengeCategory;
+import com.doge.quests.hud.QuestProgressHudManager;
 import com.doge.quests.challenge.ChallengeConfigLoader;
 import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.challenge.ChallengeProgressStore;
@@ -12,6 +13,7 @@ import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
+import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
 import com.doge.quests.model.Quest;
@@ -26,6 +28,8 @@ import com.doge.quests.rotation.QuestRotationManager;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.event.events.player.PlayerChatEvent;
 import com.hypixel.hytale.server.core.event.events.player.PlayerConnectEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerDisconnectEvent;
+import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
@@ -40,6 +44,7 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -50,6 +55,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
+    private QuestProgressHudManager hudManager;
     private QuestNativeGuiManager guiManager;
     private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
@@ -147,14 +153,42 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     @Override
     protected void start() {
-        // Block and kill action listeners
-        this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher, challengeDispatcher));
-        this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher));
-        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher));
+        // Quest progress HUD (optional — only if MultipleHUD is installed)
+        if (QuestProgressHudManager.isAvailable()) {
+            hudManager = new QuestProgressHudManager(quests, progressTracker, acceptStore, this.getDataDirectory());
+            dispatcher.setHudManager(hudManager);
+            acceptStore.setOnAcceptCallback(hudManager::refresh);
+            progressTracker.setOnRewardClaimedCallback(hudManager::refresh);
+        }
 
-        // Record player names on connect (needed for leaderboard display)
+        // Block and kill action listeners
+        this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher, challengeDispatcher, hudManager));
+        this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher, hudManager));
+        this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher, hudManager));
+
+        // Record player names on connect
         this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,
             event -> leaderboardManager.onPlayerConnect(event.getPlayerRef()));
+
+        // Show HUD once the player is fully in the world (Player component exists)
+        if (hudManager != null) {
+            final QuestProgressHudManager hm = hudManager;
+            this.getEventRegistry().registerGlobal(PlayerReadyEvent.class, event -> {
+                Player player = event.getPlayer();
+                var entityRef = event.getPlayerRef();
+                PlayerRef playerRef = entityRef.getStore().getComponent(entityRef, PlayerRef.getComponentType());
+                if (player == null || playerRef == null) return;
+                hm.ensureRegistered(player, playerRef);
+                CompletableFuture.runAsync(() -> hm.refresh(playerRef.getUuid()));
+            });
+        }
+
+        // Clean up HUD state when player disconnects
+        if (hudManager != null) {
+            final QuestProgressHudManager hm = hudManager;
+            this.getEventRegistry().registerGlobal(PlayerDisconnectEvent.class,
+                event -> hm.removePlayer(event.getPlayerRef().getUuid()));
+        }
 
         // Leaderboard — checks monthly reset immediately, then daily
         leaderboardManager.init();
@@ -197,7 +231,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         this.getCommandRegistry().registerCommand(
             new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this, editorManager));
         this.getCommandRegistry().registerCommand(
-            new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager, editorManager));
+            new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager, editorManager, hudManager));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }
@@ -299,6 +333,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         this.getLogger().at(Level.INFO).log("DogeQuests: Reload complete — "
             + quests.size() + " quest(s), daily=" + dailyHours + "h, weekly=" + weeklyHours + "h.");
+
+        // Refresh HUDs for all online players so they reflect the new quest data
+        if (hudManager != null) hudManager.refreshAll();
 
         if (requester != null) {
             requester.sendMessage(Message.raw("DogeQuests reloaded successfully.").color(Color.GREEN));

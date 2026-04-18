@@ -2,6 +2,7 @@ package com.doge.quests.command;
 
 import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.native_.QuestNativeGuiManager;
+import com.doge.quests.hud.QuestProgressHudManager;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestReward;
@@ -35,10 +36,12 @@ public class QuestCommand extends AbstractPlayerCommand {
     private final QuestNativeGuiManager guiManager;
     private final QuestRotationManager rotationManager;
     private final QuestEditorManager editorManager;
+    private final QuestProgressHudManager hudManager;
 
     public QuestCommand(List<Quest> quests, ProgressTracker progressTracker,
                         QuestAcceptStore acceptStore, QuestNativeGuiManager guiManager,
-                        QuestRotationManager rotationManager, QuestEditorManager editorManager) {
+                        QuestRotationManager rotationManager, QuestEditorManager editorManager,
+                        QuestProgressHudManager hudManager) {
         super("quest", "View your active quests");
         this.quests = quests;
         this.progressTracker = progressTracker;
@@ -46,6 +49,7 @@ public class QuestCommand extends AbstractPlayerCommand {
         this.guiManager = guiManager;
         this.rotationManager = rotationManager;
         this.editorManager = editorManager;
+        this.hudManager = hudManager;
         this.addAliases("quests");
         this.setAllowsExtraArguments(true);
         this.requirePermission("dogequests.open");
@@ -78,6 +82,13 @@ public class QuestCommand extends AbstractPlayerCommand {
                         }
                     }
                     playerRef.sendMessage(Message.raw("You need dogequests.admin to use the editor.").color(Color.RED));
+                    return;
+                }
+                case "togglehud" -> {
+                    if (hudManager != null) {
+                        boolean nowVisible = hudManager.toggle(playerRef.getUuid());
+                        playerRef.sendMessage(Message.raw("Quest HUD " + (nowVisible ? "enabled" : "disabled") + ".").color(Color.YELLOW));
+                    }
                     return;
                 }
                 case "challenges" -> {

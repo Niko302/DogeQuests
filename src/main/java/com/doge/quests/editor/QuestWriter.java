@@ -74,7 +74,7 @@ public class QuestWriter {
         for (ObjectiveDraft obj : q.objectives) {
             Map<String, Object> o = new LinkedHashMap<>();
             o.put("action", obj.action.name().toLowerCase());
-            o.put("target", obj.target);
+            o.put("target", obj.target.replace("*", ""));
             o.put("amount", obj.amount);
             if (obj.antiAbuse) {
                 if (obj.antiAbuseAge > 0) {

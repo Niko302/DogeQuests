@@ -46,7 +46,8 @@ public final class HytaleTypes {
         try {
             Map<String, BlockType> map = BlockType.getAssetMap().getAssetMap();
             List<TargetEntry> result = map.entrySet().stream()
-                .filter(e -> !isInternalBlock(e.getKey()) && !e.getKey().contains("*"))
+                .filter(e -> !isInternalBlock(e.getKey())
+                    && (!e.getKey().contains("*") || e.getKey().contains("StageFinal")))
                 .sorted(Map.Entry.comparingByKey())
                 .map(e -> {
                     String id    = e.getKey();

@@ -53,6 +53,12 @@ import java.util.logging.Level;
 
 public class DogeQuestsPlugin extends JavaPlugin {
 
+    private static DogeQuestsPlugin INSTANCE;
+
+    public static DogeQuestsPlugin getInstance() {
+        return INSTANCE;
+    }
+
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
     private QuestProgressHudManager hudManager;
@@ -75,6 +81,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
     public DogeQuestsPlugin(@Nonnull JavaPluginInit init) {
         super(init);
+        INSTANCE = this;
     }
 
     @Override

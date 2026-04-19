@@ -466,7 +466,7 @@ public class QuestEditorManager {
                     if (nb instanceof Boolean b) obj.antiAbuse = b;
                     Object age = aaMap.get("age");
                     if (age instanceof Number n) obj.antiAbuseAge = n.intValue();
-                }
+                } else { obj.antiAbuse = true; } // default on when absent
                 q.objectives.add(obj);
             }
         }

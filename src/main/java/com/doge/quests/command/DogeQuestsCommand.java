@@ -96,6 +96,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             case "links"        -> handleLinks(playerRef, store, ref);
             case "resetplayer"  -> handleResetPlayer(playerRef, store, ref, args);
             case "reload"       -> handleReload(playerRef, store, ref);
+            case "bypass"       -> handleBypass(playerRef, store, ref);
             // ── Quest editor ──────────────────────────────────────────────────
             case "editor",
                  "create"       -> handleEditor(playerRef, store, ref, world, args);
@@ -283,6 +284,25 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
         plugin.reload(playerRef);
     }
 
+    // ── /dq bypass ────────────────────────────────────────────────────────────
+
+    private void handleBypass(PlayerRef playerRef,
+                              Store<EntityStore> store,
+                              Ref<EntityStore> ref) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+        if (plugin.getDispatcher() == null) return;
+        boolean now = plugin.getDispatcher().toggleBypass(playerRef.getUuid());
+        if (now) {
+            playerRef.sendMessage(Message.raw("Anti-abuse bypass ENABLED — player-placed blocks will still count (you will be notified).").color(new Color(0xFFAA00)));
+        } else {
+            playerRef.sendMessage(Message.raw("Anti-abuse bypass DISABLED — player-placed blocks will not count.").color(Color.GREEN));
+        }
+    }
+
     // ── /dq editor (quest editor GUI) ────────────────────────────────────────
 
     private void handleEditor(PlayerRef playerRef,
@@ -445,6 +465,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             "  /dq unlink <questId>                — remove NPC links for a quest [admin]\n" +
             "  /dq links                           — list all NPC links [admin]\n" +
             "  /dq reload                          — reload config and quest files [admin]\n" +
+            "  /dq bypass                          — toggle anti-abuse bypass for yourself [admin]\n" +
             "  /bq resetplayer <player> <questId>  — reset a player's quest [admin]\n" +
             "  /bq resetplayer <player> all        — reset all quests for a player [admin]"
         ));

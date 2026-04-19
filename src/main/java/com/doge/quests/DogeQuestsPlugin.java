@@ -267,6 +267,10 @@ public class DogeQuestsPlugin extends JavaPlugin {
         return rotationManager;
     }
 
+    public ActionDispatcher getDispatcher() {
+        return dispatcher;
+    }
+
     public void reload(PlayerRef requester) {
         this.getLogger().at(Level.INFO).log("DogeQuests: Reloading...");
 

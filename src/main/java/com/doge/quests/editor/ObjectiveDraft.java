@@ -7,7 +7,7 @@ public class ObjectiveDraft {
     public QuestAction action  = QuestAction.BREAK;
     public String      target  = "";
     public int         amount  = 1;
-    public boolean     antiAbuse    = false;
+    public boolean     antiAbuse    = true;
     public int         antiAbuseAge = 0;
 
     public ObjectiveDraft() {}

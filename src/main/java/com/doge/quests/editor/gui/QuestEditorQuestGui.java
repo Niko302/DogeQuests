@@ -49,6 +49,12 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             ObjectiveDraft obj = q.objectives.get(i);
             cmd.append("#ObjCards", "Pages/DogeQuests/QuestEditor_ObjRow.ui");
             cmd.set("#ObjCards[" + i + "] #ObjDesc.Text", obj.describe());
+            cmd.set("#ObjCards[" + i + "] #AntiAbuseButton.Text", obj.antiAbuse ? "AA: ON" : "AA: OFF");
+            cmd.set("#ObjCards[" + i + "] #AntiAbuseButton.TextColor",
+                obj.antiAbuse ? "#44dd66" : "#888888");
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#ObjCards[" + i + "] #AntiAbuseButton",
+                EventData.of("Button", "ToggleAA").append("Idx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ObjCards[" + i + "] #EditObjButton",
                 EventData.of("Button", "EditObj").append("Idx", String.valueOf(i)), false);
@@ -134,6 +140,20 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     upd.set("#ToggleTypeButton.Text", q.type.name());
                     upd.set("#QuestTitle.Text", q.name);
                     this.sendUpdate(upd, new UIEventBuilder(), false);
+                }
+            }
+            case "ToggleAA" -> {
+                if (data.idx != null && q != null) {
+                    int i = Integer.parseInt(data.idx);
+                    if (i >= 0 && i < q.objectives.size()) {
+                        ObjectiveDraft obj = q.objectives.get(i);
+                        obj.antiAbuse = !obj.antiAbuse;
+                        UICommandBuilder upd = new UICommandBuilder();
+                        upd.set("#ObjCards[" + i + "] #AntiAbuseButton.Text", obj.antiAbuse ? "AA: ON" : "AA: OFF");
+                        upd.set("#ObjCards[" + i + "] #AntiAbuseButton.TextColor",
+                            obj.antiAbuse ? "#44dd66" : "#888888");
+                        this.sendUpdate(upd, new UIEventBuilder(), false);
+                    }
                 }
             }
             case "EditObj" -> {

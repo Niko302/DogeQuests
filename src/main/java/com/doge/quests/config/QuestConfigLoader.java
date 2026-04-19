@@ -279,7 +279,7 @@ public class QuestConfigLoader {
 
             // Anti-abuse: supports both shorthand (anti-abuse: true) and
             // map form (anti-abuse: {natural-blocks: true, age: 0})
-            boolean naturalBlocksCheck = false;
+            boolean naturalBlocksCheck = true; // default on; explicit false overrides
             int naturalBlocksAge = 0;
             Object antiAbuse = obj.get("anti-abuse");
             if (antiAbuse instanceof Boolean b) {

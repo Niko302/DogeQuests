@@ -34,10 +34,11 @@ public class QuestEditorObjActionGui extends InteractiveCustomUIPage<QuestEditor
                       @Nonnull UIEventBuilder evt, @Nonnull Store<EntityStore> store) {
         cmd.append("Pages/DogeQuests/QuestEditor_ObjAction.ui");
 
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#BreakButton", EventData.of("Button", "BREAK"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#PlaceButton", EventData.of("Button", "PLACE"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#KillButton",  EventData.of("Button", "KILL"),  false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",  EventData.of("Button", "Back"),  false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#BreakButton",   EventData.of("Button", "BREAK"),   false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#PlaceButton",   EventData.of("Button", "PLACE"),   false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#KillButton",    EventData.of("Button", "KILL"),    false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#HarvestButton", EventData.of("Button", "HARVEST"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",    EventData.of("Button", "Back"),    false);
     }
 
     @Override

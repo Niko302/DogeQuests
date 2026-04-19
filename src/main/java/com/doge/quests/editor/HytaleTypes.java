@@ -28,7 +28,8 @@ public final class HytaleTypes {
 
     // ── Dynamic block cache ───────────────────────────────────────────────────
 
-    private static List<TargetEntry> blockCache = null;
+    private static List<TargetEntry> blockCache   = null;
+    private static List<TargetEntry> harvestCache = null;
 
     /** Returns every block type from the live Hytale asset map, sorted by ID. */
     public static synchronized List<TargetEntry> getBlockTargets() {
@@ -36,10 +37,17 @@ public final class HytaleTypes {
         return blockCache;
     }
 
+    /** Returns harvestable StageFinal crop blocks with short display names (e.g. "Wheat"). */
+    public static synchronized List<TargetEntry> getHarvestTargets() {
+        if (harvestCache == null) harvestCache = loadHarvestTargets();
+        return harvestCache;
+    }
+
     /** Call on plugin reload so the next picker open rescans both asset maps. */
     public static synchronized void clearCache() {
-        blockCache = null;
-        killCache  = null;
+        blockCache   = null;
+        harvestCache = null;
+        killCache    = null;
     }
 
     private static List<TargetEntry> loadBlockTargets() {
@@ -65,6 +73,34 @@ public final class HytaleTypes {
                 "DogeQuests: could not load block types from asset map, using fallback list. " + ex.getMessage());
             return BLOCK_FALLBACK;
         }
+    }
+
+    private static List<TargetEntry> loadHarvestTargets() {
+        try {
+            Map<String, BlockType> map = BlockType.getAssetMap().getAssetMap();
+            List<TargetEntry> result = map.entrySet().stream()
+                .filter(e -> e.getKey().contains("StageFinal") && !isInternalBlock(e.getKey()))
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> new TargetEntry(e.getKey().replace("*", ""),
+                                          toHarvestDisplay(e.getKey()),
+                                          "Crop"))
+                .collect(Collectors.toList());
+            LOG.log(Level.INFO, "DogeQuests: loaded " + result.size() + " harvest targets from asset map.");
+            return result;
+        } catch (Exception ex) {
+            LOG.log(Level.WARNING,
+                "DogeQuests: could not load harvest targets from asset map, using fallback. " + ex.getMessage());
+            return HARVEST_FALLBACK;
+        }
+    }
+
+    /** "plant_seeds_wheat_StageFinal4" → "Wheat", falls back to toDisplay if pattern doesn't match. */
+    private static String toHarvestDisplay(String id) {
+        String s = id.replaceAll("(?i)^plant_seeds_", "");
+        s = s.replaceAll("(?i)_?StageFinal.*$", "");
+        s = s.replace("*", "").trim();
+        if (s.isEmpty()) return toDisplay(id);
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
     }
 
     private static boolean isInternalBlock(String id) {
@@ -132,15 +168,17 @@ public final class HytaleTypes {
         return switch (action) {
             case BREAK, PLACE -> getBlockTargets();
             case KILL         -> getKillTargets();
+            case HARVEST      -> getHarvestTargets();
         };
     }
 
     /** Human-readable label for an action type (used in GUI headers). */
     public static String actionLabel(QuestAction action) {
         return switch (action) {
-            case BREAK -> "Break Block";
-            case PLACE -> "Place Block";
-            case KILL  -> "Kill Entity";
+            case BREAK   -> "Break Block";
+            case PLACE   -> "Place Block";
+            case KILL    -> "Kill Entity";
+            case HARVEST -> "Harvest Crop";
         };
     }
 
@@ -160,6 +198,13 @@ public final class HytaleTypes {
         new TargetEntry("scorpion",     "Scorpion",      "Monster"),
         new TargetEntry("skeleton",     "Skeleton",      "Monster"),
         new TargetEntry("zombie",       "Zombie",        "Monster")
+    );
+
+    private static final List<TargetEntry> HARVEST_FALLBACK = List.of(
+        new TargetEntry("plant_seeds_wheat_StageFinal4",   "Wheat",   "Crop"),
+        new TargetEntry("plant_seeds_carrot_StageFinal4",  "Carrot",  "Crop"),
+        new TargetEntry("plant_seeds_corn_StageFinal4",    "Corn",    "Crop"),
+        new TargetEntry("plant_seeds_pumpkin_StageFinal4", "Pumpkin", "Crop")
     );
 
     private static final List<TargetEntry> BLOCK_FALLBACK = List.of(

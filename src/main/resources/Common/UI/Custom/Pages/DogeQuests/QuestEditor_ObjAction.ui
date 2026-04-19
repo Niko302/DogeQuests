@@ -27,9 +27,10 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Bottom: 12, Height: 44);
-        TextButton #BreakButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Break"; Style: @Btn; }
-        TextButton #PlaceButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Place"; Style: @Btn; }
-        TextButton #KillButton  { FlexWeight: 1; Anchor: (Height: 38); Padding: (Horizontal: 8); Text: "Kill"; Style: @Btn; }
+        TextButton #BreakButton   { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Break";   Style: @Btn; }
+        TextButton #PlaceButton   { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Place";   Style: @Btn; }
+        TextButton #KillButton    { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Kill";    Style: @Btn; }
+        TextButton #HarvestButton { FlexWeight: 1; Anchor: (Height: 38);           Padding: (Horizontal: 8); Text: "Harvest"; Style: @Btn; }
       }
 
       TextButton #BackButton {

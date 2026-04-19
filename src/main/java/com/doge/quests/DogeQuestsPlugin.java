@@ -13,6 +13,7 @@ import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
+import com.doge.quests.listener.HarvestListener;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
@@ -168,10 +169,11 @@ public class DogeQuestsPlugin extends JavaPlugin {
             progressTracker.setOnRewardClaimedCallback(hudManager::refresh);
         }
 
-        // Block and kill action listeners
+        // Block, kill, and harvest action listeners
         this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher, challengeDispatcher, hudManager));
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher, hudManager));
         this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher, hudManager));
+        new HarvestListener(dispatcher, challengeDispatcher, hudManager).register();
 
         // Record player names on connect
         this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,

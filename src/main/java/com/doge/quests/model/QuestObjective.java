@@ -55,9 +55,10 @@ public class QuestObjective {
 
     public String getDescription() {
         String verb = switch (action) {
-            case BREAK -> "Break";
-            case PLACE -> "Place";
-            case KILL  -> "Kill";
+            case BREAK   -> "Break";
+            case PLACE   -> "Place";
+            case KILL    -> "Kill";
+            case HARVEST -> "Harvest";
         };
         return verb + " " + target.replace("_", " ").toLowerCase();
     }

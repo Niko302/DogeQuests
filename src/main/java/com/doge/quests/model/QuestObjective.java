@@ -54,11 +54,20 @@ public class QuestObjective {
     }
 
     public String getDescription() {
+        if (action == QuestAction.HARVEST) {
+            String s = target;
+            s = s.replaceAll("(?i)_?Block_State_Definitions.*$", "");
+            s = s.replaceAll("(?i)_?StageFinal.*$", "");
+            s = s.replaceAll("(?i)^(Plant_Crop_|plant_seeds_)", "");
+            s = s.replace("_", " ").trim();
+            String cropName = s.isEmpty() ? target : Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+            return "Harvest " + cropName;
+        }
         String verb = switch (action) {
-            case BREAK   -> "Break";
-            case PLACE   -> "Place";
-            case KILL    -> "Kill";
-            case HARVEST -> "Harvest";
+            case BREAK -> "Break";
+            case PLACE -> "Place";
+            case KILL  -> "Kill";
+            default    -> action.name();
         };
         return verb + " " + target.replace("_", " ").toLowerCase();
     }

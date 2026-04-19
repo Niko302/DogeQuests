@@ -116,7 +116,9 @@ public class QuestEditorManager {
         }
 
         if (questIdx < 0 || questIdx >= fd.quests.size()) {
-            fd.quests.add(new QuestDraft());
+            QuestDraft draft = new QuestDraft();
+            if (!fd.quests.isEmpty()) draft.nameColor = fd.quests.get(0).nameColor;
+            fd.quests.add(draft);
             session.currentQuestIdx = fd.quests.size() - 1;
         }
 
@@ -185,6 +187,7 @@ public class QuestEditorManager {
             ChallengeDraft draft = new ChallengeDraft();
             draft.localId = "challenge_" + (cat.challenges.size() + 1);
             draft.name = "New Challenge " + (cat.challenges.size() + 1);
+            if (!cat.challenges.isEmpty()) draft.nameColor = cat.challenges.get(0).nameColor;
             cat.challenges.add(draft);
             session.currentChallengeIdx = cat.challenges.size() - 1;
         }

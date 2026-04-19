@@ -60,6 +60,13 @@ Group {
     Style: @Btn;
   }
 
+  TextButton #DuplicateQuestButton {
+    Anchor: (Width: 55, Height: 30, Right: 4);
+    Padding: (Horizontal: 4);
+    Text: "Copy";
+    Style: @Btn;
+  }
+
   TextButton #DeleteQuestButton {
     Anchor: (Width: 30, Height: 30);
     Padding: (Horizontal: 4);

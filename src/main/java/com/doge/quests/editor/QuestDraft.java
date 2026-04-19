@@ -17,4 +17,16 @@ public class QuestDraft {
     public List<RewardDraft>    rewards    = new ArrayList<>();
 
     public QuestDraft() {}
+
+    public QuestDraft copy() {
+        QuestDraft c = new QuestDraft();
+        c.name             = name + " (Copy)";
+        c.nameColor        = nameColor;
+        c.description      = description;
+        c.type             = type;
+        c.participationMin = participationMin;
+        for (ObjectiveDraft o : objectives) c.objectives.add(o.copy());
+        for (RewardDraft r    : rewards)    c.rewards.add(new RewardDraft(r.command, r.display));
+        return c;
+    }
 }

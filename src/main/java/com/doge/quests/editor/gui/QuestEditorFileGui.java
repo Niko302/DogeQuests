@@ -65,6 +65,9 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
                 "#QuestCards[" + i + "] #EditQuestButton",
                 EventData.of("Button", "EditQuest").append("QuestIdx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#QuestCards[" + i + "] #DuplicateQuestButton",
+                EventData.of("Button", "DuplicateQuest").append("QuestIdx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#QuestCards[" + i + "] #DeleteQuestButton",
                 EventData.of("Button", "DeleteQuest").append("QuestIdx", String.valueOf(i)), false);
         }
@@ -117,6 +120,15 @@ public class QuestEditorFileGui extends InteractiveCustomUIPage<QuestEditorFileG
                     int idx = Integer.parseInt(data.questIdx);
                     manager.openQuest(playerRef, store, ref, session.world,
                         session.currentFileId, idx);
+                }
+            }
+            case "DuplicateQuest" -> {
+                if (data.questIdx != null && fd != null) {
+                    int idx = Integer.parseInt(data.questIdx);
+                    if (idx >= 0 && idx < fd.quests.size()) {
+                        fd.quests.add(idx + 1, fd.quests.get(idx).copy());
+                    }
+                    manager.openFile(playerRef, store, ref, session.world, session.currentFileId);
                 }
             }
             case "DeleteQuest" -> {

@@ -142,7 +142,8 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     if (i >= 0 && i < q.objectives.size()) {
                         session.pendingObjective = q.objectives.get(i).copy();
                         session.editingObjIdx = i;
-                        manager.openObjActionPicker(playerRef, store, ref, session.world);
+                        manager.openTargetPicker(playerRef, store, ref, session.world,
+                            session.pendingObjective.action, 0);
                     }
                 }
             }

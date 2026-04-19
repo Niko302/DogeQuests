@@ -71,6 +71,11 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
         // Pre-fill search field
         if (!search.isBlank()) cmd.set("#SearchField.Value", session.targetSearch);
 
+        // Pre-fill amount field
+        if (session.pendingObjective != null && session.pendingObjective.amount > 1) {
+            cmd.set("#AmountField.Value", String.valueOf(session.pendingObjective.amount));
+        }
+
         // Pre-fill previously selected target (if user navigates pages / searches)
         if (session.pendingObjective != null
                 && session.pendingObjective.target != null

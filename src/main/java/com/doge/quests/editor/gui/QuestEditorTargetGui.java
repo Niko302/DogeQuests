@@ -177,14 +177,30 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
 
                 if (session.editingChallenge) {
                     com.doge.quests.editor.ChallengeDraft ch = session.getCurrentChallenge();
-                    if (ch != null) ch.objectives.add(session.pendingObjective);
+                    if (ch != null) {
+                        int editIdx = session.editingObjIdx;
+                        if (editIdx >= 0 && editIdx < ch.objectives.size()) {
+                            ch.objectives.set(editIdx, session.pendingObjective);
+                        } else {
+                            ch.objectives.add(session.pendingObjective);
+                        }
+                    }
                     session.pendingObjective = null;
+                    session.editingObjIdx = -1;
                     manager.openChallenge(playerRef, store, ref, session.world,
                         session.currentCategoryId, session.currentChallengeIdx);
                 } else {
                     QuestDraft q = session.getCurrentQuest();
-                    if (q != null) q.objectives.add(session.pendingObjective);
+                    if (q != null) {
+                        int editIdx = session.editingObjIdx;
+                        if (editIdx >= 0 && editIdx < q.objectives.size()) {
+                            q.objectives.set(editIdx, session.pendingObjective);
+                        } else {
+                            q.objectives.add(session.pendingObjective);
+                        }
+                    }
                     session.pendingObjective = null;
+                    session.editingObjIdx = -1;
                     manager.openQuest(playerRef, store, ref, session.world,
                         session.currentFileId, session.currentQuestIdx);
                 }

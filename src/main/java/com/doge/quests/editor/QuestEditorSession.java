@@ -39,10 +39,18 @@ public class QuestEditorSession {
     public int            targetPage    = 0;
     public String         targetSearch  = "";
 
+    /** Index of the objective being replaced; -1 means "add new". */
+    public int editingObjIdx = -1;
+
     // ── Pending reward being built ────────────────────────────────────────────
 
     public RewardDraft pendingReward;
     public boolean     awaitingRewardDisplay = false;
+
+    /** Index of the reward being replaced; -1 means "add new". */
+    public int    editingRewIdx    = -1;
+    public String editRewCmd       = null;
+    public String editRewDisplay   = null;
 
     // ── Chat-input capture ────────────────────────────────────────────────────
 

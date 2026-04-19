@@ -300,6 +300,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
             this.getDataDirectory());
         rotationManager.init();
         rotationManager.setDispatcher(dispatcher);
+        dispatcher.rebuild(quests);
 
         // Recreate leaderboard manager (monthlyTopRewards list is the same reference — already updated)
         leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());

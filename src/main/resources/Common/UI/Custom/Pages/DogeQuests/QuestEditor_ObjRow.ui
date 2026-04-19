@@ -19,6 +19,13 @@ Group {
     Anchor: (Vertical: 0);
   }
 
+  TextButton #EditObjButton {
+    Anchor: (Width: 36, Height: 26);
+    Padding: (Horizontal: 4);
+    Text: "Edit";
+    Style: @Btn;
+  }
+
   TextButton #DelObjButton {
     Anchor: (Width: 36, Height: 26);
     Padding: (Horizontal: 4);

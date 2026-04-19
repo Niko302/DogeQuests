@@ -47,6 +47,9 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
             cmd.append("#ObjCards", "Pages/DogeQuests/QuestEditor_ObjRow.ui");
             cmd.set("#ObjCards[" + i + "] #ObjDesc.Text", obj.describe());
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#ObjCards[" + i + "] #EditObjButton",
+                EventData.of("Button", "EditObj").append("Idx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ObjCards[" + i + "] #DelObjButton",
                 EventData.of("Button", "DelObj").append("Idx", String.valueOf(i)), false);
         }
@@ -59,8 +62,17 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
             cmd.append("#RewCards", "Pages/DogeQuests/QuestEditor_RewRow.ui");
             cmd.set("#RewCards[" + i + "] #RewDesc.Text", desc);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#RewCards[" + i + "] #EditRewButton",
+                EventData.of("Button", "EditRew").append("Idx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#RewCards[" + i + "] #DelRewButton",
                 EventData.of("Button", "DelRew").append("Idx", String.valueOf(i)), false);
+        }
+
+        // Pre-fill reward fields when an edit is in progress
+        if (session.editRewCmd != null) {
+            cmd.set("#RewCmdField.Value", session.editRewCmd);
+            if (session.editRewDisplay != null) cmd.set("#RewDisplayField.Value", session.editRewDisplay);
         }
 
         // Live field updates
@@ -102,6 +114,16 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
         if (data.button == null) return;
 
         switch (data.button) {
+            case "EditObj" -> {
+                if (data.idx != null && ch != null) {
+                    int i = Integer.parseInt(data.idx);
+                    if (i >= 0 && i < ch.objectives.size()) {
+                        session.pendingObjective = ch.objectives.get(i).copy();
+                        session.editingObjIdx = i;
+                        manager.openObjActionPicker(playerRef, store, ref, session.world);
+                    }
+                }
+            }
             case "DelObj" -> {
                 if (data.idx != null && ch != null) {
                     int i = Integer.parseInt(data.idx);
@@ -110,10 +132,26 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
                         session.currentCategoryId, session.currentChallengeIdx);
                 }
             }
+            case "EditRew" -> {
+                if (data.idx != null && ch != null) {
+                    int i = Integer.parseInt(data.idx);
+                    if (i >= 0 && i < ch.rewards.size()) {
+                        RewardDraft rew = ch.rewards.get(i);
+                        session.editRewCmd     = rew.command;
+                        session.editRewDisplay = rew.display;
+                        session.editingRewIdx  = i;
+                        manager.openChallenge(playerRef, store, ref, session.world,
+                            session.currentCategoryId, session.currentChallengeIdx);
+                    }
+                }
+            }
             case "DelRew" -> {
                 if (data.idx != null && ch != null) {
                     int i = Integer.parseInt(data.idx);
                     if (i >= 0 && i < ch.rewards.size()) ch.rewards.remove(i);
+                    session.editingRewIdx  = -1;
+                    session.editRewCmd     = null;
+                    session.editRewDisplay = null;
                     manager.openChallenge(playerRef, store, ref, session.world,
                         session.currentCategoryId, session.currentChallengeIdx);
                 }
@@ -125,7 +163,15 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
                     String cmd = data.rewCmd.trim();
                     String display = (data.rewDisplay != null && !data.rewDisplay.isBlank())
                         ? data.rewDisplay.trim() : cmd;
-                    ch.rewards.add(new RewardDraft(cmd, display));
+                    RewardDraft newRew = new RewardDraft(cmd, display);
+                    if (session.editingRewIdx >= 0 && session.editingRewIdx < ch.rewards.size()) {
+                        ch.rewards.set(session.editingRewIdx, newRew);
+                    } else {
+                        ch.rewards.add(newRew);
+                    }
+                    session.editingRewIdx  = -1;
+                    session.editRewCmd     = null;
+                    session.editRewDisplay = null;
                     manager.openChallenge(playerRef, store, ref, session.world,
                         session.currentCategoryId, session.currentChallengeIdx);
                 }

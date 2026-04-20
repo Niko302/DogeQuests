@@ -41,7 +41,7 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         cmd.set("#NameField.Value", q.name);
         cmd.set("#ColorField.Value", q.nameColor);
         cmd.set("#DescField.Value", q.description);
-        cmd.set("#ToggleTypeButton.Text", q.type.name());
+        cmd.set("#ToggleTypeButton.Text", typeLabel(q.type));
         cmd.set("#PartMinField.Value", String.valueOf(q.participationMin));
 
         // Objectives
@@ -49,15 +49,6 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             ObjectiveDraft obj = q.objectives.get(i);
             cmd.append("#ObjCards", "Pages/DogeQuests/QuestEditor_ObjRow.ui");
             cmd.set("#ObjCards[" + i + "] #ObjDesc.Text", obj.describe());
-            cmd.set("#ObjCards[" + i + "] #AntiAbuseButton.Text", obj.antiAbuse ? "AA: ON" : "AA: OFF");
-            cmd.set("#ObjCards[" + i + "] #AntiAbuseButton.TextColor",
-                obj.antiAbuse ? "#44dd66" : "#888888");
-            evt.addEventBinding(CustomUIEventBindingType.Activating,
-                "#ObjCards[" + i + "] #AntiAbuseButton",
-                EventData.of("Button", "ToggleAA").append("Idx", String.valueOf(i)), false);
-            evt.addEventBinding(CustomUIEventBindingType.Activating,
-                "#ObjCards[" + i + "] #AddTargetButton",
-                EventData.of("Button", "AppendTarget").append("Idx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ObjCards[" + i + "] #EditObjButton",
                 EventData.of("Button", "EditObj").append("Idx", String.valueOf(i)), false);
@@ -140,34 +131,9 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     QuestType[] types = QuestType.values();
                     q.type = types[(q.type.ordinal() + 1) % types.length];
                     UICommandBuilder upd = new UICommandBuilder();
-                    upd.set("#ToggleTypeButton.Text", q.type.name());
+                    upd.set("#ToggleTypeButton.Text", typeLabel(q.type));
                     upd.set("#QuestTitle.Text", q.name);
                     this.sendUpdate(upd, new UIEventBuilder(), false);
-                }
-            }
-            case "AppendTarget" -> {
-                if (data.idx != null && q != null) {
-                    int i = Integer.parseInt(data.idx);
-                    if (i >= 0 && i < q.objectives.size()) {
-                        session.appendingToObjIdx = i;
-                        session.targetSearch = "";
-                        manager.openTargetPicker(playerRef, store, ref, session.world,
-                            q.objectives.get(i).action, 0);
-                    }
-                }
-            }
-            case "ToggleAA" -> {
-                if (data.idx != null && q != null) {
-                    int i = Integer.parseInt(data.idx);
-                    if (i >= 0 && i < q.objectives.size()) {
-                        ObjectiveDraft obj = q.objectives.get(i);
-                        obj.antiAbuse = !obj.antiAbuse;
-                        UICommandBuilder upd = new UICommandBuilder();
-                        upd.set("#ObjCards[" + i + "] #AntiAbuseButton.Text", obj.antiAbuse ? "AA: ON" : "AA: OFF");
-                        upd.set("#ObjCards[" + i + "] #AntiAbuseButton.TextColor",
-                            obj.antiAbuse ? "#44dd66" : "#888888");
-                        this.sendUpdate(upd, new UIEventBuilder(), false);
-                    }
                 }
             }
             case "EditObj" -> {
@@ -235,6 +201,10 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             case "SaveFile" -> manager.saveCurrentFile(session);
             case "Back" -> manager.openFile(playerRef, store, ref, session.world, session.currentFileId);
         }
+    }
+
+    private static String typeLabel(QuestType type) {
+        return type == QuestType.GLOBAL ? "GLOBAL (Weekly group effort)" : "INDIVIDUAL";
     }
 
     public static class Data {

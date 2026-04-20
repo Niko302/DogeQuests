@@ -19,22 +19,8 @@ Group {
     Anchor: (Vertical: 0);
   }
 
-  TextButton #AntiAbuseButton {
-    Anchor: (Width: 52, Height: 26, Right: 4);
-    Padding: (Horizontal: 4);
-    Text: "AA: ON";
-    Style: @Btn;
-  }
-
-  TextButton #AddTargetButton {
-    Anchor: (Width: 30, Height: 26, Right: 4);
-    Padding: (Horizontal: 4);
-    Text: "+";
-    Style: @Btn;
-  }
-
   TextButton #EditObjButton {
-    Anchor: (Width: 36, Height: 26, Right: 4);
+    Anchor: (Width: 42, Height: 26, Right: 4);
     Padding: (Horizontal: 4);
     Text: "Edit";
     Style: @Btn;

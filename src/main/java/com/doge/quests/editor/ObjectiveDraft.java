@@ -1,6 +1,7 @@
 package com.doge.quests.editor;
 
 import com.doge.quests.model.QuestAction;
+import com.doge.quests.model.QuestObjective;
 
 public class ObjectiveDraft {
 
@@ -26,8 +27,12 @@ public class ObjectiveDraft {
     }
 
     public String describe() {
-        String base = action.name().charAt(0) + action.name().substring(1).toLowerCase()
-            + "  " + target + "  ×" + amount;
-        return antiAbuse ? base + "  [anti-abuse]" : base;
+        String[] parts = target == null || target.isBlank() ? new String[]{""} : target.split("\\|");
+        String displayTarget = parts.length > 1
+            ? QuestObjective.commonDisplayName(parts, action == QuestAction.HARVEST)
+                + " (" + parts.length + " types)"
+            : parts[0].trim().replace("_", " ");
+        return action.name().charAt(0) + action.name().substring(1).toLowerCase()
+            + "  " + displayTarget + "  ×" + amount;
     }
 }

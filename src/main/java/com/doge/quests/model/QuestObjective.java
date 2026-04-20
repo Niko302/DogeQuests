@@ -69,10 +69,8 @@ public class QuestObjective {
     public String getDescription() {
         String[] parts = target.split("\\|");
         if (action == QuestAction.HARVEST) {
-            String cropName = toCropName(parts[0].trim());
-            return parts.length > 1
-                ? "Harvest " + cropName + " (or " + (parts.length - 1) + " more)"
-                : "Harvest " + cropName;
+            String name = parts.length > 1 ? commonDisplayName(parts, true) : toCropName(parts[0].trim());
+            return "Harvest " + name;
         }
         String verb = switch (action) {
             case BREAK -> "Break";
@@ -80,10 +78,38 @@ public class QuestObjective {
             case KILL  -> "Kill";
             default    -> action.name();
         };
-        String first = parts[0].trim().replace("_", " ").toLowerCase();
-        return parts.length > 1
-            ? verb + " " + first + " (or " + (parts.length - 1) + " more)"
-            : verb + " " + first;
+        String name = parts.length > 1 ? commonDisplayName(parts, false) : parts[0].trim().replace("_", " ");
+        return verb + " " + name;
+    }
+
+    /** Returns the longest common word-prefix shared by all targets, formatted as a display name. */
+    public static String commonDisplayName(String[] parts, boolean isCrop) {
+        String[][] words = new String[parts.length][];
+        for (int i = 0; i < parts.length; i++) {
+            String t = parts[i].trim();
+            if (isCrop) t = toCropName(t);
+            else {
+                int bi = t.toLowerCase().indexOf("_block_");
+                if (bi > 0) t = t.substring(0, bi);
+            }
+            words[i] = t.split("[_\\s]+");
+        }
+        int minLen = Integer.MAX_VALUE;
+        for (String[] w : words) minLen = Math.min(minLen, w.length);
+        java.util.List<String> common = new java.util.ArrayList<>();
+        for (int i = 0; i < minLen; i++) {
+            String w = words[0][i];
+            boolean allMatch = true;
+            for (String[] ws : words) {
+                if (!ws[i].equalsIgnoreCase(w)) { allMatch = false; break; }
+            }
+            if (allMatch) common.add(w);
+            else break;
+        }
+        if (common.isEmpty()) return parts[0].trim().replace("_", " ");
+        return common.stream()
+            .map(w -> w.isEmpty() ? w : Character.toUpperCase(w.charAt(0)) + w.substring(1).toLowerCase())
+            .collect(java.util.stream.Collectors.joining(" "));
     }
 
     public static String toCropName(String raw) {

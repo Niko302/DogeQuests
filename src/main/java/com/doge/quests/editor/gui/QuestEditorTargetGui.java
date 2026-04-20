@@ -76,25 +76,40 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
             cmd.set("#AmountField.Value", String.valueOf(session.pendingObjective.amount));
         }
 
-        // Pre-fill previously selected target (if user navigates pages / searches)
+        // Collect currently selected targets
+        List<String> selectedIds = new java.util.ArrayList<>();
         if (session.pendingObjective != null
                 && session.pendingObjective.target != null
                 && !session.pendingObjective.target.isBlank()) {
-            String existingTarget = session.pendingObjective.target;
-            cmd.set("#CustomTargetField.Value", existingTarget);
-            cmd.set("#SelectedIcon.ItemId", existingTarget);
-            HytaleTypes.TargetEntry existing = HytaleTypes.forAction(action).stream()
-                .filter(t -> t.id().equals(existingTarget)).findFirst().orElse(null);
-            cmd.set("#SelectedLabel.Text",
-                existing != null ? existing.display() + "  (" + existingTarget + ")" : existingTarget);
+            for (String t : session.pendingObjective.target.split("\\|")) {
+                String s = t.trim();
+                if (!s.isEmpty()) selectedIds.add(s);
+            }
         }
 
-        // Target list entries
+        // Selected targets list
+        if (selectedIds.isEmpty()) {
+            cmd.set("#SelectedHeader.Text", "Selected: none");
+        } else {
+            cmd.set("#SelectedHeader.Text", "Selected (" + selectedIds.size() + "):");
+            for (int i = 0; i < selectedIds.size(); i++) {
+                String selId = selectedIds.get(i);
+                HytaleTypes.TargetEntry entry = HytaleTypes.forAction(action).stream()
+                    .filter(te -> te.id().equals(selId)).findFirst().orElse(null);
+                String label = entry != null ? entry.display() + "  (" + selId + ")" : selId;
+                cmd.append("#SelectedCards", "Pages/DogeQuests/QuestEditor_SelectedEntry.ui");
+                cmd.set("#SelectedCards[" + i + "] #SelLabel.Text", label);
+            }
+        }
+
+        // Target list entries — mark already-selected with a checkmark prefix
         for (int i = 0; i < items.size(); i++) {
             HytaleTypes.TargetEntry t = items.get(i);
+            boolean sel = selectedIds.contains(t.id());
             cmd.append("#TargetCards", "Pages/DogeQuests/QuestEditor_TargetEntry.ui");
             cmd.set("#TargetCards[" + i + "] #CategoryLabel.Text", "[" + t.category() + "]");
-            cmd.set("#TargetCards[" + i + "] #SelectButton.Text", t.display() + "  (" + t.id() + ")");
+            cmd.set("#TargetCards[" + i + "] #SelectButton.Text",
+                (sel ? "✓ " : "") + t.display() + "  (" + t.id() + ")");
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#TargetCards[" + i + "] #SelectButton",
                 EventData.of("Button", "Select").append("TargetId", t.id()), false);
@@ -136,59 +151,42 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
 
         switch (data.button) {
             case "Select" -> {
-                // Clicking a list entry fills the target field + updates icon/label via partial update
+                // Toggle the clicked target in the selection list, then reload
                 if (data.targetId != null) {
                     if (session.pendingObjective == null) session.pendingObjective = new ObjectiveDraft();
-                    session.pendingObjective.target = data.targetId;
-
-                    HytaleTypes.TargetEntry entry = HytaleTypes.forAction(action).stream()
-                        .filter(t -> t.id().equals(data.targetId)).findFirst().orElse(null);
-                    String displayName = entry != null
-                        ? entry.display() + "  (" + data.targetId + ")" : data.targetId;
-
-                    UICommandBuilder upd = new UICommandBuilder();
-                    upd.set("#CustomTargetField.Value", data.targetId);
-                    upd.set("#SelectedIcon.ItemId", data.targetId);
-                    upd.set("#SelectedLabel.Text", displayName);
-                    this.sendUpdate(upd, new UIEventBuilder(), false);
+                    String existing = session.pendingObjective.target != null ? session.pendingObjective.target : "";
+                    java.util.List<String> targets = new java.util.ArrayList<>();
+                    for (String t : existing.split("\\|")) { String s = t.trim(); if (!s.isEmpty()) targets.add(s); }
+                    if (targets.contains(data.targetId)) targets.remove(data.targetId);
+                    else targets.add(data.targetId);
+                    session.pendingObjective.action = action;
+                    session.pendingObjective.target = String.join("|", targets);
+                    manager.openTargetPicker(playerRef, store, ref, session.world, action, page);
                 }
             }
             case "Search" -> {
-                // Apply search filter and reload page 0
                 session.targetSearch = data.searchQuery != null ? data.searchQuery.trim() : "";
                 manager.openTargetPicker(playerRef, store, ref, session.world, action, 0);
             }
             case "AddObj" -> {
-                String targetId = data.customTarget != null ? data.customTarget.trim() : "";
+                // Use selected list; fall back to custom field if nothing selected
+                String selectedTarget = session.pendingObjective != null
+                    && session.pendingObjective.target != null
+                    && !session.pendingObjective.target.isBlank()
+                    ? session.pendingObjective.target : "";
+                String customField = data.customTarget != null ? data.customTarget.trim() : "";
+                String targetId = selectedTarget.isBlank() ? customField : selectedTarget;
+                if (!customField.isBlank() && !selectedTarget.isBlank()) {
+                    // merge custom field entry with selected list
+                    java.util.List<String> merged = new java.util.ArrayList<>();
+                    for (String t : selectedTarget.split("\\|")) { String s = t.trim(); if (!s.isEmpty()) merged.add(s); }
+                    if (!merged.contains(customField)) merged.add(customField);
+                    targetId = String.join("|", merged);
+                }
                 if (targetId.isBlank()) {
                     playerRef.sendMessage(Message.raw(
                         "Select a target from the list or type a custom ID.")
                         .color(Color.RED));
-                    return;
-                }
-
-                // Append-target mode: add target to an existing objective's pipe list
-                if (session.appendingToObjIdx >= 0) {
-                    QuestDraft qAppend = session.getCurrentQuest();
-                    com.doge.quests.editor.ChallengeDraft chAppend = session.editingChallenge
-                        ? session.getCurrentChallenge() : null;
-                    ObjectiveDraft target_ = qAppend != null && session.appendingToObjIdx < qAppend.objectives.size()
-                        ? qAppend.objectives.get(session.appendingToObjIdx)
-                        : chAppend != null && session.appendingToObjIdx < chAppend.objectives.size()
-                            ? chAppend.objectives.get(session.appendingToObjIdx) : null;
-                    if (target_ != null) {
-                        target_.target = target_.target + "|" + targetId;
-                        playerRef.sendMessage(Message.raw(
-                            "Added target: " + targetId).color(Color.GREEN));
-                    }
-                    session.appendingToObjIdx = -1;
-                    if (session.editingChallenge) {
-                        manager.openChallenge(playerRef, store, ref, session.world,
-                            session.currentCategoryId, session.currentChallengeIdx);
-                    } else {
-                        manager.openQuest(playerRef, store, ref, session.world,
-                            session.currentFileId, session.currentQuestIdx);
-                    }
                     return;
                 }
 

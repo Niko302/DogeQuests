@@ -1,0 +1,16 @@
+Group {
+  LayoutMode: Left;
+  Anchor: (Bottom: 1, Height: 20);
+
+  Label #SelBullet {
+    Text: "• ";
+    Style: (FontSize: 12, TextColor: #44dd88);
+    Anchor: (Width: 14, Vertical: 0);
+  }
+  Label #SelLabel {
+    Text: "target";
+    Style: (FontSize: 12, TextColor: #cccccc);
+    FlexWeight: 1;
+    Anchor: (Vertical: 0);
+  }
+}

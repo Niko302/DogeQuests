@@ -67,19 +67,23 @@ $C.@PageOverlay {
         }
       }
 
-      // Selected item preview row
+      // Selected targets list
       Group {
-        LayoutMode: Left;
-        Anchor: (Height: 40, Top: 8);
+        LayoutMode: Top;
+        Anchor: (Height: 80, Top: 8);
 
-        ItemIcon #SelectedIcon {
-          Anchor: (Width: 32, Height: 32, Right: 8, Vertical: 0);
+        Label #SelectedHeader {
+          Text: "Selected: none";
+          Style: (FontSize: 12, TextColor: #888888);
+          Anchor: (Height: 16, Bottom: 2);
         }
-        Label #SelectedLabel {
-          Text: "None selected — click a target above or type a custom ID below";
-          Style: (FontSize: 13, TextColor: #888888);
+
+        Group #SelectedList {
           FlexWeight: 1;
-          Anchor: (Vertical: 0);
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Left: 4);
+          Group #SelectedCards { LayoutMode: Top; }
         }
       }
 

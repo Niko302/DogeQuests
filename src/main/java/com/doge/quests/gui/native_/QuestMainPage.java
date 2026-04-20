@@ -33,16 +33,25 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
     private final ProgressTracker progressTracker;
     private final QuestAcceptStore acceptStore;
     private final QuestRotationManager rotationManager;
+    private final int selectedIdx;
 
     public QuestMainPage(@Nonnull PlayerRef playerRef, QuestNativeGuiManager manager,
                          List<Quest> quests, ProgressTracker progressTracker,
                          QuestAcceptStore acceptStore, QuestRotationManager rotationManager) {
+        this(playerRef, manager, quests, progressTracker, acceptStore, rotationManager, 0);
+    }
+
+    public QuestMainPage(@Nonnull PlayerRef playerRef, QuestNativeGuiManager manager,
+                         List<Quest> quests, ProgressTracker progressTracker,
+                         QuestAcceptStore acceptStore, QuestRotationManager rotationManager,
+                         int selectedIdx) {
         super(playerRef, CustomPageLifetime.CanDismiss, Data.CODEC);
         this.manager = manager;
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
         this.rotationManager = rotationManager;
+        this.selectedIdx = selectedIdx;
     }
 
     @Override
@@ -58,70 +67,89 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
             .filter(q -> !progressTracker.hasClaimedReward(q.getId(), uuid))
             .toList();
 
-        if (activeQuests.isEmpty()) {
-            cmd.append("#QuestCards", "Pages/DogeQuests/QuestJournal_QuestBlock.ui");
-            cmd.set("#QuestCards[0] #QuestName.Text", "No active quests");
-            cmd.set("#QuestCards[0] #QuestDesc.Text", "Find a quest NPC to get started!");
+        int sel = activeQuests.isEmpty() ? -1 : Math.max(0, Math.min(selectedIdx, activeQuests.size() - 1));
+
+        // ── Sidebar ───────────────────────────────────────────────────────────
+        for (int i = 0; i < activeQuests.size(); i++) {
+            Quest q = activeQuests.get(i);
+            cmd.append("#SidebarItems", "Pages/DogeQuests/QuestJournal_SidebarItem.ui");
+            String label = (i == sel ? ">  " : "   ") + q.getDisplayName();
+            cmd.set("#SidebarItems[" + i + "] #SidebarButton.Text", label);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#SidebarItems[" + i + "] #SidebarButton",
+                EventData.of("Select", String.valueOf(i)), false);
+        }
+
+        // ── Detail panel ──────────────────────────────────────────────────────
+        if (sel < 0) {
+            long claimed = quests.stream().filter(q -> progressTracker.hasClaimedReward(q.getId(), uuid)).count();
+            cmd.append("#DetailContent", "Pages/DogeQuests/QuestJournal_QuestBlock.ui");
+            cmd.set("#DetailContent[0] #RewardsLabel.Text", "");
+            cmd.set("#DetailContent[0] #QuestName.Text", "No active quests");
+            StringBuilder sb = new StringBuilder();
+            sb.append("Completed: ").append(claimed).append(" / ").append(quests.size()).append(" quests");
+            if (rotationManager != null) {
+                String daily = rotationManager.getNextDailyResetText();
+                String weekly = rotationManager.getNextWeeklyResetText();
+                if (daily != null) sb.append("\nDaily quests reset in ").append(daily);
+                if (weekly != null) sb.append("\nWeekly quests reset in ").append(weekly);
+            }
+            if (claimed == 0 && sb.toString().startsWith("Completed: 0")) {
+                sb.append("\nFind a quest NPC to get started!");
+            }
+            cmd.set("#DetailContent[0] #QuestDesc.Text", sb.toString());
         } else {
-            for (int i = 0; i < activeQuests.size(); i++) {
-                Quest quest = activeQuests.get(i);
-                boolean complete = progressTracker.isQuestComplete(quest, uuid);
-                String prefix = "#QuestCards[" + i + "] ";
+            Quest quest = activeQuests.get(sel);
+            boolean complete = progressTracker.isQuestComplete(quest, uuid);
+            cmd.append("#DetailContent", "Pages/DogeQuests/QuestJournal_QuestBlock.ui");
+            String p = "#DetailContent[0] ";
+            cmd.set(p + "#QuestName.Text", quest.getDisplayName());
+            if (quest.getNameColor() != null && !quest.getNameColor().isBlank()) {
+                cmd.set(p + "#QuestName.Style.TextColor", quest.getNameColor());
+            }
+            if (!quest.getDescription().isEmpty()) {
+                cmd.set(p + "#QuestDesc.Text", quest.getDescription());
+            }
 
-                cmd.append("#QuestCards", "Pages/DogeQuests/QuestJournal_QuestBlock.ui");
-                cmd.set(prefix + "#QuestName.Text", quest.getDisplayName());
-                if (quest.getNameColor() != null && !quest.getNameColor().isBlank()) {
-                    cmd.set(prefix + "#QuestName.Style.TextColor", quest.getNameColor());
+            if (complete) {
+                cmd.append(p + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
+                cmd.set(p + "#ObjRows[0] #ObjLabel.Text", "Return to " + quest.getNpcName() + " to claim your reward!");
+                cmd.set(p + "#ObjRows[0] #ObjLabel.Style.TextColor", "#55ff55");
+            } else {
+                List<QuestObjective> objectives = quest.getObjectives();
+                for (int j = 0; j < objectives.size(); j++) {
+                    QuestObjective obj = objectives.get(j);
+                    int current = quest.getType() == QuestType.GLOBAL
+                        ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
+                        : progressTracker.getIndividualProgress(uuid, quest.getId(), obj.getId());
+                    boolean done = current >= obj.getAmount();
+                    cmd.append(p + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Text",
+                        obj.getDescription() + ":  " + current + " / " + obj.getAmount());
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Style.TextColor", done ? "#55ff55" : "#ffffff");
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjIcon.ItemId", toItemId(obj));
                 }
-
-                if (!quest.getDescription().isEmpty()) {
-                    cmd.set(prefix + "#QuestDesc.Text", quest.getDescription());
+                if (quest.getType() == QuestType.GLOBAL) {
+                    int contrib = progressTracker.getParticipation(quest.getId(), uuid);
+                    boolean contribDone = contrib >= quest.getParticipationMin();
+                    int j = objectives.size();
+                    cmd.append(p + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Text",
+                        "Your contribution:  " + contrib + " / " + quest.getParticipationMin());
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Style.TextColor", contribDone ? "#55ff55" : "#aaaaaa");
                 }
+            }
 
-                if (complete) {
-                    cmd.append(prefix + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
-                    cmd.set(prefix + "#ObjRows[0] #ObjLabel.Text", "Return to " + quest.getNpcName() + " to claim your reward!");
-                    cmd.set(prefix + "#ObjRows[0] #ObjLabel.Style.TextColor", "#55ff55");
-                } else {
-                    List<QuestObjective> objectives = quest.getObjectives();
-                    for (int j = 0; j < objectives.size(); j++) {
-                        QuestObjective obj = objectives.get(j);
-                        int current = quest.getType() == QuestType.GLOBAL
-                            ? progressTracker.getGlobalProgress(quest.getId(), obj.getId())
-                            : progressTracker.getIndividualProgress(uuid, quest.getId(), obj.getId());
-                        boolean done = current >= obj.getAmount();
+            List<QuestReward> rewards = quest.getRewards();
+            if (rewards.isEmpty()) cmd.set(p + "#RewardsLabel.Text", "");
+            for (int j = 0; j < rewards.size(); j++) {
+                cmd.append(p + "#RewardRows", "Pages/DogeQuests/QuestJournal_RewardRow.ui");
+                cmd.set(p + "#RewardRows[" + j + "] #RewardLabel.Text", "+  " + rewards.get(j).getDisplay());
+            }
 
-                        cmd.append(prefix + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
-                        cmd.set(prefix + "#ObjRows[" + j + "] #ObjLabel.Text",
-                            obj.getDescription() + ":  " + current + " / " + obj.getAmount());
-                        cmd.set(prefix + "#ObjRows[" + j + "] #ObjLabel.Style.TextColor",
-                            done ? "#55ff55" : "#ffffff");
-                        cmd.set(prefix + "#ObjRows[" + j + "] #ObjIcon.ItemId", toItemId(obj));
-                    }
-
-                    if (quest.getType() == QuestType.GLOBAL) {
-                        int contrib = progressTracker.getParticipation(quest.getId(), uuid);
-                        boolean contribDone = contrib >= quest.getParticipationMin();
-                        int j = objectives.size();
-                        cmd.append(prefix + "#ObjRows", "Pages/DogeQuests/QuestJournal_ObjRow.ui");
-                        cmd.set(prefix + "#ObjRows[" + j + "] #ObjLabel.Text",
-                            "Your contribution:  " + contrib + " / " + quest.getParticipationMin());
-                        cmd.set(prefix + "#ObjRows[" + j + "] #ObjLabel.Style.TextColor",
-                            contribDone ? "#55ff55" : "#aaaaaa");
-                    }
-                }
-
-                List<QuestReward> rewards = quest.getRewards();
-                for (int j = 0; j < rewards.size(); j++) {
-                    cmd.append(prefix + "#RewardRows", "Pages/DogeQuests/QuestJournal_RewardRow.ui");
-                    cmd.set(prefix + "#RewardRows[" + j + "] #RewardLabel.Text",
-                        "+  " + rewards.get(j).getDisplay());
-                }
-
-                String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
-                if (timeLeft != null) {
-                    cmd.set(prefix + "#ResetTime.Text", "Resets in " + timeLeft);
-                }
+            String timeLeft = rotationManager != null ? rotationManager.getTimeRemainingText(quest.getId()) : null;
+            if (timeLeft != null) {
+                cmd.set(p + "#ResetTime.Text", "Resets in " + timeLeft);
             }
         }
 
@@ -137,7 +165,13 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
     public void handleDataEvent(@Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store,
                                 @Nonnull Data data) {
         super.handleDataEvent(ref, store, data);
-        if ("leaderboard".equals(data.tab)) {
+        if (data.select != null) {
+            try {
+                int idx = Integer.parseInt(data.select);
+                manager.openPage(ref, store, new QuestMainPage(playerRef, manager, quests,
+                    progressTracker, acceptStore, rotationManager, idx));
+            } catch (NumberFormatException ignored) {}
+        } else if ("leaderboard".equals(data.tab)) {
             manager.openLeaderboard(playerRef, ref, store);
         } else if ("challenges".equals(data.tab)) {
             manager.openChallengesHome(playerRef, ref, store);
@@ -147,12 +181,8 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
     }
 
     private static String toItemId(QuestObjective obj) {
-        if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) {
-            return "Deco_Bone_Skulls_Feran_Large";
-        }
-        if (obj.getAction() == com.doge.quests.model.QuestAction.HARVEST) {
-            return harvestItemId(obj.getTarget());
-        }
+        if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) return "Deco_Bone_Skulls_Feran_Large";
+        if (obj.getAction() == com.doge.quests.model.QuestAction.HARVEST) return harvestItemId(obj.getTarget());
         String target = obj.getTarget();
         if (target == null || target.isBlank()) return "";
         String[] parts = target.split("_");
@@ -168,7 +198,6 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
 
     private static String harvestItemId(String target) {
         if (target == null || target.isBlank()) return "";
-        // Use first target when pipe-separated
         String s = target.split("\\|")[0].trim();
         String crop = com.doge.quests.model.QuestObjective.toCropName(s);
         return crop.isEmpty() ? "" : "Plant_Crop_" + crop + "_Item";
@@ -177,11 +206,13 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
     public static class Data {
         private String tab;
         private String action;
+        private String select;
 
         public static final BuilderCodec<Data> CODEC = BuilderCodec
             .<Data>builder(Data.class, Data::new)
             .addField(new KeyedCodec<>("Tab",    Codec.STRING), (d, v) -> d.tab    = v, d -> d.tab)
             .addField(new KeyedCodec<>("Action", Codec.STRING), (d, v) -> d.action = v, d -> d.action)
+            .addField(new KeyedCodec<>("Select", Codec.STRING), (d, v) -> d.select = v, d -> d.select)
             .build();
     }
 }

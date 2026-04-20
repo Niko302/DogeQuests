@@ -169,6 +169,7 @@ public final class HytaleTypes {
             case BREAK, PLACE -> getBlockTargets();
             case KILL         -> getKillTargets();
             case HARVEST      -> getHarvestTargets();
+            case EXPLORE      -> BIOME_LIST;
         };
     }
 
@@ -179,6 +180,7 @@ public final class HytaleTypes {
             case PLACE   -> "Place Block";
             case KILL    -> "Kill Entity";
             case HARVEST -> "Harvest Crop";
+            case EXPLORE -> "Explore Biome";
         };
     }
 
@@ -198,6 +200,25 @@ public final class HytaleTypes {
         new TargetEntry("scorpion",     "Scorpion",      "Monster"),
         new TargetEntry("skeleton",     "Skeleton",      "Monster"),
         new TargetEntry("zombie",       "Zombie",        "Monster")
+    );
+
+    public static final List<TargetEntry> BIOME_LIST = List.of(
+        new TargetEntry("verdant_lowlands",    "Verdant Lowlands",    "Zone 1"),
+        new TargetEntry("ancient_forest",      "Ancient Forest",      "Zone 1"),
+        new TargetEntry("shrouded_forest",     "Shrouded Forest",     "Zone 1"),
+        new TargetEntry("stoneguard_peaks",    "Stoneguard Peaks",    "Zone 1"),
+        new TargetEntry("boreal_forest",       "Boreal Forest",       "Zone 2"),
+        new TargetEntry("frozen_tundra",       "Frozen Tundra",       "Zone 2"),
+        new TargetEntry("glacial_spires",      "Glacial Spires",      "Zone 2"),
+        new TargetEntry("sunken_desert",       "Sunken Desert",       "Zone 3"),
+        new TargetEntry("scorched_waste",      "Scorched Waste",      "Zone 3"),
+        new TargetEntry("salt_flats",          "Salt Flats",          "Zone 3"),
+        new TargetEntry("mangrove_coast",      "Mangrove Coast",      "Zone 4"),
+        new TargetEntry("jungle_canopy",       "Jungle Canopy",       "Zone 4"),
+        new TargetEntry("volcanic_islands",    "Volcanic Islands",    "Zone 4"),
+        new TargetEntry("underground_caves",   "Underground Caves",   "Underground"),
+        new TargetEntry("crystal_caverns",     "Crystal Caverns",     "Underground"),
+        new TargetEntry("glowstone_depths",    "Glowstone Depths",    "Underground")
     );
 
     private static final List<TargetEntry> HARVEST_FALLBACK = List.of(

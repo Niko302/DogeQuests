@@ -90,6 +90,9 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
 
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
             EventData.of("Button", "AddObj"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#FillTokensButton",
+            EventData.of("Button", "FillTokens")
+                .append("@TokenAmount", "#TokenAmountField.Value"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddRewButton",
             EventData.of("Button", "AddRew")
                 .append("@RewCmd", "#RewCmdField.Value")
@@ -110,7 +113,7 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
 
         if (data.localId != null && ch != null) ch.localId = data.localId.trim()
             .toLowerCase().replaceAll("[^a-z0-9_]", "_");
-        if (data.name  != null && ch != null) ch.name  = data.name;
+        if (data.name  != null && ch != null) ch.name  = data.name.length() > 25 ? data.name.substring(0, 25) : data.name;
         if (data.color != null && ch != null) ch.nameColor = data.color;
         if (data.desc  != null && ch != null) ch.description = data.desc;
 
@@ -122,11 +125,11 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
                     int i = Integer.parseInt(data.idx);
                     if (i >= 0 && i < ch.objectives.size()) {
                         ObjectiveDraft obj = ch.objectives.get(i);
+                        Runnable backToChallenge = () -> manager.openChallenge(playerRef, session.store, session.ref,
+                            session.world, session.currentCategoryId, session.currentChallengeIdx);
                         var player2 = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
                         player2.getPageManager().openCustomPage(ref, store,
-                            new QuestEditorObjDetailGui(playerRef, obj, () ->
-                                manager.openChallenge(playerRef, session.store, session.ref,
-                                    session.world, session.currentCategoryId, session.currentChallengeIdx)));
+                            new QuestEditorObjDetailGui(playerRef, manager, obj, i, backToChallenge));
                     }
                 }
             }
@@ -173,6 +176,28 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
                         session.currentCategoryId, session.currentChallengeIdx);
                 }
             }
+            case "FillTokens" -> {
+                String amountStr = data.tokenAmount != null ? data.tokenAmount.trim() : "";
+                if (!amountStr.isBlank() && ch != null) {
+                    try {
+                        long amt = Long.parseLong(amountStr);
+                        if (amt > 0) {
+                            RewardDraft newRew = new RewardDraft(
+                                "challengetokens give %player% " + amt,
+                                amt + " Challenge Tokens");
+                            if (session.editingRewIdx >= 0 && session.editingRewIdx < ch.rewards.size())
+                                ch.rewards.set(session.editingRewIdx, newRew);
+                            else
+                                ch.rewards.add(newRew);
+                            session.editingRewIdx  = -1;
+                            session.editRewCmd     = null;
+                            session.editRewDisplay = null;
+                            manager.openChallenge(playerRef, store, ref, session.world,
+                                session.currentCategoryId, session.currentChallengeIdx);
+                        }
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
             case "AddObj" ->
                 manager.openObjActionPicker(playerRef, store, ref, session.world);
             case "AddRew" -> {
@@ -208,8 +233,9 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
             .addField(new KeyedCodec<>("@Name",      Codec.STRING), (d, v) -> d.name = v,       d -> d.name)
             .addField(new KeyedCodec<>("@Color",     Codec.STRING), (d, v) -> d.color = v,      d -> d.color)
             .addField(new KeyedCodec<>("@Desc",      Codec.STRING), (d, v) -> d.desc = v,       d -> d.desc)
-            .addField(new KeyedCodec<>("@RewCmd",    Codec.STRING), (d, v) -> d.rewCmd = v,     d -> d.rewCmd)
-            .addField(new KeyedCodec<>("@RewDisplay",Codec.STRING), (d, v) -> d.rewDisplay = v, d -> d.rewDisplay)
+            .addField(new KeyedCodec<>("@RewCmd",    Codec.STRING), (d, v) -> d.rewCmd = v,       d -> d.rewCmd)
+            .addField(new KeyedCodec<>("@RewDisplay",Codec.STRING), (d, v) -> d.rewDisplay = v,   d -> d.rewDisplay)
+            .addField(new KeyedCodec<>("@TokenAmount",Codec.STRING), (d, v) -> d.tokenAmount = v, d -> d.tokenAmount)
             .build();
 
         private String button;
@@ -220,5 +246,6 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
         private String desc;
         private String rewCmd;
         private String rewDisplay;
+        private String tokenAmount;
     }
 }

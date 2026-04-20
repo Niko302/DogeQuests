@@ -49,11 +49,27 @@ public class ChallengeConfigLoader {
         this.challengesDir = dataDirectory.resolve("challenges");
     }
 
+    private static final List<String[]> DEFAULT_CATEGORIES = List.of(
+        new String[]{"building",  "Building"},
+        new String[]{"farming",   "Farming"},
+        new String[]{"hunting",   "Hunting"},
+        new String[]{"logging",   "Logging"},
+        new String[]{"mining",    "Mining"},
+        new String[]{"exploring", "Exploring"},
+        new String[]{"parkour",   "Parkour"}
+    );
+
     public List<ChallengeCategory> loadCategories() {
         if (!Files.exists(challengesDir)) {
             try { Files.createDirectories(challengesDir); } catch (IOException ignored) {}
-            return Collections.emptyList();
         }
+
+        boolean hasFiles = false;
+        try (Stream<Path> s = Files.list(challengesDir)) {
+            hasFiles = s.anyMatch(p -> p.getFileName().toString().endsWith(".yml"));
+        } catch (IOException ignored) {}
+
+        if (!hasFiles) writeDefaultFiles();
 
         List<ChallengeCategory> categories = new ArrayList<>();
         try (Stream<Path> files = Files.list(challengesDir)) {
@@ -71,6 +87,19 @@ public class ChallengeConfigLoader {
         return categories;
     }
 
+    private void writeDefaultFiles() {
+        for (String[] entry : DEFAULT_CATEGORIES) {
+            String id = entry[0], name = entry[1];
+            Path file = challengesDir.resolve(id + ".yml");
+            if (Files.exists(file)) continue;
+            String content = "category:\n  id: " + id + "\n  name: \"" + name + "\"\n\nchallenges: []\n";
+            try { Files.writeString(file, content); }
+            catch (IOException e) {
+                LOGGER.at(Level.WARNING).log("DogeQuests: Could not write default challenge file " + id + ".yml: " + e.getMessage());
+            }
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private ChallengeCategory loadCategory(Path file) {
         try (InputStream in = Files.newInputStream(file)) {
@@ -83,15 +112,15 @@ public class ChallengeConfigLoader {
             if (catId == null || catId.isBlank()) return null;
 
             List<Map<String, Object>> rawChallenges = (List<Map<String, Object>>) root.get("challenges");
-            if (rawChallenges == null || rawChallenges.isEmpty()) return null;
 
             List<Challenge> challenges = new ArrayList<>();
-            for (Map<String, Object> cm : rawChallenges) {
-                Challenge c = parseChallenge(catId, cm);
-                if (c != null) challenges.add(c);
+            if (rawChallenges != null) {
+                for (Map<String, Object> cm : rawChallenges) {
+                    Challenge c = parseChallenge(catId, cm);
+                    if (c != null) challenges.add(c);
+                }
             }
 
-            if (challenges.isEmpty()) return null;
             return new ChallengeCategory(catId, catName, challenges);
         } catch (Exception e) {
             LOGGER.at(Level.SEVERE).log(

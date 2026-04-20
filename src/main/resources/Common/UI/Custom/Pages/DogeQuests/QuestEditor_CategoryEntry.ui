@@ -36,6 +36,13 @@ Group {
     Style: @Btn;
   }
 
+  TextButton #DuplicateChallengeButton {
+    Anchor: (Width: 55, Height: 30, Right: 4);
+    Padding: (Horizontal: 4);
+    Text: "Copy";
+    Style: @Btn;
+  }
+
   TextButton #DeleteChallengeButton {
     Anchor: (Width: 30, Height: 30);
     Padding: (Horizontal: 4);

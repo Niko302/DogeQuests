@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 660, Height: 620);
+    Anchor: (Width: 660, Height: 720);
 
     #Title {
       $C.@Title { @Text = "Edit Challenge"; }
@@ -37,7 +37,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
         Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Challenge name…"; }
+        $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Challenge name…"; MaxLength: 25; }
       }
 
       // Color row
@@ -81,6 +81,15 @@ $C.@PageOverlay {
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Left: 4);
         Group #RewCards { LayoutMode: Top; }
+      }
+
+      // Tokens quick-add row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 30, Bottom: 3, Top: 4);
+        Label { Text: "Tokens:"; Style: (FontSize: 13, TextColor: #ffaa00, RenderBold: true); Anchor: (Width: 70, Height: 26, Vertical: 0); }
+        $C.@TextField #TokenAmountField { FlexWeight: 1; Anchor: (Height: 26, Right: 4); Style: (FontSize: 13, TextColor: #ffffff); PlaceholderText: "e.g. 50"; }
+        TextButton #FillTokensButton { Anchor: (Width: 60, Height: 26); Padding: (Horizontal: 8); Text: "+ Add"; Style: @Btn; }
       }
 
       // Inline reward add row

@@ -5,6 +5,8 @@ import com.doge.quests.hud.QuestProgressHudManager;
 import com.doge.quests.challenge.ChallengeConfigLoader;
 import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.challenge.ChallengeProgressStore;
+import com.doge.quests.challenge.ChallengeTokenStore;
+import com.doge.quests.command.ChallengeTokenCommand;
 import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
 import com.doge.quests.config.QuestConfigLoader;
@@ -68,6 +70,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private ActionDispatcher dispatcher;
     private ChallengeDispatcher challengeDispatcher;
     private ChallengeProgressStore challengeProgressStore;
+    private ChallengeTokenStore challengeTokenStore;
     private ChallengeConfigLoader challengeConfigLoader;
     private List<ChallengeCategory> challengeCategories;
     private NpcBindManager npcBindManager;
@@ -153,6 +156,9 @@ public class DogeQuestsPlugin extends JavaPlugin {
         challengeProgressStore = new ChallengeProgressStore(this.getDataDirectory());
         challengeProgressStore.load();
 
+        challengeTokenStore = new ChallengeTokenStore(this.getDataDirectory());
+        challengeTokenStore.load();
+
         challengeDispatcher = new ChallengeDispatcher(challengeCategories, challengeProgressStore);
 
         // ── Leaderboard manager ───────────────────────────────────────────────
@@ -212,12 +218,13 @@ public class DogeQuestsPlugin extends JavaPlugin {
             progressTracker.save();
             acceptStore.save();
             challengeProgressStore.save();
+            challengeTokenStore.save();
         }, 5, 5, TimeUnit.MINUTES);
 
         // GUI integration (no-op if DogeGui not installed)
         guiManager = new QuestNativeGuiManager(
             quests, progressTracker, acceptStore, rotationManager, monthlyTopRewards,
-            challengeCategories, challengeProgressStore);
+            challengeCategories, challengeProgressStore, challengeTokenStore);
 
         // Quest editor GUI (no-op if DogeGui not installed)
         editorManager = new QuestEditorManager(this);
@@ -238,9 +245,11 @@ public class DogeQuestsPlugin extends JavaPlugin {
 
         // Commands
         this.getCommandRegistry().registerCommand(
-            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this, editorManager));
+            new DogeQuestsCommand(quests, progressTracker, acceptStore, npcBindManager, npcLinkStore, this, editorManager, challengeCategories, challengeProgressStore));
         this.getCommandRegistry().registerCommand(
             new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager, editorManager, hudManager));
+        this.getCommandRegistry().registerCommand(
+            new ChallengeTokenCommand(challengeTokenStore));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }
@@ -254,6 +263,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         acceptStore.save();
         npcLinkStore.save();
         if (challengeProgressStore != null) challengeProgressStore.save();
+        if (challengeTokenStore    != null) challengeTokenStore.save();
         this.getLogger().at(Level.INFO).log("DogeQuests: Progress saved. Shutting down.");
     }
 
@@ -281,6 +291,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         progressTracker.save();
         acceptStore.save();
         if (challengeProgressStore != null) challengeProgressStore.save();
+        if (challengeTokenStore    != null) challengeTokenStore.save();
 
         // Reload config
         dailyHours  = 24;
@@ -329,6 +340,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
             progressTracker.save();
             acceptStore.save();
             challengeProgressStore.save();
+            challengeTokenStore.save();
         }, 5, 5, TimeUnit.MINUTES);
 
         // Clear target-picker block cache so next open rescans the asset map

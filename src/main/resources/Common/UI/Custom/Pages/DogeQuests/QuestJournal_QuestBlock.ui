@@ -28,6 +28,12 @@ Group {
     LayoutMode: Top;
   }
 
+  Label #RewardsLabel {
+    Text: "Rewards:";
+    Style: (FontSize: 20, TextColor: #ffaa00, RenderBold: true);
+    Anchor: (Top: 6, Bottom: 2);
+  }
+
   Group #RewardRows {
     LayoutMode: Top;
   }

@@ -1,0 +1,29 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 12, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 12, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 12, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  LayoutMode: Left;
+  Anchor: (Bottom: 2, Height: 26);
+
+  ItemIcon #SelIcon {
+    Anchor: (Width: 22, Height: 22, Right: 6, Vertical: 0);
+  }
+  Label #SelLabel {
+    Text: "target";
+    Style: (FontSize: 13, TextColor: #cccccc);
+    FlexWeight: 1;
+    Anchor: (Vertical: 0);
+  }
+  TextButton #RemoveBtn {
+    Anchor: (Width: 30, Height: 22, Left: 6, Vertical: 0);
+    Padding: (Horizontal: 4);
+    Text: "[X]";
+    Style: @Btn;
+  }
+}

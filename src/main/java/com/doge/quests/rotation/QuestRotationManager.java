@@ -189,6 +189,24 @@ public class QuestRotationManager {
         return "less than a minute";
     }
 
+    /** Returns the shortest remaining time among all daily rotation groups, or null if none. */
+    public String getNextDailyResetText() {
+        return groups.stream()
+            .filter(g -> !g.isWeekly())
+            .map(g -> getTimeRemainingText(g.getBaseId()))
+            .filter(t -> t != null)
+            .findFirst().orElse(null);
+    }
+
+    /** Returns the shortest remaining time among all weekly rotation groups, or null if none. */
+    public String getNextWeeklyResetText() {
+        return groups.stream()
+            .filter(QuestRotationGroup::isWeekly)
+            .map(g -> getTimeRemainingText(g.getBaseId()))
+            .filter(t -> t != null)
+            .findFirst().orElse(null);
+    }
+
     /** Saves rotation state and shuts down the scheduler. */
     public void shutdown() {
         scheduler.shutdownNow();

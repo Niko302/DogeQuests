@@ -47,22 +47,22 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
         List<Challenge> challenges = category.getChallenges();
 
         if (challenges.isEmpty()) {
-            cmd.append("#ChallengeCards", "Pages/DogeQuests/QuestJournal_ChallengeBlock.ui");
-            cmd.set("#ChallengeCards[0] #ChallengeName.Text", "No challenges in this category.");
+            cmd.append("#ColLeft", "Pages/DogeQuests/QuestJournal_ChallengeCard.ui");
+            cmd.set("#ColLeft[0] #ChallengeName.Text", "No challenges in this category.");
         } else {
             for (int i = 0; i < challenges.size(); i++) {
                 Challenge ch = challenges.get(i);
                 boolean claimed  = progressStore.hasClaimed(ch.getId(), uuid);
                 boolean complete = !claimed && progressStore.isComplete(ch, uuid);
-                String prefix = "#ChallengeCards[" + i + "] ";
 
-                cmd.append("#ChallengeCards", "Pages/DogeQuests/QuestJournal_ChallengeBlock.ui");
+                String col = (i % 2 == 0) ? "#ColLeft" : "#ColRight";
+                int colIdx = i / 2;
+                String prefix = col + "[" + colIdx + "] ";
+
+                cmd.append(col, "Pages/DogeQuests/QuestJournal_ChallengeCard.ui");
                 cmd.set(prefix + "#ChallengeName.Text", ch.getName());
                 if (ch.getNameColor() != null && !ch.getNameColor().isBlank()) {
                     cmd.set(prefix + "#ChallengeName.Style.TextColor", ch.getNameColor());
-                }
-                if (ch.getDescription() != null && !ch.getDescription().isBlank()) {
-                    cmd.set(prefix + "#ChallengeDesc.Text", ch.getDescription());
                 }
 
                 List<QuestObjective> objs = ch.getObjectives();
@@ -113,7 +113,7 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
             case "close" -> close();
             case "claim" -> {
                 if (data.chalId != null) {
-                    manager.claimChallengeInternal(playerRef, ref, store, data.chalId, category);
+                    manager.claimChallengeInternal(playerRef, ref, store, data.chalId, category, data.chalId);
                 }
             }
         }

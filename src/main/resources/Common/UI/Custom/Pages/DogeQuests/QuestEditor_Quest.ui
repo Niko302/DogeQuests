@@ -29,7 +29,7 @@ $C.@PageOverlay {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
         Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Quest name…"; }
+        $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Quest name…"; MaxLength: 25; }
       }
 
       // Color row

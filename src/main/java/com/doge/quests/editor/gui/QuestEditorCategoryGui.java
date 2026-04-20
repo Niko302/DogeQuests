@@ -53,6 +53,9 @@ public class QuestEditorCategoryGui extends InteractiveCustomUIPage<QuestEditorC
                 "#ChallengeCards[" + i + "] #EditChallengeButton",
                 EventData.of("Button", "EditChallenge").append("ChallengeIdx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#ChallengeCards[" + i + "] #DuplicateChallengeButton",
+                EventData.of("Button", "DuplicateChallenge").append("ChallengeIdx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ChallengeCards[" + i + "] #DeleteChallengeButton",
                 EventData.of("Button", "DeleteChallenge").append("ChallengeIdx", String.valueOf(i)), false);
         }
@@ -85,6 +88,14 @@ public class QuestEditorCategoryGui extends InteractiveCustomUIPage<QuestEditorC
                     int idx = Integer.parseInt(data.challengeIdx);
                     manager.openChallenge(playerRef, store, ref, session.world,
                         session.currentCategoryId, idx);
+                }
+            }
+            case "DuplicateChallenge" -> {
+                if (data.challengeIdx != null && cat != null) {
+                    int idx = Integer.parseInt(data.challengeIdx);
+                    if (idx >= 0 && idx < cat.challenges.size())
+                        cat.challenges.add(idx + 1, cat.challenges.get(idx).copy());
+                    manager.openCategory(playerRef, store, ref, session.world, session.currentCategoryId);
                 }
             }
             case "DeleteChallenge" -> {

@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 640, Height: 580);
+    Anchor: (Width: 900, Height: 700);
 
     #Title {
       $C.@Title { @Text = "Challenges"; }
@@ -30,8 +30,20 @@ $C.@PageOverlay {
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Left: 4, Right: 4);
 
-        Group #ChallengeCards {
-          LayoutMode: Top;
+        Group #ChallengeColumns {
+          LayoutMode: Left;
+
+          Group #ColLeft {
+            FlexWeight: 1;
+            LayoutMode: Top;
+            Padding: (Right: 6);
+          }
+
+          Group #ColRight {
+            FlexWeight: 1;
+            LayoutMode: Top;
+            Padding: (Left: 6);
+          }
         }
       }
 

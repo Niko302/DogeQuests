@@ -54,7 +54,9 @@ public class ChallengeProgressStore {
     }
 
     public boolean isComplete(Challenge challenge, UUID player) {
-        for (var obj : challenge.getObjectives()) {
+        List<com.doge.quests.model.QuestObjective> objs = challenge.getObjectives();
+        if (objs.isEmpty()) return false;
+        for (var obj : objs) {
             if (get(player, challenge.getId(), obj.getId()) < obj.getAmount()) return false;
         }
         return true;
@@ -67,6 +69,18 @@ public class ChallengeProgressStore {
 
     public void markClaimed(String challengeId, UUID player) {
         claimed.computeIfAbsent(challengeId, k -> ConcurrentHashMap.newKeySet()).add(player);
+    }
+
+    public void resetPlayer(UUID player, String challengeId) {
+        Map<String, Map<String, AtomicInteger>> byChallenge = progress.get(player);
+        if (byChallenge != null) byChallenge.remove(challengeId);
+        Set<UUID> c = claimed.get(challengeId);
+        if (c != null) c.remove(player);
+    }
+
+    public void resetPlayerAll(UUID player) {
+        progress.remove(player);
+        claimed.values().forEach(set -> set.remove(player));
     }
 
     // ── Persistence ───────────────────────────────────────────────────────────

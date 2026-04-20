@@ -3,6 +3,8 @@ package com.doge.quests.command;
 import com.doge.quests.DogeQuestsPlugin;
 import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.editor.QuestEditorSession;
+import com.doge.quests.challenge.ChallengeCategory;
+import com.doge.quests.challenge.ChallengeProgressStore;
 import com.doge.quests.model.QuestAction;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
@@ -49,12 +51,16 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
     private final NpcLinkStore linkStore;
     private final DogeQuestsPlugin plugin;
     private final QuestEditorManager editorManager;
+    private final List<ChallengeCategory> challengeCategories;
+    private final ChallengeProgressStore challengeProgressStore;
 
     public DogeQuestsCommand(List<Quest> quests, ProgressTracker progressTracker,
                              QuestAcceptStore acceptStore,
                              NpcBindManager bindManager, NpcLinkStore linkStore,
                              DogeQuestsPlugin plugin,
-                             QuestEditorManager editorManager) {
+                             QuestEditorManager editorManager,
+                             List<ChallengeCategory> challengeCategories,
+                             ChallengeProgressStore challengeProgressStore) {
         super("dogequests", "DogeQuests commands");
         this.quests = quests;
         this.progressTracker = progressTracker;
@@ -63,6 +69,8 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
         this.linkStore = linkStore;
         this.plugin = plugin;
         this.editorManager = editorManager;
+        this.challengeCategories = challengeCategories;
+        this.challengeProgressStore = challengeProgressStore;
         this.setAllowsExtraArguments(true);
         this.addAliases("dq", "bq");
     }
@@ -94,8 +102,9 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             case "link"         -> handleLink(playerRef, store, ref, args);
             case "unlink"       -> handleUnlink(playerRef, store, ref, args);
             case "links"        -> handleLinks(playerRef, store, ref);
-            case "resetplayer"  -> handleResetPlayer(playerRef, store, ref, args);
-            case "reload"       -> handleReload(playerRef, store, ref);
+            case "resetplayer"     -> handleResetPlayer(playerRef, store, ref, args);
+            case "resetchallenge"  -> handleResetChallenge(playerRef, store, ref, args);
+            case "reload"          -> handleReload(playerRef, store, ref);
             case "bypass"       -> handleBypass(playerRef, store, ref);
             // ── Quest editor ──────────────────────────────────────────────────
             case "editor",
@@ -268,6 +277,57 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                 Message.raw("Reset quest \"" + quest.getId() + "\" for " + targetName + ".").color(Color.GREEN));
             target.sendMessage(
                 Message.raw("Your progress for quest \"" + quest.getDisplayName() + "\" has been reset by an admin.").color(Color.GRAY));
+        }
+    }
+
+    // ── /bq resetchallenge <player> <challengeId|all> ─────────────────────────
+
+    private void handleResetChallenge(PlayerRef playerRef,
+                                      Store<EntityStore> store,
+                                      Ref<EntityStore> ref,
+                                      String[] args) {
+        Player player = store.getComponent(ref, Player.getComponentType());
+        if (player == null || !player.hasPermission("dogequests.admin")) {
+            playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
+            return;
+        }
+
+        if (args.length < 4) {
+            playerRef.sendMessage(Message.raw("Usage: /bq resetchallenge <player> <challengeId|all>").color(Color.RED));
+            return;
+        }
+
+        String targetName = args[2];
+        String chalArg    = args[3];
+
+        PlayerRef target = Universe.get().getPlayerByUsername(targetName, NameMatching.EXACT_IGNORE_CASE);
+        if (target == null) {
+            playerRef.sendMessage(Message.raw("Player \"" + targetName + "\" is not online.").color(Color.RED));
+            return;
+        }
+        UUID targetUUID = target.getUuid();
+
+        if (chalArg.equalsIgnoreCase("all")) {
+            challengeProgressStore.resetPlayerAll(targetUUID);
+            playerRef.sendMessage(
+                Message.raw("Reset all challenge progress for " + targetName + ".").color(Color.GREEN));
+            target.sendMessage(
+                Message.raw("Your challenge progress has been reset by an admin.").color(Color.GRAY));
+        } else {
+            String matchedId = challengeCategories.stream()
+                .flatMap(c -> c.getChallenges().stream())
+                .map(c -> c.getId())
+                .filter(id -> id.equalsIgnoreCase(chalArg))
+                .findFirst().orElse(null);
+            if (matchedId == null) {
+                playerRef.sendMessage(Message.raw("Unknown challenge: \"" + chalArg + "\"").color(Color.RED));
+                return;
+            }
+            challengeProgressStore.resetPlayer(targetUUID, matchedId);
+            playerRef.sendMessage(
+                Message.raw("Reset challenge \"" + matchedId + "\" for " + targetName + ".").color(Color.GREEN));
+            target.sendMessage(
+                Message.raw("Your progress for challenge \"" + matchedId + "\" has been reset by an admin.").color(Color.GRAY));
         }
     }
 
@@ -466,8 +526,10 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
             "  /dq links                           — list all NPC links [admin]\n" +
             "  /dq reload                          — reload config and quest files [admin]\n" +
             "  /dq bypass                          — toggle anti-abuse bypass for yourself [admin]\n" +
-            "  /bq resetplayer <player> <questId>  — reset a player's quest [admin]\n" +
-            "  /bq resetplayer <player> all        — reset all quests for a player [admin]"
+            "  /bq resetplayer <player> <questId>       — reset a player's quest [admin]\n" +
+            "  /bq resetplayer <player> all             — reset all quests for a player [admin]\n" +
+            "  /bq resetchallenge <player> <challengeId> — reset a player's challenge [admin]\n" +
+            "  /bq resetchallenge <player> all          — reset all challenges for a player [admin]"
         ));
     }
 

@@ -3,6 +3,7 @@ package com.doge.quests.gui.native_;
 import com.doge.quests.challenge.Challenge;
 import com.doge.quests.challenge.ChallengeCategory;
 import com.doge.quests.challenge.ChallengeProgressStore;
+import com.doge.quests.challenge.ChallengeTokenStore;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestReward;
 import com.doge.quests.progress.ProgressTracker;
@@ -32,12 +33,14 @@ public class QuestNativeGuiManager {
     private final List<QuestReward> monthlyTopRewards;
     private List<ChallengeCategory> challengeCategories;
     private final ChallengeProgressStore challengeProgressStore;
+    private final ChallengeTokenStore challengeTokenStore;
 
     public QuestNativeGuiManager(List<Quest> quests, ProgressTracker progressTracker,
                                  QuestAcceptStore acceptStore, QuestRotationManager rotationManager,
                                  List<QuestReward> monthlyTopRewards,
                                  List<ChallengeCategory> challengeCategories,
-                                 ChallengeProgressStore challengeProgressStore) {
+                                 ChallengeProgressStore challengeProgressStore,
+                                 ChallengeTokenStore challengeTokenStore) {
         this.quests = quests;
         this.progressTracker = progressTracker;
         this.acceptStore = acceptStore;
@@ -45,6 +48,7 @@ public class QuestNativeGuiManager {
         this.monthlyTopRewards = monthlyTopRewards;
         this.challengeCategories = challengeCategories;
         this.challengeProgressStore = challengeProgressStore;
+        this.challengeTokenStore = challengeTokenStore;
     }
 
     public boolean isAvailable() { return true; }
@@ -107,7 +111,7 @@ public class QuestNativeGuiManager {
             }
         }
         if (found == null || foundCat == null) return;
-        claimChallengeInternal(playerRef, ref, store, challengeId, foundCat);
+        claimChallengeInternal(playerRef, ref, store, challengeId, foundCat, challengeId);
     }
 
     // ── Internal navigation (called by pages) ─────────────────────────────────
@@ -123,20 +127,18 @@ public class QuestNativeGuiManager {
     }
 
     void openChallengesHome(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
-        openPage(ref, store, new QuestChallengesHomePage(playerRef, this, challengeCategories));
+        openPage(ref, store, new QuestChallengesPage(playerRef, this, challengeCategories,
+            challengeProgressStore, challengeTokenStore, null));
     }
 
     void openCategory(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store,
                       String categoryId) {
-        ChallengeCategory cat = challengeCategories.stream()
-            .filter(c -> c.getId().equals(categoryId))
-            .findFirst().orElse(null);
-        if (cat == null) return;
-        openPage(ref, store, new QuestCategoryPage(playerRef, this, cat, challengeProgressStore));
+        openPage(ref, store, new QuestChallengesPage(playerRef, this, challengeCategories,
+            challengeProgressStore, challengeTokenStore, categoryId));
     }
 
     void claimChallengeInternal(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store,
-                                String challengeId, ChallengeCategory cat) {
+                                String challengeId, ChallengeCategory cat, String selectedChallengeId) {
         Challenge ch = cat.getChallenges().stream()
             .filter(c -> c.getId().equals(challengeId))
             .findFirst().orElse(null);
@@ -148,13 +150,22 @@ public class QuestNativeGuiManager {
             QuestSoundPlayer.playComplete(playerRef);
             String username = playerRef.getUsername();
             for (QuestReward reward : ch.getRewards()) {
-                CommandManager.get().handleCommand(ConsoleSender.INSTANCE,
-                    reward.getCommand().replace("%player%", username));
+                String cmd = reward.getCommand().replace("%player%", username);
+                if (cmd.startsWith("challengetokens give ")) {
+                    String[] parts = cmd.split("\\s+");
+                    if (parts.length >= 4) {
+                        try { challengeTokenStore.give(playerRef.getUuid(), Long.parseLong(parts[3])); }
+                        catch (NumberFormatException ignored) {}
+                    }
+                } else {
+                    CommandManager.get().handleCommand(ConsoleSender.INSTANCE, cmd);
+                }
             }
         }
 
-        // Re-open the category to reflect new state
-        openPage(ref, store, new QuestCategoryPage(playerRef, this, cat, challengeProgressStore));
+        // Re-open the challenges page to reflect new state
+        openPage(ref, store, new QuestChallengesPage(playerRef, this, challengeCategories,
+            challengeProgressStore, challengeTokenStore, cat.getId(), selectedChallengeId));
     }
 
     // ── Reward execution (static utility) ─────────────────────────────────────
@@ -169,8 +180,8 @@ public class QuestNativeGuiManager {
 
     // ── Helper ────────────────────────────────────────────────────────────────
 
-    private static void openPage(Ref<EntityStore> ref, Store<EntityStore> store,
-                                 com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage page) {
+    static void openPage(Ref<EntityStore> ref, Store<EntityStore> store,
+                         com.hypixel.hytale.server.core.entity.entities.player.pages.CustomUIPage page) {
         Player player = store.getComponent(ref, Player.getComponentType());
         if (player != null) {
             player.getPageManager().openCustomPage(ref, store, page);

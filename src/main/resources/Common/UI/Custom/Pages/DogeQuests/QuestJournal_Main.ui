@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 640, Height: 560);
+    Anchor: (Width: 900, Height: 700);
 
     #Title {
       $C.@Title { @Text = "Quest Journal"; }
@@ -21,7 +21,6 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 36, Bottom: 10);
-
         TextButton #TabQuests {
           FlexWeight: 1;
           Anchor: (Height: 34, Right: 5);
@@ -42,14 +41,24 @@ $C.@PageOverlay {
         }
       }
 
-      Group #QuestList {
+      Group {
+        LayoutMode: Left;
         FlexWeight: 1;
-        LayoutMode: TopScrolling;
-        ScrollbarStyle: $C.@DefaultScrollbarStyle;
-        Padding: (Left: 4, Right: 4);
 
-        Group #QuestCards {
-          LayoutMode: Top;
+        Group #Sidebar {
+          Anchor: (Width: 250, Right: 8);
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Left: 2, Right: 2);
+          Group #SidebarItems { LayoutMode: Top; }
+        }
+
+        Group #DetailPanel {
+          FlexWeight: 1;
+          LayoutMode: TopScrolling;
+          ScrollbarStyle: $C.@DefaultScrollbarStyle;
+          Padding: (Left: 4, Right: 4);
+          Group #DetailContent { LayoutMode: Top; }
         }
       }
 

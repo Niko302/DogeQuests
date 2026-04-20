@@ -42,6 +42,10 @@ public class QuestEditorSession {
     /** Index of the objective being replaced; -1 means "add new". */
     public int editingObjIdx = -1;
 
+    /** When true the target picker should return to the obj-detail popup instead of the quest/challenge form. */
+    public boolean  editObjDetail    = false;
+    public Runnable objDetailOnClose = null;
+
     // ── Pending reward being built ────────────────────────────────────────────
 
     public RewardDraft pendingReward;

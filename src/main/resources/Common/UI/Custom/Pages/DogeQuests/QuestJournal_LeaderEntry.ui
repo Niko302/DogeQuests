@@ -9,22 +9,22 @@ $C = "../../Common.ui";
 
 Group {
   LayoutMode: Left;
-  Anchor: (Height: 42, Bottom: 4);
+  Anchor: (Height: 34, Bottom: 3);
 
   Label #Rank {
     Text: "#1";
-    Style: (FontSize: 24, TextColor: #ffaa00, RenderBold: true);
-    Anchor: (Width: 66, Vertical: 0);
+    Style: (FontSize: 18, TextColor: #ffaa00, RenderBold: true);
+    Anchor: (Width: 54, Vertical: 0);
   }
   Label #PlayerName {
     Text: "Player";
-    Style: (FontSize: 24, TextColor: #ffffff);
+    Style: (FontSize: 18, TextColor: #ffffff);
     FlexWeight: 1;
     Anchor: (Vertical: 0);
   }
   Label #QuestCount {
     Text: "0 quests";
-    Style: (FontSize: 21, TextColor: #55ff55);
-    Anchor: (Width: 100, Vertical: 0);
+    Style: (FontSize: 16, TextColor: #55ff55);
+    Anchor: (Width: 90, Vertical: 0);
   }
 }

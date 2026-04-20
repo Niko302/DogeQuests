@@ -205,7 +205,40 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                     "Objective added: " + session.pendingObjective.action.name()
                     + " " + targetId + " x" + amount).color(Color.GREEN));
 
-                if (session.editingChallenge) {
+                if (session.editObjDetail) {
+                    // Return to the obj-detail popup after updating the objective's targets
+                    int editIdx = session.editingObjIdx;
+                    ObjectiveDraft updated = session.pendingObjective;
+                    updated.amount = amount;
+                    ObjectiveDraft liveObj = null;
+                    if (session.editingChallenge) {
+                        com.doge.quests.editor.ChallengeDraft ch = session.getCurrentChallenge();
+                        if (ch != null && editIdx >= 0 && editIdx < ch.objectives.size()) {
+                            ch.objectives.get(editIdx).target = updated.target;
+                            liveObj = ch.objectives.get(editIdx);
+                        }
+                    } else {
+                        QuestDraft q = session.getCurrentQuest();
+                        if (q != null && editIdx >= 0 && editIdx < q.objectives.size()) {
+                            q.objectives.get(editIdx).target = updated.target;
+                            liveObj = q.objectives.get(editIdx);
+                        }
+                    }
+                    Runnable closeRunnable = session.objDetailOnClose;
+                    session.pendingObjective = null;
+                    session.editingObjIdx    = -1;
+                    session.editObjDetail    = false;
+                    session.objDetailOnClose = null;
+                    com.hypixel.hytale.server.core.entity.entities.Player pl =
+                        store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                    if (liveObj != null) {
+                        ObjectiveDraft finalObj = liveObj;
+                        pl.getPageManager().openCustomPage(ref, store,
+                            new QuestEditorObjDetailGui(playerRef, manager, finalObj, editIdx, closeRunnable));
+                    } else if (closeRunnable != null) {
+                        closeRunnable.run();
+                    }
+                } else if (session.editingChallenge) {
                     com.doge.quests.editor.ChallengeDraft ch = session.getCurrentChallenge();
                     if (ch != null) {
                         int editIdx = session.editingObjIdx;

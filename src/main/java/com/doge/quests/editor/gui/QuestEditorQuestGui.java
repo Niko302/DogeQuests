@@ -118,7 +118,7 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         QuestDraft q = session.getCurrentQuest();
 
         // Live field updates (ValueChanged events — no button set)
-        if (data.name != null && q != null) q.name = data.name;
+        if (data.name != null && q != null) q.name = data.name.length() > 25 ? data.name.substring(0, 25) : data.name;
         if (data.color != null && q != null) q.nameColor = data.color;
         if (data.desc != null && q != null) q.description = data.desc;
         if (data.partMin != null && q != null) {
@@ -144,11 +144,11 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     int i = Integer.parseInt(data.idx);
                     if (i >= 0 && i < q.objectives.size()) {
                         ObjectiveDraft obj = q.objectives.get(i);
+                        Runnable backToQuest = () -> manager.openQuest(playerRef, session.store, session.ref,
+                            session.world, session.currentFileId, session.currentQuestIdx);
                         var player2 = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
                         player2.getPageManager().openCustomPage(ref, store,
-                            new QuestEditorObjDetailGui(playerRef, obj, () ->
-                                manager.openQuest(playerRef, session.store, session.ref,
-                                    session.world, session.currentFileId, session.currentQuestIdx)));
+                            new QuestEditorObjDetailGui(playerRef, manager, obj, i, backToQuest));
                     }
                 }
             }

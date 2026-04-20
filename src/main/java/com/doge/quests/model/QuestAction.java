@@ -4,7 +4,8 @@ public enum QuestAction {
     BREAK,
     PLACE,
     KILL,
-    HARVEST;
+    HARVEST,
+    EXPLORE;
 
     public static QuestAction fromString(String s) {
         return valueOf(s.toUpperCase());

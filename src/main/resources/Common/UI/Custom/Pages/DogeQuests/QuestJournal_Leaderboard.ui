@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 640, Height: 580);
+    Anchor: (Width: 900, Height: 700);
 
     #Title {
       $C.@Title { @Text = "Leaderboard"; }
@@ -50,7 +50,7 @@ $C.@PageOverlay {
 
         Label #PrizesTitle {
           Text: "Monthly Prizes";
-          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
           Anchor: (Bottom: 4);
         }
 
@@ -64,13 +64,13 @@ $C.@PageOverlay {
 
         Label #MonthlyTitle {
           Text: "Monthly Rankings";
-          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
           Anchor: (Bottom: 4);
         }
 
         Label #MonthlyReset {
           Text: "Resets in ...";
-          Style: (FontSize: 20, TextColor: #888888);
+          Style: (FontSize: 16, TextColor: #888888);
           Anchor: (Bottom: 6);
         }
 
@@ -84,7 +84,7 @@ $C.@PageOverlay {
 
         Label #AllTimeTitle {
           Text: "All Time Rankings";
-          Style: (FontSize: 27, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
           Anchor: (Bottom: 6);
         }
 
@@ -100,33 +100,33 @@ $C.@PageOverlay {
 
         Label #MonthlyLabel {
           Text: "Monthly:";
-          Style: (FontSize: 23, TextColor: #aaaaaa);
-          Anchor: (Width: 105, Vertical: 0);
+          Style: (FontSize: 18, TextColor: #aaaaaa);
+          Anchor: (Width: 90, Vertical: 0);
         }
         Label #MonthlyRank {
           Text: "-";
-          Style: (FontSize: 23, TextColor: #ffaa00, RenderBold: true);
-          Anchor: (Width: 80, Vertical: 0);
+          Style: (FontSize: 18, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 65, Vertical: 0);
         }
         Label #MonthlyCount {
           Text: "";
-          Style: (FontSize: 21, TextColor: #55ffff);
-          Anchor: (Width: 130, Vertical: 0);
+          Style: (FontSize: 17, TextColor: #55ffff);
+          Anchor: (Width: 120, Vertical: 0);
         }
         Label #AllTimeLabel {
           Text: "All Time:";
-          Style: (FontSize: 23, TextColor: #aaaaaa);
-          Anchor: (Width: 105, Vertical: 0);
+          Style: (FontSize: 18, TextColor: #aaaaaa);
+          Anchor: (Width: 90, Vertical: 0);
         }
         Label #AllTimeRank {
           Text: "-";
-          Style: (FontSize: 23, TextColor: #ffaa00, RenderBold: true);
-          Anchor: (Width: 80, Vertical: 0);
+          Style: (FontSize: 18, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 65, Vertical: 0);
         }
         Label #AllTimeCount {
           Text: "";
-          Style: (FontSize: 21, TextColor: #55ffff);
-          Anchor: (Width: 130, Vertical: 0);
+          Style: (FontSize: 17, TextColor: #55ffff);
+          Anchor: (Width: 120, Vertical: 0);
         }
       }
 

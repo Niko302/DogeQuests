@@ -44,11 +44,22 @@ $C.@PageOverlay {
         Group #TargetCards { LayoutMode: Top; }
       }
 
-      TextButton #CloseButton {
+      Group {
+        LayoutMode: Left;
         Anchor: (Height: 32, Top: 8);
-        Padding: (Horizontal: 12);
-        Text: "Close";
-        Style: @Btn;
+        TextButton #AddTargetButton {
+          FlexWeight: 1;
+          Anchor: (Height: 32, Right: 6);
+          Padding: (Horizontal: 12);
+          Text: "+ Add Target";
+          Style: @Btn;
+        }
+        TextButton #CloseButton {
+          Anchor: (Width: 80, Height: 32);
+          Padding: (Horizontal: 12);
+          Text: "Close";
+          Style: @Btn;
+        }
       }
     }
   }

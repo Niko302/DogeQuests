@@ -123,6 +123,9 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
         if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) {
             return "Deco_Bone_Skulls_Feran_Large";
         }
+        if (obj.getAction() == com.doge.quests.model.QuestAction.HARVEST) {
+            return harvestItemId(obj.getTarget());
+        }
         String target = obj.getTarget();
         if (target == null || target.isBlank()) return "";
         String[] parts = target.split("_");
@@ -134,6 +137,18 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
             }
         }
         return sb.toString();
+    }
+
+    private static String harvestItemId(String target) {
+        if (target == null || target.isBlank()) return "";
+        String s = target;
+        s = s.replaceAll("(?i)_?Block_State_Definitions.*$", "");
+        s = s.replaceAll("(?i)_?StageFinal.*$", "");
+        s = s.replaceAll("(?i)^(Plant_Crop_|plant_seeds_)", "");
+        s = s.trim();
+        if (s.isEmpty()) return "";
+        String crop = Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+        return "Plant_Crop_" + crop + "_Item";
     }
 
     public static class Data {

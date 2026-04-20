@@ -141,14 +141,9 @@ public class QuestCategoryPage extends InteractiveCustomUIPage<QuestCategoryPage
 
     private static String harvestItemId(String target) {
         if (target == null || target.isBlank()) return "";
-        String s = target;
-        s = s.replaceAll("(?i)_?Block_State_Definitions.*$", "");
-        s = s.replaceAll("(?i)_?StageFinal.*$", "");
-        s = s.replaceAll("(?i)^(Plant_Crop_|plant_seeds_)", "");
-        s = s.trim();
-        if (s.isEmpty()) return "";
-        String crop = Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
-        return "Plant_Crop_" + crop + "_Item";
+        String s = target.split("\\|")[0].trim();
+        String crop = com.doge.quests.model.QuestObjective.toCropName(s);
+        return crop.isEmpty() ? "" : "Plant_Crop_" + crop + "_Item";
     }
 
     public static class Data {

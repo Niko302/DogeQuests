@@ -42,6 +42,9 @@ public class QuestEditorSession {
     /** Index of the objective being replaced; -1 means "add new". */
     public int editingObjIdx = -1;
 
+    /** When >= 0, the target picker is in append-target mode for this objective index. */
+    public int appendingToObjIdx = -1;
+
     // ── Pending reward being built ────────────────────────────────────────────
 
     public RewardDraft pendingReward;

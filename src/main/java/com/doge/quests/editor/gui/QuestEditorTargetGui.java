@@ -166,6 +166,32 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                         .color(Color.RED));
                     return;
                 }
+
+                // Append-target mode: add target to an existing objective's pipe list
+                if (session.appendingToObjIdx >= 0) {
+                    QuestDraft qAppend = session.getCurrentQuest();
+                    com.doge.quests.editor.ChallengeDraft chAppend = session.editingChallenge
+                        ? session.getCurrentChallenge() : null;
+                    ObjectiveDraft target_ = qAppend != null && session.appendingToObjIdx < qAppend.objectives.size()
+                        ? qAppend.objectives.get(session.appendingToObjIdx)
+                        : chAppend != null && session.appendingToObjIdx < chAppend.objectives.size()
+                            ? chAppend.objectives.get(session.appendingToObjIdx) : null;
+                    if (target_ != null) {
+                        target_.target = target_.target + "|" + targetId;
+                        playerRef.sendMessage(Message.raw(
+                            "Added target: " + targetId).color(Color.GREEN));
+                    }
+                    session.appendingToObjIdx = -1;
+                    if (session.editingChallenge) {
+                        manager.openChallenge(playerRef, store, ref, session.world,
+                            session.currentCategoryId, session.currentChallengeIdx);
+                    } else {
+                        manager.openQuest(playerRef, store, ref, session.world,
+                            session.currentFileId, session.currentQuestIdx);
+                    }
+                    return;
+                }
+
                 int amount = 1;
                 if (data.amount != null && !data.amount.isBlank()) {
                     try { amount = Math.max(1, Integer.parseInt(data.amount.trim())); }

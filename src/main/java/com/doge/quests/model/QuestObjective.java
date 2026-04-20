@@ -53,15 +53,26 @@ public class QuestObjective {
         return naturalBlocksAge;
     }
 
+    /** Returns all pipe-separated targets as individual strings. */
+    public String[] getTargets() {
+        return target.split("\\|");
+    }
+
+    /** Returns true if any pipe-separated target matches the given id (case-insensitive). */
+    public boolean matchesTarget(String id) {
+        for (String t : getTargets()) {
+            if (t.trim().equalsIgnoreCase(id)) return true;
+        }
+        return false;
+    }
+
     public String getDescription() {
+        String[] parts = target.split("\\|");
         if (action == QuestAction.HARVEST) {
-            String s = target;
-            s = s.replaceAll("(?i)_?Block_State_Definitions.*$", "");
-            s = s.replaceAll("(?i)_?StageFinal.*$", "");
-            s = s.replaceAll("(?i)^(Plant_Crop_|plant_seeds_)", "");
-            s = s.replace("_", " ").trim();
-            String cropName = s.isEmpty() ? target : Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
-            return "Harvest " + cropName;
+            String cropName = toCropName(parts[0].trim());
+            return parts.length > 1
+                ? "Harvest " + cropName + " (or " + (parts.length - 1) + " more)"
+                : "Harvest " + cropName;
         }
         String verb = switch (action) {
             case BREAK -> "Break";
@@ -69,6 +80,19 @@ public class QuestObjective {
             case KILL  -> "Kill";
             default    -> action.name();
         };
-        return verb + " " + target.replace("_", " ").toLowerCase();
+        String first = parts[0].trim().replace("_", " ").toLowerCase();
+        return parts.length > 1
+            ? verb + " " + first + " (or " + (parts.length - 1) + " more)"
+            : verb + " " + first;
+    }
+
+    public static String toCropName(String raw) {
+        String s = raw;
+        int bi = s.toLowerCase().indexOf("_block_");
+        if (bi > 0) s = s.substring(0, bi);
+        s = s.replaceAll("(?i)_?StageFinal.*$", "");
+        s = s.replaceAll("(?i)^(Plant_Crop_|plant_seeds_)", "");
+        s = s.replace("_", " ").trim();
+        return s.isEmpty() ? raw : Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
     }
 }

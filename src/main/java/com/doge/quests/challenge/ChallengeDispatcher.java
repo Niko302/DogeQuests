@@ -30,7 +30,7 @@ public class ChallengeDispatcher {
 
         CompletableFuture.runAsync(() -> {
             for (IndexEntry entry : entries) {
-                if (!entry.objective().getTarget().equalsIgnoreCase(target)) continue;
+                if (!entry.objective().matchesTarget(target)) continue;
                 if (progressStore.hasClaimed(entry.challenge().getId(), playerUUID)) continue;
                 progressStore.increment(playerUUID, entry.challenge().getId(), entry.objective().getId());
             }

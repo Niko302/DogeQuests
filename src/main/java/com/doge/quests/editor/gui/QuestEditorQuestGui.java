@@ -56,6 +56,9 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                 "#ObjCards[" + i + "] #AntiAbuseButton",
                 EventData.of("Button", "ToggleAA").append("Idx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#ObjCards[" + i + "] #AddTargetButton",
+                EventData.of("Button", "AppendTarget").append("Idx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ObjCards[" + i + "] #EditObjButton",
                 EventData.of("Button", "EditObj").append("Idx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
@@ -140,6 +143,17 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                     upd.set("#ToggleTypeButton.Text", q.type.name());
                     upd.set("#QuestTitle.Text", q.name);
                     this.sendUpdate(upd, new UIEventBuilder(), false);
+                }
+            }
+            case "AppendTarget" -> {
+                if (data.idx != null && q != null) {
+                    int i = Integer.parseInt(data.idx);
+                    if (i >= 0 && i < q.objectives.size()) {
+                        session.appendingToObjIdx = i;
+                        session.targetSearch = "";
+                        manager.openTargetPicker(playerRef, store, ref, session.world,
+                            q.objectives.get(i).action, 0);
+                    }
                 }
             }
             case "ToggleAA" -> {

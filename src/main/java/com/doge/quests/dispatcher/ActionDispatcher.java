@@ -99,7 +99,7 @@ public class ActionDispatcher {
     private void processAction(UUID playerUUID, QuestAction action, String target,
                                List<IndexEntry> entries, int x, int y, int z) {
         for (IndexEntry entry : entries) {
-            if (!entry.objective().getTarget().equalsIgnoreCase(target)) continue;
+            if (!entry.objective().matchesTarget(target)) continue;
 
             Quest quest = entry.quest();
             QuestObjective objective = entry.objective();

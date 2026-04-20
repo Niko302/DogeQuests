@@ -47,6 +47,9 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
             cmd.append("#ObjCards", "Pages/DogeQuests/QuestEditor_ObjRow.ui");
             cmd.set("#ObjCards[" + i + "] #ObjDesc.Text", obj.describe());
             evt.addEventBinding(CustomUIEventBindingType.Activating,
+                "#ObjCards[" + i + "] #InfoButton",
+                EventData.of("Button", "ObjInfo").append("Idx", String.valueOf(i)), false);
+            evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ObjCards[" + i + "] #EditObjButton",
                 EventData.of("Button", "EditObj").append("Idx", String.valueOf(i)), false);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
@@ -114,6 +117,19 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
         if (data.button == null) return;
 
         switch (data.button) {
+            case "ObjInfo" -> {
+                if (data.idx != null && ch != null) {
+                    int i = Integer.parseInt(data.idx);
+                    if (i >= 0 && i < ch.objectives.size()) {
+                        ObjectiveDraft obj = ch.objectives.get(i);
+                        var player2 = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                        player2.getPageManager().openCustomPage(ref, store,
+                            new QuestEditorObjDetailGui(playerRef, obj, () ->
+                                manager.openChallenge(playerRef, session.store, session.ref,
+                                    session.world, session.currentCategoryId, session.currentChallengeIdx)));
+                    }
+                }
+            }
             case "EditObj" -> {
                 if (data.idx != null && ch != null) {
                     int i = Integer.parseInt(data.idx);

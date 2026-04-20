@@ -1,11 +1,9 @@
 Group {
   LayoutMode: Left;
-  Anchor: (Bottom: 1, Height: 20);
+  Anchor: (Bottom: 1, Height: 22);
 
-  Label #SelBullet {
-    Text: "• ";
-    Style: (FontSize: 12, TextColor: #44dd88);
-    Anchor: (Width: 14, Vertical: 0);
+  ItemIcon #SelIcon {
+    Anchor: (Width: 20, Height: 20, Right: 4, Vertical: 0);
   }
   Label #SelLabel {
     Text: "target";

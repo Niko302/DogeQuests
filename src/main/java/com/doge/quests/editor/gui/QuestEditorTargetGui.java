@@ -98,18 +98,19 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                     .filter(te -> te.id().equals(selId)).findFirst().orElse(null);
                 String label = entry != null ? entry.display() + "  (" + selId + ")" : selId;
                 cmd.append("#SelectedCards", "Pages/DogeQuests/QuestEditor_SelectedEntry.ui");
+                cmd.set("#SelectedCards[" + i + "] #SelIcon.ItemId", selId);
                 cmd.set("#SelectedCards[" + i + "] #SelLabel.Text", label);
             }
         }
 
-        // Target list entries — mark already-selected with a checkmark prefix
+        // Target list entries — mark already-selected with [-] prefix
         for (int i = 0; i < items.size(); i++) {
             HytaleTypes.TargetEntry t = items.get(i);
             boolean sel = selectedIds.contains(t.id());
             cmd.append("#TargetCards", "Pages/DogeQuests/QuestEditor_TargetEntry.ui");
             cmd.set("#TargetCards[" + i + "] #CategoryLabel.Text", "[" + t.category() + "]");
             cmd.set("#TargetCards[" + i + "] #SelectButton.Text",
-                (sel ? "✓ " : "") + t.display() + "  (" + t.id() + ")");
+                (sel ? "[-] " : "") + t.display() + "  (" + t.id() + ")");
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#TargetCards[" + i + "] #SelectButton",
                 EventData.of("Button", "Select").append("TargetId", t.id()), false);

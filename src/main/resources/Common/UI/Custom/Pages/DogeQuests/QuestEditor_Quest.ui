@@ -60,8 +60,8 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 8);
-        Label { Text: "Part. Min:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
-        $C.@TextField #PartMinField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "1"; }
+        Label { Text: "Min. Contribution:"; Style: (FontSize: 14, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 130, Vertical: 0); }
+        $C.@TextField #PartMinField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "GLOBAL only — min each player must contribute"; }
       }
 
       Label { Text: "Objectives:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }

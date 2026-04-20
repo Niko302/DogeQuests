@@ -19,6 +19,13 @@ Group {
     Anchor: (Vertical: 0);
   }
 
+  TextButton #InfoButton {
+    Anchor: (Width: 28, Height: 26, Right: 4);
+    Padding: (Horizontal: 4);
+    Text: "[?]";
+    Style: @Btn;
+  }
+
   TextButton #EditObjButton {
     Anchor: (Width: 42, Height: 26, Right: 4);
     Padding: (Horizontal: 4);

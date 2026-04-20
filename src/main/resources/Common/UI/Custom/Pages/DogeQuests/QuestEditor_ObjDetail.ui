@@ -1,0 +1,55 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 440, Height: 420);
+
+    #Title {
+      $C.@Title { @Text = "Objective Targets"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Label #ObjActionLabel {
+        Text: "Action";
+        Style: (FontSize: 17, TextColor: #ffaa00, RenderBold: true);
+        Anchor: (Bottom: 6);
+      }
+
+      Label #ObjDescLabel {
+        Text: "Objective description";
+        Style: (FontSize: 14, TextColor: #cccccc);
+        Anchor: (Bottom: 8);
+      }
+
+      Label {
+        Text: "Targets:";
+        Style: (FontSize: 14, TextColor: #ffffff, RenderBold: true);
+        Anchor: (Bottom: 4);
+      }
+
+      Group #TargetList {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Left: 8);
+        Group #TargetCards { LayoutMode: Top; }
+      }
+
+      TextButton #CloseButton {
+        Anchor: (Height: 32, Top: 8);
+        Padding: (Horizontal: 12);
+        Text: "Close";
+        Style: @Btn;
+      }
+    }
+  }
+}

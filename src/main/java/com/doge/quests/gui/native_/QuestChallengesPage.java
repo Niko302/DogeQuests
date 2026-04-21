@@ -108,6 +108,8 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
             cmd.append("#CategoryItems", "Pages/DogeQuests/QuestJournal_SidebarItem.ui");
             cmd.set("#CategoryItems[" + i + "] #SidebarButton.Text",
                 (sel ? ">  " : "   ") + cat.getName());
+            String catIcon = cat.getChallenges().isEmpty() ? "" : firstObjIcon(cat.getChallenges().get(0));
+            cmd.set("#CategoryItems[" + i + "] #SidebarIcon.ItemId", catIcon);
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#CategoryItems[" + i + "] #SidebarButton",
                 EventData.of("Cat", cat.getId()), false);
@@ -128,6 +130,7 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
             cmd.append("#ChallengeList", template);
             cmd.set("#ChallengeList[" + i + "] #SidebarButton.Text",
                 (sel ? ">  " : "   ") + ch.getName());
+            cmd.set("#ChallengeList[" + i + "] #SidebarIcon.ItemId", firstObjIcon(ch));
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#ChallengeList[" + i + "] #SidebarButton",
                 EventData.of("ChalSel", ch.getId()), false);
@@ -254,20 +257,33 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
 
     // ── Utilities ─────────────────────────────────────────────────────────────
 
+    private static String firstObjIcon(Challenge ch) {
+        List<QuestObjective> objs = ch.getObjectives();
+        return objs.isEmpty() ? "" : toItemId(objs.get(0));
+    }
+
     private static String toItemId(QuestObjective obj) {
-        if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) return "Deco_Bone_Skulls_Feran_Large";
-        if (obj.getAction() == com.doge.quests.model.QuestAction.HARVEST) return harvestItemId(obj.getTarget());
-        String target = obj.getTarget();
-        if (target == null || target.isBlank()) return "";
-        String[] parts = target.split("_");
-        StringBuilder sb = new StringBuilder();
-        for (String part : parts) {
-            if (!part.isEmpty()) {
-                if (sb.length() > 0) sb.append('_');
-                sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        if (obj.getIcon() != null && !obj.getIcon().isBlank()) return obj.getIcon();
+        return switch (obj.getAction()) {
+            case KILL    -> "Weapon_Longsword_Flame";
+            case HARVEST -> harvestItemId(obj.getTarget());
+            case EXPLORE -> "Plant_Cactus_3";
+            case WALK    -> "Armor_Wool_Legs";
+            case SWIM    -> "Fluid_Water";
+            default -> {
+                String target = obj.getTarget();
+                if (target == null || target.isBlank()) yield "";
+                String[] parts = target.split("_");
+                StringBuilder sb = new StringBuilder();
+                for (String part : parts) {
+                    if (!part.isEmpty()) {
+                        if (sb.length() > 0) sb.append('_');
+                        sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+                    }
+                }
+                yield sb.toString();
             }
-        }
-        return sb.toString();
+        };
     }
 
     private static String harvestItemId(String target) {

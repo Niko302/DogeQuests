@@ -96,23 +96,27 @@ public class QuestAcceptPage extends InteractiveCustomUIPage<QuestAcceptPage.Dat
     }
 
     private static String toItemId(com.doge.quests.model.QuestObjective obj) {
-        if (obj.getAction() == com.doge.quests.model.QuestAction.KILL) {
-            return "Deco_Bone_Skulls_Feran_Large";
-        }
-        if (obj.getAction() == com.doge.quests.model.QuestAction.HARVEST) {
-            return harvestItemId(obj.getTarget());
-        }
-        String target = obj.getTarget();
-        if (target == null || target.isBlank()) return "";
-        String[] parts = target.split("_");
-        StringBuilder sb = new StringBuilder();
-        for (String part : parts) {
-            if (!part.isEmpty()) {
-                if (sb.length() > 0) sb.append('_');
-                sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+        if (obj.getIcon() != null && !obj.getIcon().isBlank()) return obj.getIcon();
+        return switch (obj.getAction()) {
+            case KILL    -> "Weapon_Longsword_Flame";
+            case HARVEST -> harvestItemId(obj.getTarget());
+            case EXPLORE -> "Plant_Cactus_3";
+            case WALK    -> "Armor_Wool_Legs";
+            case SWIM    -> "Fluid_Water";
+            default -> {
+                String target = obj.getTarget();
+                if (target == null || target.isBlank()) yield "";
+                String[] parts = target.split("_");
+                StringBuilder sb = new StringBuilder();
+                for (String part : parts) {
+                    if (!part.isEmpty()) {
+                        if (sb.length() > 0) sb.append('_');
+                        sb.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
+                    }
+                }
+                yield sb.toString();
             }
-        }
-        return sb.toString();
+        };
     }
 
     private static String harvestItemId(String target) {

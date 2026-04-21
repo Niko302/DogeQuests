@@ -1,5 +1,6 @@
 package com.doge.quests.editor.gui;
 
+import com.doge.quests.editor.HytaleTypes;
 import com.doge.quests.editor.ObjectiveDraft;
 import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.editor.QuestEditorSession;
@@ -34,11 +35,18 @@ public class QuestEditorObjActionGui extends InteractiveCustomUIPage<QuestEditor
                       @Nonnull UIEventBuilder evt, @Nonnull Store<EntityStore> store) {
         cmd.append("Pages/DogeQuests/QuestEditor_ObjAction.ui");
 
+        for (QuestAction a : QuestAction.values()) {
+            String name = a.name().charAt(0) + a.name().substring(1).toLowerCase();
+            cmd.set("#" + name + "Icon.ItemId", HytaleTypes.actionIcon(a));
+        }
+
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BreakButton",   EventData.of("Button", "BREAK"),   false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#PlaceButton",   EventData.of("Button", "PLACE"),   false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#KillButton",    EventData.of("Button", "KILL"),    false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#HarvestButton", EventData.of("Button", "HARVEST"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#ExploreButton", EventData.of("Button", "EXPLORE"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#WalkButton",    EventData.of("Button", "WALK"),    false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#SwimButton",    EventData.of("Button", "SWIM"),    false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",    EventData.of("Button", "Back"),    false);
     }
 
@@ -65,7 +73,15 @@ public class QuestEditorObjActionGui extends InteractiveCustomUIPage<QuestEditor
             QuestAction action = QuestAction.fromString(data.button);
             if (session.pendingObjective == null) session.pendingObjective = new ObjectiveDraft();
             session.pendingObjective.action = action;
-            manager.openTargetPicker(playerRef, store, ref, session.world, action, 0);
+            if (!com.doge.quests.editor.HytaleTypes.hasTargetPicker(action)) {
+                session.pendingObjective.target = "blocks";
+                com.hypixel.hytale.server.core.entity.entities.Player player =
+                    store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                player.getPageManager().openCustomPage(ref, store,
+                    new QuestEditorDistanceGui(playerRef, manager, action));
+            } else {
+                manager.openTargetPicker(playerRef, store, ref, session.world, action, 0);
+            }
         } catch (Exception ignored) {}
     }
 

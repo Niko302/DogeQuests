@@ -5,7 +5,9 @@ public enum QuestAction {
     PLACE,
     KILL,
     HARVEST,
-    EXPLORE;
+    EXPLORE,
+    WALK,
+    SWIM;
 
     public static QuestAction fromString(String s) {
         return valueOf(s.toUpperCase());

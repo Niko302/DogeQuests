@@ -15,10 +15,12 @@ import com.doge.quests.editor.QuestEditorManager;
 import com.doge.quests.gui.native_.QuestNativeGuiManager;
 import com.doge.quests.leaderboard.LeaderboardManager;
 import com.doge.quests.listener.BreakBlockListener;
+import com.doge.quests.listener.ExploreListener;
 import com.doge.quests.listener.HarvestListener;
 import com.hypixel.hytale.server.core.entity.entities.Player;
 import com.doge.quests.listener.KillListener;
 import com.doge.quests.listener.PlaceBlockListener;
+import com.doge.quests.listener.WalkSwimListener;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestReward;
 import com.doge.quests.npc.NpcBindManager;
@@ -42,6 +44,7 @@ import org.yaml.snakeyaml.Yaml;
 
 import javax.annotation.Nonnull;
 import java.io.IOException;
+import java.util.UUID;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -65,6 +68,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private ProgressTracker progressTracker;
     private QuestAcceptStore acceptStore;
     private QuestProgressHudManager hudManager;
+    private WalkSwimListener walkSwimListener;
     private QuestNativeGuiManager guiManager;
     private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
@@ -175,11 +179,14 @@ public class DogeQuestsPlugin extends JavaPlugin {
             progressTracker.setOnRewardClaimedCallback(hudManager::refresh);
         }
 
-        // Block, kill, and harvest action listeners
+        // Block, kill, harvest, explore, and walk/swim action listeners
         this.getEntityStoreRegistry().registerSystem(new BreakBlockListener(dispatcher, challengeDispatcher, hudManager));
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher, hudManager));
         this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher, hudManager));
         new HarvestListener(dispatcher, challengeDispatcher, hudManager).register();
+        this.getEntityStoreRegistry().registerSystem(new ExploreListener(dispatcher, challengeDispatcher, hudManager));
+        walkSwimListener = new WalkSwimListener(dispatcher, challengeDispatcher, hudManager);
+        this.getEntityStoreRegistry().registerSystem(walkSwimListener);
 
         // Record player names on connect
         this.getEventRegistry().registerGlobal(PlayerConnectEvent.class,
@@ -198,12 +205,13 @@ public class DogeQuestsPlugin extends JavaPlugin {
             });
         }
 
-        // Clean up HUD state when player disconnects
-        if (hudManager != null) {
-            final QuestProgressHudManager hm = hudManager;
-            this.getEventRegistry().registerGlobal(PlayerDisconnectEvent.class,
-                event -> hm.removePlayer(event.getPlayerRef().getUuid()));
-        }
+        // Clean up HUD and walk/swim state when player disconnects
+        final WalkSwimListener wsListener = walkSwimListener;
+        this.getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, event -> {
+            UUID disconnected = event.getPlayerRef().getUuid();
+            if (hudManager != null) hudManager.removePlayer(disconnected);
+            if (wsListener != null) wsListener.removePlayer(disconnected);
+        });
 
         // Leaderboard — checks monthly reset immediately, then daily
         leaderboardManager.init();

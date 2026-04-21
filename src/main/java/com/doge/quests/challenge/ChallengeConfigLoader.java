@@ -153,9 +153,10 @@ public class ChallengeConfigLoader {
             String action = (String) o.get("action");
             String target = (String) o.get("target");
             int amount    = ((Number) o.getOrDefault("amount", 1)).intValue();
+            String icon   = o.containsKey("icon") ? String.valueOf(o.get("icon")) : "";
             if (action == null || target == null) continue;
             try {
-                list.add(new QuestObjective(String.valueOf(i), QuestAction.fromString(action), target, amount));
+                list.add(new QuestObjective(String.valueOf(i), QuestAction.fromString(action), target, amount, icon, false, 0));
             } catch (Exception ignored) {}
         }
         return list;

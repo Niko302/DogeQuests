@@ -63,6 +63,7 @@ public class ChallengeWriter {
             o.put("action", obj.action.name().toLowerCase());
             o.put("target", obj.target.replace("*", ""));
             o.put("amount", obj.amount);
+            if (obj.icon != null && !obj.icon.isBlank()) o.put("icon", obj.icon);
             if (obj.antiAbuse) {
                 if (obj.antiAbuseAge > 0) {
                     Map<String, Object> aa = new LinkedHashMap<>();

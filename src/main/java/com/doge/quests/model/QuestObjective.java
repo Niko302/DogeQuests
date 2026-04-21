@@ -7,6 +7,8 @@ public class QuestObjective {
     private final String target;
     private final int amount;
 
+    /** Explicit icon item/block ID; empty = auto-derive from target. */
+    private final String icon;
     /** Whether this BREAK objective rejects player-placed blocks. */
     private final boolean naturalBlocksCheck;
     /**
@@ -16,21 +18,31 @@ public class QuestObjective {
     private final int naturalBlocksAge;
 
     public QuestObjective(String id, QuestAction action, String target, int amount) {
-        this(id, action, target, amount, false, 0);
+        this(id, action, target, amount, "", false, 0);
     }
 
     public QuestObjective(String id, QuestAction action, String target, int amount,
                           boolean naturalBlocksCheck, int naturalBlocksAge) {
+        this(id, action, target, amount, "", naturalBlocksCheck, naturalBlocksAge);
+    }
+
+    public QuestObjective(String id, QuestAction action, String target, int amount,
+                          String icon, boolean naturalBlocksCheck, int naturalBlocksAge) {
         this.id = id;
         this.action = action;
         this.target = target;
         this.amount = amount;
+        this.icon = icon != null ? icon : "";
         this.naturalBlocksCheck = naturalBlocksCheck;
         this.naturalBlocksAge = naturalBlocksAge;
     }
 
     public String getId() {
         return id;
+    }
+
+    public String getIcon() {
+        return icon;
     }
 
     public QuestAction getAction() {

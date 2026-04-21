@@ -120,10 +120,16 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#SearchButton",
             EventData.of("Button", "Search").append("@SearchQuery", "#SearchField.Value"), false);
 
-        // Add button — capture both fields with @ prefix
+        // Pre-fill icon field
+        if (session.pendingObjective != null && session.pendingObjective.icon != null
+                && !session.pendingObjective.icon.isBlank())
+            cmd.set("#IconField.Value", session.pendingObjective.icon);
+
+        // Add button — capture all fields with @ prefix
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
             EventData.of("Button", "AddObj")
                 .append("@CustomTarget", "#CustomTargetField.Value")
+                .append("@Icon", "#IconField.Value")
                 .append("@Amount", "#AmountField.Value"), false);
 
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#PrevButton",
@@ -158,10 +164,15 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                     String existing = session.pendingObjective.target != null ? session.pendingObjective.target : "";
                     java.util.List<String> targets = new java.util.ArrayList<>();
                     for (String t : existing.split("\\|")) { String s = t.trim(); if (!s.isEmpty()) targets.add(s); }
+                    boolean wasEmpty = targets.isEmpty();
                     if (targets.contains(data.targetId)) targets.remove(data.targetId);
                     else targets.add(data.targetId);
                     session.pendingObjective.action = action;
                     session.pendingObjective.target = String.join("|", targets);
+                    // Auto-fill icon from first selected target if none set yet
+                    if (wasEmpty && !targets.isEmpty()
+                            && (session.pendingObjective.icon == null || session.pendingObjective.icon.isBlank()))
+                        session.pendingObjective.icon = data.targetId;
                     manager.openTargetPicker(playerRef, store, ref, session.world, action, page);
                 }
             }
@@ -200,6 +211,8 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                 if (session.pendingObjective == null) session.pendingObjective = new ObjectiveDraft();
                 session.pendingObjective.target = targetId;
                 session.pendingObjective.amount = amount;
+                if (data.icon != null && !data.icon.isBlank())
+                    session.pendingObjective.icon = data.icon.trim();
 
                 playerRef.sendMessage(Message.raw(
                     "Objective added: " + session.pendingObjective.action.name()
@@ -280,17 +293,19 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
     public static class Data {
         public static final BuilderCodec<Data> CODEC = BuilderCodec
             .<Data>builder(Data.class, Data::new)
-            .addField(new KeyedCodec<>("Button",       Codec.STRING), (d, v) -> d.button = v,      d -> d.button)
-            .addField(new KeyedCodec<>("TargetId",     Codec.STRING), (d, v) -> d.targetId = v,    d -> d.targetId)
-            .addField(new KeyedCodec<>("@SearchQuery", Codec.STRING), (d, v) -> d.searchQuery = v, d -> d.searchQuery)
-            .addField(new KeyedCodec<>("@CustomTarget",Codec.STRING), (d, v) -> d.customTarget = v,d -> d.customTarget)
-            .addField(new KeyedCodec<>("@Amount",      Codec.STRING), (d, v) -> d.amount = v,      d -> d.amount)
+            .addField(new KeyedCodec<>("Button",        Codec.STRING), (d, v) -> d.button = v,       d -> d.button)
+            .addField(new KeyedCodec<>("TargetId",      Codec.STRING), (d, v) -> d.targetId = v,     d -> d.targetId)
+            .addField(new KeyedCodec<>("@SearchQuery",  Codec.STRING), (d, v) -> d.searchQuery = v,  d -> d.searchQuery)
+            .addField(new KeyedCodec<>("@CustomTarget", Codec.STRING), (d, v) -> d.customTarget = v, d -> d.customTarget)
+            .addField(new KeyedCodec<>("@Icon",         Codec.STRING), (d, v) -> d.icon = v,         d -> d.icon)
+            .addField(new KeyedCodec<>("@Amount",       Codec.STRING), (d, v) -> d.amount = v,       d -> d.amount)
             .build();
 
         private String button;
         private String targetId;
         private String searchQuery;
         private String customTarget;
+        private String icon;
         private String amount;
     }
 }

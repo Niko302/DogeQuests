@@ -276,6 +276,7 @@ public class QuestConfigLoader {
             String action = (String) obj.get("action");
             String target = (String) obj.get("target");
             int amount    = (int) obj.getOrDefault("amount", 1);
+            String icon   = obj.containsKey("icon") ? String.valueOf(obj.get("icon")) : "";
 
             // Anti-abuse: supports both shorthand (anti-abuse: true) and
             // map form (anti-abuse: {natural-blocks: true, age: 0})
@@ -293,7 +294,7 @@ public class QuestConfigLoader {
 
             objectives.add(new QuestObjective(
                 String.valueOf(i), QuestAction.fromString(action), target, amount,
-                naturalBlocksCheck, naturalBlocksAge));
+                icon, naturalBlocksCheck, naturalBlocksAge));
         }
         return objectives;
     }

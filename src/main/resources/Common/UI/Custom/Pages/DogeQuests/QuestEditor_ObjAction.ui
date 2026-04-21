@@ -1,15 +1,15 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 500, Height: 300);
+    Anchor: (Width: 560, Height: 240);
 
     #Title {
       $C.@Title { @Text = "Select Action Type"; }
@@ -21,21 +21,72 @@ $C.@PageOverlay {
       Label {
         Text: "What should this objective track?";
         Style: (FontSize: 15, TextColor: #aaaaaa);
-        Anchor: (Bottom: 16);
+        Anchor: (Bottom: 12);
       }
 
       Group {
         LayoutMode: Left;
-        Anchor: (Bottom: 12, Height: 44);
-        TextButton #BreakButton   { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Break";   Style: @Btn; }
-        TextButton #PlaceButton   { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Place";   Style: @Btn; }
-        TextButton #KillButton    { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Kill";    Style: @Btn; }
-        TextButton #HarvestButton { FlexWeight: 1; Anchor: (Right: 6, Height: 38); Padding: (Horizontal: 8); Text: "Harvest"; Style: @Btn; }
-        TextButton #ExploreButton { FlexWeight: 1; Anchor: (Height: 38);           Padding: (Horizontal: 8); Text: "Explore"; Style: @Btn; }
+        Anchor: (Bottom: 10, Height: 78);
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #BreakIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #BreakButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Break"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #PlaceIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #PlaceButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Place"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #KillIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #KillButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Kill"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #HarvestIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #HarvestButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Harvest"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #ExploreIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #ExploreButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Explore"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top; Anchor: (Right: 6);
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #WalkIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #WalkButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Walk"; Style: @Btn; }
+        }
+        Group { FlexWeight: 1; LayoutMode: Top;
+          Group { LayoutMode: Left; Anchor: (Height: 36, Bottom: 4);
+            Group { FlexWeight: 1; }
+            ItemIcon #SwimIcon { Anchor: (Width: 32, Height: 32, Vertical: 0); }
+            Group { FlexWeight: 1; }
+          }
+          TextButton #SwimButton { Anchor: (Height: 32); Padding: (Horizontal: 6); Text: "Swim"; Style: @Btn; }
+        }
       }
 
       TextButton #BackButton {
-        Anchor: (Height: 34);
+        Anchor: (Height: 32);
         Padding: (Horizontal: 12);
         Text: "Back";
         Style: @Btn;

@@ -8,6 +8,7 @@ public class ObjectiveDraft {
     public QuestAction action  = QuestAction.BREAK;
     public String      target  = "";
     public int         amount  = 1;
+    public String      icon    = "";
     public boolean     antiAbuse    = true;
     public int         antiAbuseAge = 0;
 
@@ -23,7 +24,9 @@ public class ObjectiveDraft {
     }
 
     public ObjectiveDraft copy() {
-        return new ObjectiveDraft(action, target, amount, antiAbuse, antiAbuseAge);
+        ObjectiveDraft d = new ObjectiveDraft(action, target, amount, antiAbuse, antiAbuseAge);
+        d.icon = this.icon;
+        return d;
     }
 
     public String describe() {

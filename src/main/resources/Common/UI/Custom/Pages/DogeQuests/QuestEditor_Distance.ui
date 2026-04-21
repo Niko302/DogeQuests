@@ -1,0 +1,65 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+$C.@PageOverlay {
+  $C.@DecoratedContainer {
+    Anchor: (Width: 400, Height: 280);
+
+    #Title {
+      $C.@Title { @Text = "Set Distance"; }
+    }
+
+    #Content {
+      LayoutMode: Top;
+
+      Label #ActionLabel {
+        Text: "Walk Distance";
+        Style: (FontSize: 16, TextColor: #aaaaaa, RenderBold: true);
+        Anchor: (Bottom: 10);
+      }
+
+      Label {
+        Text: "How many blocks?";
+        Style: (FontSize: 14, TextColor: #888888);
+        Anchor: (Bottom: 8);
+      }
+
+      $C.@TextField #AmountField {
+        Anchor: (Bottom: 6, Height: 32);
+        Style: (FontSize: 14, TextColor: #ffffff);
+        PlaceholderText: "e.g. 100";
+      }
+
+      $C.@TextField #IconField {
+        Anchor: (Bottom: 14, Height: 32);
+        Style: (FontSize: 14, TextColor: #ffffff);
+        PlaceholderText: "icon ID (optional)";
+      }
+
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 38);
+        TextButton #ConfirmButton {
+          FlexWeight: 1;
+          Anchor: (Right: 6, Height: 38);
+          Padding: (Horizontal: 12);
+          Text: "Add Objective";
+          Style: @Btn;
+        }
+        TextButton #BackButton {
+          FlexWeight: 1;
+          Anchor: (Height: 38);
+          Padding: (Horizontal: 12);
+          Text: "Back";
+          Style: @Btn;
+        }
+      }
+    }
+  }
+}

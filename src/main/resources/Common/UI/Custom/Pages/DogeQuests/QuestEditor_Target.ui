@@ -99,6 +99,11 @@ $C.@PageOverlay {
           Style: (FontSize: 13, TextColor: #ffffff);
           PlaceholderText: "or type custom ID";
         }
+        $C.@TextField #IconField {
+          Anchor: (Width: 110, Height: 30, Right: 4);
+          Style: (FontSize: 13, TextColor: #ffffff);
+          PlaceholderText: "icon ID (opt.)";
+        }
         $C.@TextField #AmountField {
           Anchor: (Width: 72, Height: 30, Right: 4);
           Style: (FontSize: 13, TextColor: #ffffff);

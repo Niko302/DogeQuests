@@ -7,6 +7,7 @@ import com.doge.quests.challenge.ChallengeDispatcher;
 import com.doge.quests.challenge.ChallengeProgressStore;
 import com.doge.quests.challenge.ChallengeTokenStore;
 import com.doge.quests.command.ChallengeTokenCommand;
+import com.doge.quests.command.ChallengesCommand;
 import com.doge.quests.command.DogeQuestsCommand;
 import com.doge.quests.command.QuestCommand;
 import com.doge.quests.config.QuestConfigLoader;
@@ -69,6 +70,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
     private QuestAcceptStore acceptStore;
     private QuestProgressHudManager hudManager;
     private WalkSwimListener walkSwimListener;
+    private ExploreListener  exploreListener;
     private QuestNativeGuiManager guiManager;
     private QuestEditorManager editorManager;
     private ActionDispatcher dispatcher;
@@ -184,7 +186,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
         this.getEntityStoreRegistry().registerSystem(new PlaceBlockListener(dispatcher, challengeDispatcher, hudManager));
         this.getEntityStoreRegistry().registerSystem(new KillListener(dispatcher, challengeDispatcher, hudManager));
         new HarvestListener(dispatcher, challengeDispatcher, hudManager).register();
-        this.getEntityStoreRegistry().registerSystem(new ExploreListener(dispatcher, challengeDispatcher, hudManager));
+        exploreListener = new ExploreListener(dispatcher, challengeDispatcher, hudManager);
+        this.getEntityStoreRegistry().registerSystem(exploreListener);
         walkSwimListener = new WalkSwimListener(dispatcher, challengeDispatcher, hudManager);
         this.getEntityStoreRegistry().registerSystem(walkSwimListener);
 
@@ -205,12 +208,14 @@ public class DogeQuestsPlugin extends JavaPlugin {
             });
         }
 
-        // Clean up HUD and walk/swim state when player disconnects
-        final WalkSwimListener wsListener = walkSwimListener;
+        // Clean up HUD, walk/swim, and explore state when player disconnects
+        final WalkSwimListener wsListener  = walkSwimListener;
+        final ExploreListener  exListener  = exploreListener;
         this.getEventRegistry().registerGlobal(PlayerDisconnectEvent.class, event -> {
             UUID disconnected = event.getPlayerRef().getUuid();
-            if (hudManager != null) hudManager.removePlayer(disconnected);
-            if (wsListener != null) wsListener.removePlayer(disconnected);
+            if (hudManager  != null) hudManager.removePlayer(disconnected);
+            if (wsListener  != null) wsListener.removePlayer(disconnected);
+            if (exListener  != null) exListener.removePlayer(disconnected);
         });
 
         // Leaderboard — checks monthly reset immediately, then daily
@@ -258,6 +263,8 @@ public class DogeQuestsPlugin extends JavaPlugin {
             new QuestCommand(quests, progressTracker, acceptStore, guiManager, rotationManager, editorManager, hudManager));
         this.getCommandRegistry().registerCommand(
             new ChallengeTokenCommand(challengeTokenStore));
+        this.getCommandRegistry().registerCommand(
+            new ChallengesCommand(guiManager));
 
         this.getLogger().at(Level.INFO).log("DogeQuests started!");
     }

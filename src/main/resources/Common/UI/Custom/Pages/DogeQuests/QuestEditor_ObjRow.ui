@@ -20,9 +20,9 @@ Group {
   }
 
   TextButton #InfoButton {
-    Anchor: (Width: 28, Height: 26, Right: 4);
+    Anchor: (Width: 46, Height: 26, Right: 4);
     Padding: (Horizontal: 4);
-    Text: "[?]";
+    Text: "[OR]";
     Style: @Btn;
   }
 

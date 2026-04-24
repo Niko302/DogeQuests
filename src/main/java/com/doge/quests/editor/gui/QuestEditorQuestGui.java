@@ -96,6 +96,14 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             EventData.of("Button", "ToggleType"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
             EventData.of("Button", "AddObj"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierEasyButton",
+            EventData.of("Button", "Tier").append("TierName", "Easy"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierMediumButton",
+            EventData.of("Button", "Tier").append("TierName", "Medium"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierHardButton",
+            EventData.of("Button", "Tier").append("TierName", "Hard"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierImpossibleButton",
+            EventData.of("Button", "Tier").append("TierName", "Impossible"), false);
 
         // Capture both reward fields when Add is clicked — @ prefix reads live field value
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddRewButton",
@@ -195,6 +203,22 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                         session.currentFileId, session.currentQuestIdx);
                 }
             }
+            case "Tier" -> {
+                if (q != null && data.tierName != null) {
+                    long money = switch (data.tierName) {
+                        case "Easy"       ->   500L;
+                        case "Medium"     ->  1500L;
+                        case "Hard"       ->  2500L;
+                        case "Impossible" -> 10000L;
+                        default -> -1L;
+                    };
+                    if (money > 0) {
+                        q.rewards.add(new RewardDraft("eco give " + money + " %player%", money + "$"));
+                        manager.openQuest(playerRef, store, ref, session.world,
+                            session.currentFileId, session.currentQuestIdx);
+                    }
+                }
+            }
             case "AddObj" -> manager.openObjActionPicker(playerRef, store, ref, session.world);
             case "AddRew" -> {
                 if (q != null && data.rewCmd != null && !data.rewCmd.isBlank()) {
@@ -234,6 +258,7 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
             .addField(new KeyedCodec<>("@PartMin", Codec.STRING), (d, v) -> d.partMin = v, d -> d.partMin)
             .addField(new KeyedCodec<>("@RewCmd", Codec.STRING), (d, v) -> d.rewCmd = v, d -> d.rewCmd)
             .addField(new KeyedCodec<>("@RewDisplay", Codec.STRING), (d, v) -> d.rewDisplay = v, d -> d.rewDisplay)
+            .addField(new KeyedCodec<>("TierName", Codec.STRING), (d, v) -> d.tierName = v, d -> d.tierName)
             .build();
 
         private String button;
@@ -244,5 +269,6 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         private String partMin;
         private String rewCmd;
         private String rewDisplay;
+        private String tierName;
     }
 }

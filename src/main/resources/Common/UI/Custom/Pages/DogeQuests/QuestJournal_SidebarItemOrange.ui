@@ -1,0 +1,23 @@
+$C = "../../Common.ui";
+
+@Btn = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #ffaa00, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
+Group {
+  Anchor: (Bottom: 3, Height: 34);
+
+  TextButton #SidebarButton {
+    Anchor: (Left: 0, Right: 0, Top: 0, Bottom: 0);
+    Padding: (Left: 34, Right: 6);
+    Text: "Item";
+    Style: @Btn;
+  }
+
+  ItemIcon #SidebarIcon {
+    Anchor: (Left: 5, Width: 24, Height: 24, Vertical: 0);
+  }
+}

@@ -48,14 +48,9 @@ public class QuestEditorDistanceGui extends InteractiveCustomUIPage<QuestEditorD
         if (session.pendingObjective != null && session.pendingObjective.amount > 1)
             cmd.set("#AmountField.Value", String.valueOf(session.pendingObjective.amount));
 
-        if (session.pendingObjective != null && session.pendingObjective.icon != null
-                && !session.pendingObjective.icon.isBlank())
-            cmd.set("#IconField.Value", session.pendingObjective.icon);
-
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#ConfirmButton",
             EventData.of("Button", "Confirm")
-                .append("@Amount", "#AmountField.Value")
-                .append("@Icon", "#IconField.Value"), false);
+                .append("@Amount", "#AmountField.Value"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
             EventData.of("Button", "Back"), false);
     }
@@ -84,10 +79,36 @@ public class QuestEditorDistanceGui extends InteractiveCustomUIPage<QuestEditorD
                 session.pendingObjective.action = action;
                 session.pendingObjective.target = "blocks";
                 session.pendingObjective.amount = amount;
-                if (data.icon != null && !data.icon.isBlank())
-                    session.pendingObjective.icon = data.icon.trim();
-
-                if (session.editingChallenge) {
+                if (session.editObjDetail) {
+                    int editIdx = session.editingObjIdx;
+                    ObjectiveDraft updated = session.pendingObjective;
+                    ObjectiveDraft liveObj = null;
+                    if (session.editingChallenge) {
+                        ChallengeDraft ch = session.getCurrentChallenge();
+                        if (ch != null && editIdx >= 0 && editIdx < ch.objectives.size()) {
+                            ch.objectives.get(editIdx).amount = updated.amount;
+                            liveObj = ch.objectives.get(editIdx);
+                        }
+                    } else {
+                        QuestDraft q = session.getCurrentQuest();
+                        if (q != null && editIdx >= 0 && editIdx < q.objectives.size()) {
+                            q.objectives.get(editIdx).amount = updated.amount;
+                            liveObj = q.objectives.get(editIdx);
+                        }
+                    }
+                    Runnable closeRunnable = session.objDetailOnClose;
+                    session.pendingObjective = null;
+                    session.editingObjIdx    = -1;
+                    session.editObjDetail    = false;
+                    session.objDetailOnClose = null;
+                    if (liveObj != null) {
+                        ObjectiveDraft finalObj = liveObj;
+                        player.getPageManager().openCustomPage(ref, store,
+                            new QuestEditorObjDetailGui(playerRef, manager, finalObj, editIdx, closeRunnable));
+                    } else if (closeRunnable != null) {
+                        closeRunnable.run();
+                    }
+                } else if (session.editingChallenge) {
                     ChallengeDraft ch = session.getCurrentChallenge();
                     if (ch != null) {
                         int editIdx = session.editingObjIdx;
@@ -127,11 +148,9 @@ public class QuestEditorDistanceGui extends InteractiveCustomUIPage<QuestEditorD
             .<Data>builder(Data.class, Data::new)
             .addField(new KeyedCodec<>("Button",  Codec.STRING), (d, v) -> d.button = v, d -> d.button)
             .addField(new KeyedCodec<>("@Amount", Codec.STRING), (d, v) -> d.amount = v, d -> d.amount)
-            .addField(new KeyedCodec<>("@Icon",   Codec.STRING), (d, v) -> d.icon = v,   d -> d.icon)
             .build();
 
         private String button;
         private String amount;
-        private String icon;
     }
 }

@@ -90,9 +90,14 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
 
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
             EventData.of("Button", "AddObj"), false);
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#FillTokensButton",
-            EventData.of("Button", "FillTokens")
-                .append("@TokenAmount", "#TokenAmountField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierEasyButton",
+            EventData.of("Button", "Tier").append("TierName", "Easy"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierMediumButton",
+            EventData.of("Button", "Tier").append("TierName", "Medium"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierHardButton",
+            EventData.of("Button", "Tier").append("TierName", "Hard"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TierImpossibleButton",
+            EventData.of("Button", "Tier").append("TierName", "Impossible"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddRewButton",
             EventData.of("Button", "AddRew")
                 .append("@RewCmd", "#RewCmdField.Value")
@@ -176,26 +181,24 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
                         session.currentCategoryId, session.currentChallengeIdx);
                 }
             }
-            case "FillTokens" -> {
-                String amountStr = data.tokenAmount != null ? data.tokenAmount.trim() : "";
-                if (!amountStr.isBlank() && ch != null) {
-                    try {
-                        long amt = Long.parseLong(amountStr);
-                        if (amt > 0) {
-                            RewardDraft newRew = new RewardDraft(
-                                "challengetokens give %player% " + amt,
-                                amt + " Challenge Tokens");
-                            if (session.editingRewIdx >= 0 && session.editingRewIdx < ch.rewards.size())
-                                ch.rewards.set(session.editingRewIdx, newRew);
-                            else
-                                ch.rewards.add(newRew);
-                            session.editingRewIdx  = -1;
-                            session.editRewCmd     = null;
-                            session.editRewDisplay = null;
-                            manager.openChallenge(playerRef, store, ref, session.world,
-                                session.currentCategoryId, session.currentChallengeIdx);
-                        }
-                    } catch (NumberFormatException ignored) {}
+            case "Tier" -> {
+                if (ch != null && data.tierName != null) {
+                    long money; long tokens;
+                    switch (data.tierName) {
+                        case "Easy"       -> { money =   500; tokens =  1; }
+                        case "Medium"     -> { money =  1500; tokens =  3; }
+                        case "Hard"       -> { money =  2500; tokens =  5; }
+                        case "Impossible" -> { money = 10000; tokens = 15; }
+                        default -> { return; }
+                    }
+                    ch.rewards.add(new RewardDraft("eco give " + money + " %player%", money + "$"));
+                    ch.rewards.add(new RewardDraft("challengetokens give %player% " + tokens,
+                        tokens + " Challenge Token" + (tokens == 1 ? "" : "s")));
+                    session.editingRewIdx  = -1;
+                    session.editRewCmd     = null;
+                    session.editRewDisplay = null;
+                    manager.openChallenge(playerRef, store, ref, session.world,
+                        session.currentCategoryId, session.currentChallengeIdx);
                 }
             }
             case "AddObj" ->
@@ -235,7 +238,7 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
             .addField(new KeyedCodec<>("@Desc",      Codec.STRING), (d, v) -> d.desc = v,       d -> d.desc)
             .addField(new KeyedCodec<>("@RewCmd",    Codec.STRING), (d, v) -> d.rewCmd = v,       d -> d.rewCmd)
             .addField(new KeyedCodec<>("@RewDisplay",Codec.STRING), (d, v) -> d.rewDisplay = v,   d -> d.rewDisplay)
-            .addField(new KeyedCodec<>("@TokenAmount",Codec.STRING), (d, v) -> d.tokenAmount = v, d -> d.tokenAmount)
+            .addField(new KeyedCodec<>("TierName",    Codec.STRING), (d, v) -> d.tierName    = v, d -> d.tierName)
             .build();
 
         private String button;
@@ -246,6 +249,6 @@ public class QuestEditorChallengeGui extends InteractiveCustomUIPage<QuestEditor
         private String desc;
         private String rewCmd;
         private String rewDisplay;
-        private String tokenAmount;
+        private String tierName;
     }
 }

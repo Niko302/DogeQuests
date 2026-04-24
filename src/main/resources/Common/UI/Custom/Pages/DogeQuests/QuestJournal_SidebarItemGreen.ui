@@ -8,16 +8,16 @@ $C = "../../Common.ui";
 );
 
 Group {
-  LayoutMode: Left;
   Anchor: (Bottom: 3, Height: 34);
-  ItemIcon #SidebarIcon {
-    Anchor: (Width: 24, Height: 24, Right: 4, Vertical: 0);
-  }
+
   TextButton #SidebarButton {
-    FlexWeight: 1;
-    Anchor: (Height: 34);
-    Padding: (Horizontal: 6);
+    Anchor: (Left: 0, Right: 0, Top: 0, Bottom: 0);
+    Padding: (Left: 34, Right: 6);
     Text: "Item";
     Style: @Btn;
+  }
+
+  ItemIcon #SidebarIcon {
+    Anchor: (Left: 5, Width: 24, Height: 24, Vertical: 0);
   }
 }

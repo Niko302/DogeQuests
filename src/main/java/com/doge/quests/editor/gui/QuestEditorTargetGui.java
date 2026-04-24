@@ -45,7 +45,10 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
     @Override
     public void build(@Nonnull Ref<EntityStore> ref, @Nonnull UICommandBuilder cmd,
                       @Nonnull UIEventBuilder evt, @Nonnull Store<EntityStore> store) {
-        cmd.append("Pages/DogeQuests/QuestEditor_Target.ui");
+        boolean hasIcon = action != QuestAction.WALK && action != QuestAction.SWIM;
+        cmd.append(hasIcon
+            ? "Pages/DogeQuests/QuestEditor_Target.ui"
+            : "Pages/DogeQuests/QuestEditor_Target_NoIcon.ui");
 
         QuestEditorSession session = manager.getOrCreateSession(playerRef.getUuid());
 
@@ -120,17 +123,17 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#SearchButton",
             EventData.of("Button", "Search").append("@SearchQuery", "#SearchField.Value"), false);
 
-        // Pre-fill icon field
-        if (session.pendingObjective != null && session.pendingObjective.icon != null
+        // Pre-fill icon field (not shown for WALK/SWIM)
+        if (hasIcon && session.pendingObjective != null && session.pendingObjective.icon != null
                 && !session.pendingObjective.icon.isBlank())
             cmd.set("#IconField.Value", session.pendingObjective.icon);
 
         // Add button — capture all fields with @ prefix
-        evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton",
-            EventData.of("Button", "AddObj")
-                .append("@CustomTarget", "#CustomTargetField.Value")
-                .append("@Icon", "#IconField.Value")
-                .append("@Amount", "#AmountField.Value"), false);
+        EventData addObjData = EventData.of("Button", "AddObj")
+            .append("@CustomTarget", "#CustomTargetField.Value")
+            .append("@Amount", "#AmountField.Value");
+        if (hasIcon) addObjData = addObjData.append("@Icon", "#IconField.Value");
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddObjButton", addObjData, false);
 
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#PrevButton",
             EventData.of("Button", "Prev"), false);
@@ -170,7 +173,12 @@ public class QuestEditorTargetGui extends InteractiveCustomUIPage<QuestEditorTar
                     session.pendingObjective.action = action;
                     session.pendingObjective.target = String.join("|", targets);
                     // Auto-fill icon from first selected target if none set yet
-                    if (wasEmpty && !targets.isEmpty()
+                    // Skip for EXPLORE/WALK/SWIM — their targets are not valid item IDs
+                    boolean iconFromTarget = action != com.doge.quests.model.QuestAction.EXPLORE
+                        && action != com.doge.quests.model.QuestAction.WALK
+                        && action != com.doge.quests.model.QuestAction.SWIM
+                        && action != com.doge.quests.model.QuestAction.HARVEST;
+                    if (iconFromTarget && wasEmpty && !targets.isEmpty()
                             && (session.pendingObjective.icon == null || session.pendingObjective.icon.isBlank()))
                         session.pendingObjective.icon = data.targetId;
                     manager.openTargetPicker(playerRef, store, ref, session.world, action, page);

@@ -87,6 +87,8 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
             EventData.of("Tab", "quests"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#TabChallenges",
             EventData.of("Tab", "challenges"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TabSuggestions",
+            EventData.of("Tab", "suggestions"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
             EventData.of("Action", "close"), false);
     }
@@ -124,6 +126,9 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
             manager.openQuestList(playerRef, ref, store);
         } else if ("challenges".equals(data.tab)) {
             manager.openChallengesHome(playerRef, ref, store);
+        } else if ("suggestions".equals(data.tab)) {
+            com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get();
+            if (sp != null) sp.openHome(playerRef, store, ref);
         } else if ("close".equals(data.action)) {
             close();
         }

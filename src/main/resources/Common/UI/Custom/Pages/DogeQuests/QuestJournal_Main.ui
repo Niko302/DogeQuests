@@ -35,8 +35,14 @@ $C.@PageOverlay {
         }
         TextButton #TabChallenges {
           FlexWeight: 1;
-          Anchor: (Height: 34);
+          Anchor: (Height: 34, Right: 5);
           Text: "Challenges";
+          Style: @Btn;
+        }
+        TextButton #TabSuggestions {
+          FlexWeight: 1;
+          Anchor: (Height: 34);
+          Text: "Suggestions";
           Style: @Btn;
         }
       }

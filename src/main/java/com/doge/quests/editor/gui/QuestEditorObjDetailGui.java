@@ -63,6 +63,7 @@ public class QuestEditorObjDetailGui extends InteractiveCustomUIPage<QuestEditor
                 EventData.of("Button", "Remove").append("Idx", String.valueOf(i)), false);
         }
 
+        cmd.set("#AddTargetButton.Text", targets.length > 1 ? "[OR]" : "[+]");
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddTargetButton",
             EventData.of("Button", "AddTarget"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
@@ -98,10 +99,17 @@ public class QuestEditorObjDetailGui extends InteractiveCustomUIPage<QuestEditor
                 session.pendingObjective.action = obj.action;
                 session.pendingObjective.target = obj.target != null ? obj.target : "";
                 session.pendingObjective.amount = obj.amount;
+                session.pendingObjective.icon   = obj.icon;
                 session.editingObjIdx    = objIdx;
                 session.editObjDetail    = true;
                 session.objDetailOnClose = onClose;
-                manager.openTargetPicker(playerRef, store, ref, session.world, obj.action, 0);
+                if (obj.action == com.doge.quests.model.QuestAction.WALK
+                        || obj.action == com.doge.quests.model.QuestAction.SWIM) {
+                    player.getPageManager().openCustomPage(ref, store,
+                        new QuestEditorDistanceGui(playerRef, manager, obj.action));
+                } else {
+                    manager.openTargetPicker(playerRef, store, ref, session.world, obj.action, 0);
+                }
             }
             case "Close" -> {
                 session.editObjDetail    = false;

@@ -84,6 +84,12 @@ public class QuestObjective {
             String name = parts.length > 1 ? commonDisplayName(parts, true) : toCropName(parts[0].trim());
             return "Harvest " + name;
         }
+        if (action == QuestAction.EXPLORE) {
+            String zoneName = zoneDisplayName(parts[0].trim());
+            return "Explore " + zoneName;
+        }
+        if (action == QuestAction.WALK) return "Walk " + amount + " blocks";
+        if (action == QuestAction.SWIM) return "Swim " + amount + " blocks";
         String verb = switch (action) {
             case BREAK -> "Break";
             case PLACE -> "Place";
@@ -92,6 +98,17 @@ public class QuestObjective {
         };
         String name = parts.length > 1 ? commonDisplayName(parts, false) : parts[0].trim().replace("_", " ");
         return verb + " " + name;
+    }
+
+    private static String zoneDisplayName(String zoneId) {
+        return switch (zoneId) {
+            case "Emerald_Wilds"          -> "Emerald Wilds (Zone 1)";
+            case "Howling_Sands"          -> "Howling Sands (Zone 2)";
+            case "Whisperfrost_Frontiers" -> "Whisperfrost Frontiers (Zone 3)";
+            case "Devastated_Lands"       -> "Devastated Lands (Zone 4)";
+            case "Oceans"                 -> "Oceans";
+            default -> zoneId.replace("_", " ");
+        };
     }
 
     /** Returns the longest common word-prefix shared by all targets, formatted as a display name. */

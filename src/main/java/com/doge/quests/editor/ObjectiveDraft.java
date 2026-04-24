@@ -30,6 +30,23 @@ public class ObjectiveDraft {
     }
 
     public String describe() {
+        if (action == QuestAction.WALK) return "Walk  " + amount + " blocks";
+        if (action == QuestAction.SWIM) return "Swim  " + amount + " blocks";
+        if (action == QuestAction.EXPLORE && target != null && !target.isBlank()) {
+            String zoneName = HytaleTypes.ZONE_LIST.stream()
+                .filter(z -> z.id().equals(target.split("\\|")[0].trim()))
+                .findFirst()
+                .map(z -> {
+                    String d = z.display();
+                    if (d.matches("Zone \\d+ - .+")) {
+                        String[] p = d.split(" - ", 2);
+                        return p[1] + " (" + p[0] + ")";
+                    }
+                    return d;
+                })
+                .orElseGet(() -> target.split("\\|")[0].trim().replace("_", " "));
+            return "Explore  " + zoneName + "  ×" + amount;
+        }
         String[] parts = target == null || target.isBlank() ? new String[]{""} : target.split("\\|");
         String displayTarget = parts.length > 1
             ? QuestObjective.commonDisplayName(parts, action == QuestAction.HARVEST)

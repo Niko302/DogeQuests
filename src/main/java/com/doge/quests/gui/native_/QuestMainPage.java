@@ -72,9 +72,11 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
         // ── Sidebar ───────────────────────────────────────────────────────────
         for (int i = 0; i < activeQuests.size(); i++) {
             Quest q = activeQuests.get(i);
-            cmd.append("#SidebarItems", "Pages/DogeQuests/QuestJournal_SidebarItem.ui");
-            String label = (i == sel ? ">  " : "   ") + q.getDisplayName();
-            cmd.set("#SidebarItems[" + i + "] #SidebarButton.Text", label);
+            String tmpl = (i == sel)
+                ? "Pages/DogeQuests/QuestJournal_SidebarItemOrange.ui"
+                : "Pages/DogeQuests/QuestJournal_SidebarItem.ui";
+            cmd.append("#SidebarItems", tmpl);
+            cmd.set("#SidebarItems[" + i + "] #SidebarButton.Text", q.getDisplayName());
             cmd.set("#SidebarItems[" + i + "] #SidebarIcon.ItemId", firstObjIcon(q));
             evt.addEventBinding(CustomUIEventBindingType.Activating,
                 "#SidebarItems[" + i + "] #SidebarButton",
@@ -128,7 +130,7 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
                     cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Text",
                         obj.getDescription() + ":  " + current + " / " + obj.getAmount());
                     cmd.set(p + "#ObjRows[" + j + "] #ObjLabel.Style.TextColor", done ? "#55ff55" : "#ffffff");
-                    cmd.set(p + "#ObjRows[" + j + "] #ObjIcon.ItemId", toItemId(obj));
+                    cmd.set(p + "#ObjRows[" + j + "] #ObjIcon.ItemId", toItemIdWithFallback(obj, quest.getId()));
                 }
                 if (quest.getType() == QuestType.GLOBAL) {
                     int contrib = progressTracker.getParticipation(quest.getId(), uuid);
@@ -158,6 +160,8 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
             EventData.of("Tab", "leaderboard"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#TabChallenges",
             EventData.of("Tab", "challenges"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#TabSuggestions",
+            EventData.of("Tab", "suggestions"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#CloseButton",
             EventData.of("Action", "close"), false);
     }
@@ -176,6 +180,9 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
             manager.openLeaderboard(playerRef, ref, store);
         } else if ("challenges".equals(data.tab)) {
             manager.openChallengesHome(playerRef, ref, store);
+        } else if ("suggestions".equals(data.tab)) {
+            com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get();
+            if (sp != null) sp.openHome(playerRef, store, ref);
         } else if ("close".equals(data.action)) {
             close();
         }
@@ -183,7 +190,27 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
 
     private static String firstObjIcon(Quest q) {
         List<QuestObjective> objs = q.getObjectives();
-        return objs.isEmpty() ? "" : toItemId(objs.get(0));
+        if (objs.isEmpty()) return questFileIcon(q.getId());
+        String icon = toItemId(objs.get(0));
+        return icon.isBlank() ? questFileIcon(q.getId()) : icon;
+    }
+
+    private static String toItemIdWithFallback(QuestObjective obj, String questId) {
+        String icon = toItemId(obj);
+        return icon.isBlank() ? questFileIcon(questId) : icon;
+    }
+
+    private static String questFileIcon(String questId) {
+        if (questId == null) return "";
+        return switch (questId.toLowerCase()) {
+            case "hunter", "ranger"         -> "Weapon_Longsword_Flame";
+            case "farmer"                   -> "Plant_Crop_Wheat_Item";
+            case "builder", "architect"     -> "Rock_Stone";
+            case "logger", "woodcutter"     -> "Tool_Hatchet_Adamantite";
+            case "miner"                    -> "Tool_Pickaxe_Iron";
+            case "explorer", "shared_cause" -> "Plant_Cactus_3";
+            default                         -> "";
+        };
     }
 
     private static String toItemId(QuestObjective obj) {
@@ -211,10 +238,10 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
     }
 
     private static String harvestItemId(String target) {
-        if (target == null || target.isBlank()) return "";
+        if (target == null || target.isBlank()) return "Plant_Crop_Wheat_Item";
         String s = target.split("\\|")[0].trim();
         String crop = com.doge.quests.model.QuestObjective.toCropName(s);
-        return crop.isEmpty() ? "" : "Plant_Crop_" + crop + "_Item";
+        return crop.isEmpty() ? "Plant_Crop_Wheat_Item" : "Plant_Crop_" + crop + "_Item";
     }
 
     public static class Data {

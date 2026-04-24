@@ -48,6 +48,7 @@ public final class HytaleTypes {
         blockCache   = null;
         harvestCache = null;
         killCache    = null;
+        iconCache    = null;
     }
 
     private static List<TargetEntry> loadBlockTargets() {
@@ -204,6 +205,78 @@ public final class HytaleTypes {
         };
     }
 
+    // ── Icon picker ──────────────────────────────────────────────────────────
+
+    private static volatile List<TargetEntry> iconCache = null;
+
+    /**
+     * Returns all usable icon entries: every block from the live Hytale asset map
+     * plus curated weapon/tool/armor/fluid entries (which aren't blocks).
+     */
+    public static synchronized List<TargetEntry> getIconEntries() {
+        if (iconCache == null) iconCache = buildIconList();
+        return iconCache;
+    }
+
+    private static List<TargetEntry> buildIconList() {
+        List<TargetEntry> result = getBlockTargets().stream()
+            .filter(e -> !e.id().contains("*"))
+            .collect(Collectors.toCollection(java.util.ArrayList::new));
+        result.addAll(EQUIPMENT_ICONS);
+        return java.util.Collections.unmodifiableList(result);
+    }
+
+    private static final List<TargetEntry> EQUIPMENT_ICONS = List.of(
+        // Weapons
+        new TargetEntry("Weapon_Longsword_Wood",        "Longsword (Wood)",         "Weapon"),
+        new TargetEntry("Weapon_Longsword_Iron",        "Longsword (Iron)",         "Weapon"),
+        new TargetEntry("Weapon_Longsword_Flame",       "Longsword (Flame)",        "Weapon"),
+        new TargetEntry("Weapon_Longsword_Adamantite",  "Longsword (Adamantite)",   "Weapon"),
+        new TargetEntry("Weapon_Shortsword_Wood",       "Shortsword (Wood)",        "Weapon"),
+        new TargetEntry("Weapon_Shortsword_Iron",       "Shortsword (Iron)",        "Weapon"),
+        new TargetEntry("Weapon_Longbow_Wood",          "Longbow (Wood)",           "Weapon"),
+        new TargetEntry("Weapon_Longbow_Iron",          "Longbow (Iron)",           "Weapon"),
+        new TargetEntry("Weapon_Crossbow_Wood",         "Crossbow (Wood)",          "Weapon"),
+        new TargetEntry("Weapon_Shield_Wood",           "Shield (Wood)",            "Weapon"),
+        new TargetEntry("Weapon_Staff_Wood",            "Staff (Wood)",             "Weapon"),
+        // Tools
+        new TargetEntry("Tool_Pickaxe_Wood",            "Pickaxe (Wood)",           "Tool"),
+        new TargetEntry("Tool_Pickaxe_Iron",            "Pickaxe (Iron)",           "Tool"),
+        new TargetEntry("Tool_Pickaxe_Adamantite",      "Pickaxe (Adamantite)",     "Tool"),
+        new TargetEntry("Tool_Hatchet_Wood",            "Hatchet (Wood)",           "Tool"),
+        new TargetEntry("Tool_Hatchet_Iron",            "Hatchet (Iron)",           "Tool"),
+        new TargetEntry("Tool_Hatchet_Adamantite",      "Hatchet (Adamantite)",     "Tool"),
+        new TargetEntry("Tool_Shovel_Wood",             "Shovel (Wood)",            "Tool"),
+        new TargetEntry("Tool_Shovel_Iron",             "Shovel (Iron)",            "Tool"),
+        new TargetEntry("Tool_Hammer_Wood",             "Hammer (Wood)",            "Tool"),
+        new TargetEntry("Tool_Hammer_Iron",             "Hammer (Iron)",            "Tool"),
+        new TargetEntry("Tool_Sickle_Wood",             "Sickle (Wood)",            "Tool"),
+        new TargetEntry("Tool_Sickle_Iron",             "Sickle (Iron)",            "Tool"),
+        // Armor
+        new TargetEntry("Armor_Wool_Helmet",            "Wool Helmet",              "Armor"),
+        new TargetEntry("Armor_Wool_Chest",             "Wool Chest",               "Armor"),
+        new TargetEntry("Armor_Wool_Legs",              "Wool Leggings",            "Armor"),
+        new TargetEntry("Armor_Wool_Feet",              "Wool Boots",               "Armor"),
+        new TargetEntry("Armor_Leather_Helmet",         "Leather Helmet",           "Armor"),
+        new TargetEntry("Armor_Leather_Chest",          "Leather Chest",            "Armor"),
+        new TargetEntry("Armor_Leather_Legs",           "Leather Leggings",         "Armor"),
+        new TargetEntry("Armor_Leather_Feet",           "Leather Boots",            "Armor"),
+        new TargetEntry("Armor_Iron_Helmet",            "Iron Helmet",              "Armor"),
+        new TargetEntry("Armor_Iron_Chest",             "Iron Chestplate",          "Armor"),
+        new TargetEntry("Armor_Iron_Legs",              "Iron Leggings",            "Armor"),
+        new TargetEntry("Armor_Iron_Feet",              "Iron Boots",               "Armor"),
+        // Crop items (not in block map)
+        new TargetEntry("Plant_Crop_Wheat_Item",        "Wheat Item",               "Crop"),
+        new TargetEntry("Plant_Crop_Corn_Item",         "Corn Item",                "Crop"),
+        new TargetEntry("Plant_Crop_Pumpkin_Item",      "Pumpkin Item",             "Crop"),
+        new TargetEntry("Plant_Crop_Carrot_Item",       "Carrot Item",              "Crop"),
+        new TargetEntry("Plant_Crop_Potato_Item",       "Potato Item",              "Crop"),
+        new TargetEntry("Plant_Crop_Tomato_Item",       "Tomato Item",              "Crop"),
+        // Fluids
+        new TargetEntry("Fluid_Water",                  "Water",                    "Fluid"),
+        new TargetEntry("Fluid_Lava",                   "Lava",                     "Fluid")
+    );
+
     // ── Fallbacks ─────────────────────────────────────────────────────────────
 
     private static final List<TargetEntry> KILL_FALLBACK = List.of(
@@ -223,10 +296,11 @@ public final class HytaleTypes {
     );
 
     public static final List<TargetEntry> ZONE_LIST = List.of(
-        new TargetEntry("zone_1", "Zone 1", "Zone"),
-        new TargetEntry("zone_2", "Zone 2", "Zone"),
-        new TargetEntry("zone_3", "Zone 3", "Zone"),
-        new TargetEntry("zone_4", "Zone 4", "Zone")
+        new TargetEntry("Emerald_Wilds",          "Zone 1 - Emerald Wilds",          "Zone"),
+        new TargetEntry("Howling_Sands",           "Zone 2 - Howling Sands",          "Zone"),
+        new TargetEntry("Whisperfrost_Frontiers",  "Zone 3 - Whisperfrost Frontiers", "Zone"),
+        new TargetEntry("Devastated_Lands",        "Zone 4 - Devastated Lands",       "Zone"),
+        new TargetEntry("Oceans",                  "Oceans",                          "Zone")
     );
 
     public static final List<TargetEntry> DISTANCE_LIST = List.of();

@@ -7,9 +7,34 @@ $C = "../../Common.ui";
   Sounds: ()
 );
 
+@BtnEasy = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #44cc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+@BtnMedium = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #cccc22, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+@BtnHard = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #ee4444, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+@BtnImpossible = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #aa2222, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 660, Height: 660);
+    Anchor: (Width: 660, Height: 720);
 
     #Title {
       $C.@Title { @Text = "Edit Quest"; }
@@ -89,6 +114,16 @@ $C.@PageOverlay {
         ScrollbarStyle: $C.@DefaultScrollbarStyle;
         Padding: (Left: 4);
         Group #RewCards { LayoutMode: Top; }
+      }
+
+      Label { Text: "Choose reward based on difficulty:"; Style: (FontSize: 13, TextColor: #aaaaaa); Anchor: (Bottom: 2, Top: 4); }
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 30, Bottom: 3);
+        TextButton #TierEasyButton       { FlexWeight: 1; Anchor: (Height: 26, Right: 4); Text: "Easy  500$";        Style: @BtnEasy; }
+        TextButton #TierMediumButton     { FlexWeight: 1; Anchor: (Height: 26, Right: 4); Text: "Medium  1500$";     Style: @BtnMedium; }
+        TextButton #TierHardButton       { FlexWeight: 1; Anchor: (Height: 26, Right: 4); Text: "Hard  2500$";       Style: @BtnHard; }
+        TextButton #TierImpossibleButton { FlexWeight: 1; Anchor: (Height: 26);           Text: "Impossible  10000$"; Style: @BtnImpossible; }
       }
 
       // Inline reward add row

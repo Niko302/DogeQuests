@@ -1,5 +1,6 @@
 package com.doge.quests.leaderboard;
 
+import com.doge.quests.challenge.ChallengeProgressStore;
 import com.doge.quests.model.QuestReward;
 import com.doge.quests.progress.ProgressTracker;
 import com.doge.quests.progress.ProgressTracker.LeaderboardEntry;
@@ -45,6 +46,7 @@ public class LeaderboardManager {
     private record State(long lastMonthResetMs) {}
 
     private final ProgressTracker progressTracker;
+    private final ChallengeProgressStore challengeProgressStore;
     private final List<QuestReward> topRewards;
     private final Path dataDir;
     private volatile long lastMonthResetMs;
@@ -57,11 +59,13 @@ public class LeaderboardManager {
         });
 
     public LeaderboardManager(ProgressTracker progressTracker,
+                              ChallengeProgressStore challengeProgressStore,
                               List<QuestReward> topRewards,
                               Path dataDir) {
-        this.progressTracker = progressTracker;
-        this.topRewards      = topRewards;
-        this.dataDir         = dataDir;
+        this.progressTracker       = progressTracker;
+        this.challengeProgressStore = challengeProgressStore;
+        this.topRewards            = topRewards;
+        this.dataDir               = dataDir;
     }
 
     /**
@@ -79,6 +83,7 @@ public class LeaderboardManager {
     /** Call when a player connects so their name is recorded for leaderboard display. */
     public void onPlayerConnect(PlayerRef playerRef) {
         progressTracker.recordPlayerName(playerRef.getUuid(), playerRef.getUsername());
+        challengeProgressStore.recordPlayerName(playerRef.getUuid(), playerRef.getUsername());
     }
 
     /** Saves state and shuts down the scheduler. */
@@ -132,6 +137,7 @@ public class LeaderboardManager {
         }
 
         progressTracker.resetMonthlyLeaderboard();
+        challengeProgressStore.resetMonthlyLeaderboard();
         lastMonthResetMs = System.currentTimeMillis();
         saveState();
 

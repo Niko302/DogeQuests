@@ -26,6 +26,11 @@ public class ChallengeProgressStore {
     // challengeId -> set of players who claimed
     private final Map<String, Set<UUID>> claimed = new ConcurrentHashMap<>();
 
+    // Leaderboard counters — keyed by UUID
+    private final Map<UUID, AtomicInteger> allTimeCompleted  = new ConcurrentHashMap<>();
+    private final Map<UUID, AtomicInteger> monthlyCompleted  = new ConcurrentHashMap<>();
+    private final Map<UUID, String>        playerNames       = new ConcurrentHashMap<>();
+
     private final Path dataDir;
 
     public ChallengeProgressStore(Path dataDir) {
@@ -69,7 +74,39 @@ public class ChallengeProgressStore {
 
     public void markClaimed(String challengeId, UUID player) {
         claimed.computeIfAbsent(challengeId, k -> ConcurrentHashMap.newKeySet()).add(player);
+        allTimeCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
+        monthlyCompleted.computeIfAbsent(player, k -> new AtomicInteger(0)).incrementAndGet();
     }
+
+    public void recordPlayerName(UUID player, String name) {
+        playerNames.put(player, name);
+    }
+
+    public void resetMonthlyLeaderboard() {
+        monthlyCompleted.clear();
+    }
+
+    public List<LeaderboardEntry> getLeaderboardAllTime() {
+        return buildLeaderboard(allTimeCompleted);
+    }
+
+    public List<LeaderboardEntry> getLeaderboardMonthly() {
+        return buildLeaderboard(monthlyCompleted);
+    }
+
+    private List<LeaderboardEntry> buildLeaderboard(Map<UUID, AtomicInteger> counts) {
+        List<LeaderboardEntry> entries = new ArrayList<>();
+        counts.forEach((uuid, count) -> {
+            if (count.get() > 0) {
+                String name = playerNames.getOrDefault(uuid, uuid.toString().substring(0, 8) + "…");
+                entries.add(new LeaderboardEntry(uuid, name, count.get()));
+            }
+        });
+        entries.sort(java.util.Comparator.comparingInt(LeaderboardEntry::completedCount).reversed());
+        return entries;
+    }
+
+    public record LeaderboardEntry(UUID uuid, String name, int completedCount) {}
 
     public void resetPlayer(UUID player, String challengeId) {
         Map<String, Map<String, AtomicInteger>> byChallenge = progress.get(player);
@@ -116,6 +153,32 @@ public class ChallengeProgressStore {
                 claimed.put(challengeId, uuids);
             });
         }
+
+        raw = readJson("challenges_leaderboard_alltime.json",
+            new TypeToken<Map<String, Integer>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Integer>) raw).forEach((k, v) -> {
+                try { allTimeCompleted.put(UUID.fromString(k), new AtomicInteger(v)); }
+                catch (IllegalArgumentException ignored) {}
+            });
+        }
+
+        raw = readJson("challenges_leaderboard_monthly.json",
+            new TypeToken<Map<String, Integer>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, Integer>) raw).forEach((k, v) -> {
+                try { monthlyCompleted.put(UUID.fromString(k), new AtomicInteger(v)); }
+                catch (IllegalArgumentException ignored) {}
+            });
+        }
+
+        raw = readJson("challenges_player_names.json",
+            new TypeToken<Map<String, String>>() {}.getType());
+        if (raw != null) {
+            ((Map<String, String>) raw).forEach((k, v) -> {
+                try { playerNames.put(UUID.fromString(k), v); } catch (IllegalArgumentException ignored) {}
+            });
+        }
     }
 
     public void save() {
@@ -139,6 +202,18 @@ public class ChallengeProgressStore {
             flatClaimed.put(challengeId, strs);
         });
         saveJson("claimed_challenges.json", flatClaimed);
+
+        Map<String, Integer> flatAllTime = new HashMap<>();
+        allTimeCompleted.forEach((uuid, count) -> flatAllTime.put(uuid.toString(), count.get()));
+        saveJson("challenges_leaderboard_alltime.json", flatAllTime);
+
+        Map<String, Integer> flatMonthly = new HashMap<>();
+        monthlyCompleted.forEach((uuid, count) -> flatMonthly.put(uuid.toString(), count.get()));
+        saveJson("challenges_leaderboard_monthly.json", flatMonthly);
+
+        Map<String, String> flatNames = new HashMap<>();
+        playerNames.forEach((uuid, name) -> flatNames.put(uuid.toString(), name));
+        saveJson("challenges_player_names.json", flatNames);
     }
 
     // ── Private helpers ───────────────────────────────────────────────────────

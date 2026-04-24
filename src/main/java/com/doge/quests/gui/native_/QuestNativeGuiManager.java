@@ -123,7 +123,7 @@ public class QuestNativeGuiManager {
 
     void openLeaderboard(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {
         openPage(ref, store, new QuestLeaderboardPage(playerRef, this,
-            progressTracker, monthlyTopRewards));
+            progressTracker, monthlyTopRewards, challengeProgressStore));
     }
 
     void openChallengesHome(PlayerRef playerRef, Ref<EntityStore> ref, Store<EntityStore> store) {

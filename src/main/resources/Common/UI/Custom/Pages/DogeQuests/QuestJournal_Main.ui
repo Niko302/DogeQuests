@@ -27,16 +27,16 @@ $C.@PageOverlay {
           Text: "» Active Quests";
           Style: @Btn;
         }
-        TextButton #TabLeaderboard {
-          FlexWeight: 1;
-          Anchor: (Height: 34, Right: 5);
-          Text: "Leaderboard";
-          Style: @Btn;
-        }
         TextButton #TabChallenges {
           FlexWeight: 1;
           Anchor: (Height: 34, Right: 5);
           Text: "Challenges";
+          Style: @Btn;
+        }
+        TextButton #TabLeaderboard {
+          FlexWeight: 1;
+          Anchor: (Height: 34, Right: 5);
+          Text: "Leaderboard";
           Style: @Btn;
         }
         TextButton #TabSuggestions {

@@ -122,16 +122,31 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
     private void buildChallengeSidebar(UICommandBuilder cmd, UIEventBuilder evt, UUID uuid) {
         ChallengeCategory cat = currentCat();
         if (cat == null) return;
-        List<Challenge> challenges = cat.getChallenges();
+
+        // Sort: claimable first, then by completion % descending, then claimed last
+        List<Challenge> challenges = cat.getChallenges().stream().sorted((a, b) -> {
+            boolean claimedA   = progressStore.hasClaimed(a.getId(), uuid);
+            boolean claimedB   = progressStore.hasClaimed(b.getId(), uuid);
+            boolean claimableA = !claimedA && progressStore.isComplete(a, uuid);
+            boolean claimableB = !claimedB && progressStore.isComplete(b, uuid);
+            if (claimableA != claimableB) return claimableA ? -1 : 1;
+            if (claimedA != claimedB) return claimedA ? 1 : -1;
+            // Sort by completion percentage descending
+            double pctA = completionPct(a, uuid);
+            double pctB = completionPct(b, uuid);
+            return Double.compare(pctB, pctA);
+        }).toList();
+
         for (int i = 0; i < challenges.size(); i++) {
             Challenge ch = challenges.get(i);
-            boolean sel     = ch.getId().equals(selectedChallengeId);
-            boolean claimed = progressStore.hasClaimed(ch.getId(), uuid);
-            String tmpl = claimed
-                ? "Pages/DogeQuests/QuestJournal_SidebarItemGreen.ui"
-                : sel
-                    ? "Pages/DogeQuests/QuestJournal_SidebarItemOrange.ui"
-                    : "Pages/DogeQuests/QuestJournal_SidebarItem.ui";
+            boolean sel       = ch.getId().equals(selectedChallengeId);
+            boolean claimed   = progressStore.hasClaimed(ch.getId(), uuid);
+            boolean claimable = !claimed && progressStore.isComplete(ch, uuid);
+            String tmpl = claimed   ? "Pages/DogeQuests/QuestJournal_SidebarItemGreen.ui"
+                : claimable         ? (sel ? "Pages/DogeQuests/QuestJournal_SidebarItemOrange.ui"
+                                           : "Pages/DogeQuests/QuestJournal_SidebarItemYellow.ui")
+                : sel               ? "Pages/DogeQuests/QuestJournal_SidebarItemOrange.ui"
+                                    : "Pages/DogeQuests/QuestJournal_SidebarItem.ui";
             cmd.append("#ChallengeList", tmpl);
             cmd.set("#ChallengeList[" + i + "] #SidebarButton.Text", ch.getName());
             cmd.set("#ChallengeList[" + i + "] #SidebarIcon.ItemId", firstObjIcon(ch, selectedCategoryId));
@@ -139,6 +154,17 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
                 "#ChallengeList[" + i + "] #SidebarButton",
                 EventData.of("ChalSel", ch.getId()), false);
         }
+    }
+
+    private double completionPct(Challenge ch, UUID uuid) {
+        List<QuestObjective> objs = ch.getObjectives();
+        if (objs.isEmpty()) return 0;
+        double total = 0, done = 0;
+        for (QuestObjective obj : objs) {
+            total += obj.getAmount();
+            done  += Math.min(progressStore.get(uuid, ch.getId(), obj.getId()), obj.getAmount());
+        }
+        return total == 0 ? 0 : done / total;
     }
 
     private void buildDetail(UICommandBuilder cmd, UIEventBuilder evt, UUID uuid) {

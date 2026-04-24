@@ -168,7 +168,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         challengeDispatcher = new ChallengeDispatcher(challengeCategories, challengeProgressStore);
 
         // ── Leaderboard manager ───────────────────────────────────────────────
-        leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
+        leaderboardManager = new LeaderboardManager(progressTracker, challengeProgressStore, monthlyTopRewards, this.getDataDirectory());
     }
 
     @Override
@@ -342,7 +342,7 @@ public class DogeQuestsPlugin extends JavaPlugin {
         dispatcher.rebuild(quests);
 
         // Recreate leaderboard manager (monthlyTopRewards list is the same reference — already updated)
-        leaderboardManager = new LeaderboardManager(progressTracker, monthlyTopRewards, this.getDataDirectory());
+        leaderboardManager = new LeaderboardManager(progressTracker, challengeProgressStore, monthlyTopRewards, this.getDataDirectory());
         leaderboardManager.init();
 
         // Restart auto-save scheduler

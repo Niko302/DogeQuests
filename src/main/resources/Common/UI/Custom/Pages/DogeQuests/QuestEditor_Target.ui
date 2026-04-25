@@ -70,12 +70,12 @@ $C.@PageOverlay {
       // Selected targets list
       Group {
         LayoutMode: Top;
-        Anchor: (Height: 80, Top: 8);
+        Anchor: (Height: 120, Top: 8);
 
         Label #SelectedHeader {
           Text: "Selected: none";
-          Style: (FontSize: 12, TextColor: #888888);
-          Anchor: (Height: 16, Bottom: 2);
+          Style: (FontSize: 14, TextColor: #888888);
+          Anchor: (Height: 18, Bottom: 3);
         }
 
         Group #SelectedList {

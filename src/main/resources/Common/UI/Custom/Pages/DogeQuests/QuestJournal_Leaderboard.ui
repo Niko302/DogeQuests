@@ -7,6 +7,13 @@ $C = "../../Common.ui";
   Sounds: ()
 );
 
+@BtnActive = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #ffaa00, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
 $C.@PageOverlay {
   $C.@DecoratedContainer {
     Anchor: (Width: 1080, Height: 700);
@@ -37,8 +44,8 @@ $C.@PageOverlay {
         TextButton #TabLeaderboard {
           FlexWeight: 1;
           Anchor: (Height: 34, Right: 5);
-          Text: "» Leaderboard";
-          Style: @Btn;
+          Text: "Leaderboard";
+          Style: @BtnActive;
         }
         TextButton #TabSuggestions {
           FlexWeight: 1;
@@ -104,7 +111,7 @@ $C.@PageOverlay {
 
         Label #ChalAllTimeTitle {
           Text: "Challenges All Time Rankings";
-          Style: (FontSize: 21, TextColor: #cc77ff, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
           Anchor: (Bottom: 6);
         }
 
@@ -149,13 +156,13 @@ $C.@PageOverlay {
           Anchor: (Width: 110, Vertical: 0);
         }
         Label {
-          Text: "Chal All Time:";
+          Text: "Challenges All Time:";
           Style: (FontSize: 16, TextColor: #aaaaaa);
-          Anchor: (Width: 130, Vertical: 0);
+          Anchor: (Width: 170, Vertical: 0);
         }
         Label #ChalAllTimeRank {
           Text: "-";
-          Style: (FontSize: 16, TextColor: #cc77ff, RenderBold: true);
+          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
           Anchor: (Width: 50, Vertical: 0);
         }
         Label #ChalAllTimeCount {

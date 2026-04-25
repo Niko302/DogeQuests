@@ -92,9 +92,13 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
         int chalAllTimeRank = findChallengeRank(chalAllTimeFull, uuid);
 
         cmd.set("#ChalAllTimeRank.Text", chalAllTimeRank > 0 ? "#" + chalAllTimeRank : "—");
-        cmd.set("#ChalAllTimeRank.Style.TextColor", chalAllTimeRank > 0 ? "#cc77ff" : "#aaaaaa");
-        cmd.set("#ChalAllTimeCount.Text", chalAllTimeRank > 0
-            ? "(" + chalAllTimeFull.get(chalAllTimeRank - 1).completedCount() + " chal.)" : "");
+        cmd.set("#ChalAllTimeRank.Style.TextColor", chalAllTimeRank > 0 ? "#ffaa00" : "#aaaaaa");
+        if (chalAllTimeRank > 0) {
+            int cc = chalAllTimeFull.get(chalAllTimeRank - 1).completedCount();
+            cmd.set("#ChalAllTimeCount.Text", "(" + cc + (cc == 1 ? " challenge)" : " challenges)"));
+        } else {
+            cmd.set("#ChalAllTimeCount.Text", "");
+        }
 
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#TabQuests",
             EventData.of("Tab", "quests"), false);
@@ -146,7 +150,7 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
             cmd.append(group, "Pages/DogeQuests/QuestJournal_LeaderEntry.ui");
             cmd.set(group + "[" + i + "] #Rank.Text", "#" + rank);
             cmd.set(group + "[" + i + "] #Rank.Style.TextColor", switch (rank) {
-                case 1  -> "#cc77ff";
+                case 1  -> "#ffaa00";
                 case 2  -> "#cccccc";
                 case 3  -> "#cc7744";
                 default -> "#ffffff";

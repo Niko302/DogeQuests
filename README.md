@@ -1,62 +1,60 @@
 # DogeQuests
 
-Action-based quest system for Hytale. Quests are defined by what players **do** — break blocks, place blocks, craft items, kill mobs — rather than what they collect. Supports NPC-linked quest givers, quest rotation, a monthly leaderboard with prizes, and a full GUI via DogeGui.
-
----
+Action-based quest and challenge system for Hytale. Quests are defined by what players **do** — break blocks, place blocks, craft items, kill mobs — rather than what they collect. Supports rotating quest pools, global server-wide quests, NPC quest givers, a monthly leaderboard with prizes, a challenge system with token rewards, and a built-in GUI editor.
 
 ## Requirements
 
 | Dependency | Required | Purpose |
 |---|---|---|
 | Hytale Server | Yes | — |
-| [DogeGui](https://github.com/Niko302/DogeGui) | Optional | Quest & leaderboard GUI |
+| [DogeGui](https://github.com/Niko302/DogeGui) | Optional | Quest, challenge & leaderboard GUIs (chat fallback if missing) |
 | HyCitizens | Optional | NPC linking for quest givers |
+| MultipleHUD | Optional | Quest progress HUD overlay |
 
-The plugin loads and tracks progress without DogeGui or HyCitizens. Without DogeGui the `/quest` command falls back to chat output. Without HyCitizens NPC interaction is unavailable but commands still work.
-
----
+The plugin loads and tracks progress without any optional dependencies. Without DogeGui the `/quest` command falls back to chat output.
 
 ## Installation
 
 1. Drop `DogeQuests-*.jar` into your server's `mods/` folder.
-2. Optionally drop `DogeGui-*.jar` and `HyCitizens-*.jar` alongside it.
-3. Start the server. A `DogeQuests/` data folder is created with `config.yml` and a `quests/` subfolder.
-4. Edit `config.yml` and add quest YAML files to `quests/`.
+2. Optionally drop `DogeGui-*.jar`, `HyCitizens-*.jar`, and `MultipleHUD-*.jar` alongside it.
+3. Start the server — a `DogeQuests/` data folder is created with `config.yml`, `quests/`, and `challenges/` subfolders.
+4. Edit `config.yml` and add quest/challenge YAML files.
 5. Link quests to NPCs in-game with `/dq link <questId>`.
-
----
 
 ## Commands
 
-### Player commands
+### Player Commands
 
 | Command | Description |
 |---|---|
-| `/quest` | Open the active quests GUI (or chat list without DogeGui) |
-| `/quest leaderboard` | Open the leaderboard tab directly |
+| `/quest` | Open the active quests GUI |
+| `/quest leaderboard` | Open the leaderboard tab |
+| `/quest challenges [categoryId]` | Open the challenges GUI |
+| `/quest claimchallenge <challengeId>` | Claim a completed challenge reward |
+| `/quest togglehud` | Toggle the quest progress HUD on/off |
 | `/dq progress` | Show your raw progress on all active quests in chat |
+| `/challengetokens` | View your challenge token balance |
 
 `/quests` is an alias for `/quest`. `/dogequests` and `/bq` are aliases for `/dq`.
 
-### Admin commands
+**Permission:** `dogequests.open`
+
+### Admin Commands
 
 All admin commands require the `dogequests.admin` permission.
 
 | Command | Description |
 |---|---|
-| `/dq link <questId>` | Start a 30-second NPC link session — right-click any HyCitizens NPC to link it to the quest |
+| `/dq link <questId>` | Start a 30-second NPC link session — right-click any HyCitizens NPC to link it |
 | `/dq unlink <questId>` | Remove all NPC links for a quest |
 | `/dq links` | List all current NPC → quest links |
-| `/dq resetplayer <player> <questId\|all>` | Reset a player's progress and accept status for one quest or all quests |
-| `/dq reload` | Reload `config.yml` and all quest YAML files live without restarting the server |
-
-### Permissions
-
-| Permission | Description |
-|---|---|
-| `dogequests.admin` | Access to all admin commands (`link`, `unlink`, `links`, `resetplayer`, `reload`) |
-
----
+| `/dq resetplayer <player> <questId\|all>` | Reset a player's progress and accept status |
+| `/dq resetchallenge <player> <challengeId\|all>` | Reset a player's challenge progress |
+| `/dq reload` | Reload `config.yml` and all quest/challenge YAML files live |
+| `/dq editor` | Open the quest editor GUI |
+| `/dq bypass` | Toggle anti-abuse bypass for yourself (testing tool) |
+| `/challengetokens give <player> <amount>` | Give challenge tokens to a player |
+| `/challengetokens set <player> <amount>` | Set a player's challenge token balance |
 
 ## config.yml
 
@@ -83,13 +81,11 @@ monthly-leaderboard:
       display: "5th Place — $1,000"
 ```
 
----
+## Quest YAML Format
 
-## Quest YAML format
+Each file in `quests/` defines one **rotation group** — a pool of quests that rotate on a schedule.
 
-Each file in `quests/` defines one **rotation group** — a pool of quests that rotate on a schedule. The active quest from each group changes every `daily-rotation-hours` (or `weekly-rotation-hours` if `weekly: true`). 7 quests from the pool are shown per rotation week.
-
-### Rotation header
+### Rotation Header
 
 ```yaml
 rotation:
@@ -98,7 +94,7 @@ rotation:
   weekly: false           # true = weekly rotation, false = daily rotation
 ```
 
-### Quest entry fields
+### Quest Fields
 
 ```yaml
 quests:
@@ -111,20 +107,20 @@ quests:
       - action: break
         target: rock_stone
         amount: 60
-        anti-abuse: true         # Optional — prevents farming the same block repeatedly
+        anti-abuse: true         # Prevents farming the same block position repeatedly
     rewards:
       - command: "eco give 500 %player%"
         display: "500$"          # Text shown in the GUI reward section
 ```
 
-### Quest types
+### Quest Types
 
 | Type | How it completes |
 |---|---|
 | `INDIVIDUAL` | Each player must personally reach all objective amounts |
 | `GLOBAL` | The whole server contributes to shared counters. A player must also meet `participation-min` personally to claim the reward |
 
-### Supported actions
+### Supported Actions
 
 | Action | Trigger | Target |
 |---|---|---|
@@ -133,13 +129,7 @@ quests:
 | `kill` | Player kills an entity | Entity ID (e.g. `goblin`, `wolf`, `bear_grizzly`) |
 | `craft` | Player completes a crafting recipe | Recipe ID |
 
-### `anti-abuse` flag
-
-Adding `anti-abuse: true` to an objective prevents players from breaking and re-placing the same block to farm progress. Each block position can only count once per player per quest.
-
----
-
-## Full YAML example
+### Full YAML Example
 
 ```yaml
 rotation:
@@ -150,7 +140,7 @@ rotation:
 quests:
   - name: "Stone Clearing"
     name-color: "#55AAFF"
-    description: "Miner Mike has a rock-clearing job on the books and needs an extra hand. Break 60 stone blocks and earn your pay."
+    description: "Miner Mike needs an extra hand. Break 60 stone blocks and earn your pay."
     type: INDIVIDUAL
     objectives:
       - action: break
@@ -176,16 +166,38 @@ quests:
         display: "750$"
 ```
 
----
+## Challenge YAML Format
 
-## Data files
+Each file in `challenges/` defines one **category**. Default categories created automatically: Building, Farming, Hunting, Logging, Mining, Exploring.
 
-Progress is saved every **5 minutes** and on clean shutdown. Files are stored in the `DogeQuests/` data directory.
+```yaml
+category:
+  id: mining
+  name: "Mining"
+
+challenges:
+  - id: first_stone                 # Full ID becomes: mining_first_stone
+    name: "Rock Solid"
+    name-color: "#55AAFF"
+    description: "Break your first stone block."
+    objectives:
+      - action: break
+        target: rock_stone
+        amount: 1
+    rewards:
+      - command: "eco give 100 %player%"
+        display: "100$"
+```
+
+## Data Files
+
+Progress is saved every **5 minutes** and on clean shutdown. All files stored in `DogeQuests/`.
 
 | File | Contents |
 |---|---|
 | `config.yml` | Rotation hours and monthly leaderboard rewards |
 | `quests/*.yml` | Quest definitions (one rotation group per file) |
+| `challenges/*.yml` | Challenge definitions (one category per file) |
 | `progress_individual.json` | Per-player, per-quest, per-objective counts |
 | `progress_global.json` | Server-wide per-quest, per-objective counts |
 | `progress_participation.json` | Per-player contribution totals for GLOBAL quests |
@@ -197,8 +209,8 @@ Progress is saved every **5 minutes** and on clean shutdown. Files are stored in
 | `accepted_quests.json` | Which quests each player has accepted |
 | `npc_links.json` | HyCitizens NPC ID → quest ID links |
 | `rotation_state.json` | Current rotation position per quest group |
-
----
+| `challenge_progress.json` | Per-player challenge progress |
+| `challenge_tokens.json` | Per-player token balances |
 
 ## Leaderboard
 
@@ -206,6 +218,6 @@ The `/quest leaderboard` tab shows:
 - **Monthly Prizes** — configured rewards for the top 5 players
 - **Monthly Rankings** — top 10 players by quests completed this month, with reset countdown
 - **All Time Rankings** — top 10 players by total quests completed
-- **Your Rankings** — your own rank and quest count in both categories at the bottom
+- **Your Rankings** — your own rank in both categories
 
-At the end of each calendar month the top 5 players automatically receive their configured rewards (run as console), monthly counts reset to zero, and the new month begins.
+At the end of each calendar month the top 5 players automatically receive their configured rewards, monthly counts reset to zero, and the new month begins.

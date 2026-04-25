@@ -10,6 +10,11 @@ public interface SuggestionsProvider {
 
     void openHome(PlayerRef playerRef, Store<EntityStore> store, Ref<EntityStore> ref);
 
+    default void openHome(PlayerRef playerRef, Store<EntityStore> store, Ref<EntityStore> ref,
+                          Runnable onBack) {
+        openHome(playerRef, store, ref);
+    }
+
     final class Registry {
         private Registry() {}
         private static SuggestionsProvider instance;

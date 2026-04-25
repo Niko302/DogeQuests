@@ -261,7 +261,7 @@ public class QuestChallengesPage extends InteractiveCustomUIPage<QuestChallenges
         switch (data.action) {
             case "quests"      -> manager.openQuestList(playerRef, ref, store);
             case "leaderboard" -> manager.openLeaderboard(playerRef, ref, store);
-            case "suggestions" -> { com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get(); if (sp != null) sp.openHome(playerRef, store, ref); }
+            case "suggestions" -> { com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get(); if (sp != null) sp.openHome(playerRef, store, ref, () -> manager.openChallengesHome(playerRef, ref, store)); }
             case "close"       -> close();
             case "claim"       -> {
                 if (data.chalId != null) claimAndUpdate(ref, store, data.chalId, uuid);

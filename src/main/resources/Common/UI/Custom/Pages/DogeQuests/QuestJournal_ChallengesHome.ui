@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 640, Height: 560);
+    Anchor: (Width: 1080, Height: 700);
 
     #Title {
       $C.@Title { @Text = "Challenges"; }

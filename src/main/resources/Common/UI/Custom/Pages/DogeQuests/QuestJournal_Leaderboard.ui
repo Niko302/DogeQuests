@@ -9,7 +9,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 900, Height: 700);
+    Anchor: (Width: 1080, Height: 700);
 
     #Title {
       $C.@Title { @Text = "Leaderboard"; }
@@ -102,29 +102,9 @@ $C.@PageOverlay {
           Anchor: (Height: 20);
         }
 
-        Label #ChalMonthlyTitle {
-          Text: "Challenges Monthly Rankings";
-          Style: (FontSize: 21, TextColor: #55ffff, RenderBold: true);
-          Anchor: (Bottom: 4);
-        }
-
-        Label #ChalMonthlyReset {
-          Text: "Resets in ...";
-          Style: (FontSize: 16, TextColor: #888888);
-          Anchor: (Bottom: 6);
-        }
-
-        Group #ChalMonthlyEntries {
-          LayoutMode: Top;
-        }
-
-        Group {
-          Anchor: (Height: 12);
-        }
-
         Label #ChalAllTimeTitle {
           Text: "Challenges All Time Rankings";
-          Style: (FontSize: 21, TextColor: #55ffff, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #cc77ff, RenderBold: true);
           Anchor: (Bottom: 6);
         }
 
@@ -134,78 +114,54 @@ $C.@PageOverlay {
       }
 
       Group #PlayerRankBar {
-        LayoutMode: Top;
-        Anchor: (Top: 4, Bottom: 4);
+        LayoutMode: Left;
+        Anchor: (Height: 32, Top: 4, Bottom: 4);
         Padding: (Left: 4);
 
-        Group {
-          LayoutMode: Left;
-          Anchor: (Height: 28);
-          Label {
-            Text: "Quest Monthly:";
-            Style: (FontSize: 16, TextColor: #aaaaaa);
-            Anchor: (Width: 140, Vertical: 0);
-          }
-          Label #MonthlyRank {
-            Text: "-";
-            Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
-            Anchor: (Width: 55, Vertical: 0);
-          }
-          Label #MonthlyCount {
-            Text: "";
-            Style: (FontSize: 15, TextColor: #55ffff);
-            Anchor: (Width: 110, Vertical: 0);
-          }
-          Label {
-            Text: "Quest All Time:";
-            Style: (FontSize: 16, TextColor: #aaaaaa);
-            Anchor: (Width: 140, Vertical: 0);
-          }
-          Label #AllTimeRank {
-            Text: "-";
-            Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
-            Anchor: (Width: 55, Vertical: 0);
-          }
-          Label #AllTimeCount {
-            Text: "";
-            Style: (FontSize: 15, TextColor: #55ffff);
-            Anchor: (Width: 110, Vertical: 0);
-          }
+        Label {
+          Text: "Quest Monthly:";
+          Style: (FontSize: 16, TextColor: #aaaaaa);
+          Anchor: (Width: 140, Vertical: 0);
         }
-
-        Group {
-          LayoutMode: Left;
-          Anchor: (Height: 28);
-          Label {
-            Text: "Chal Monthly:";
-            Style: (FontSize: 16, TextColor: #aaaaaa);
-            Anchor: (Width: 140, Vertical: 0);
-          }
-          Label #ChalMonthlyRank {
-            Text: "-";
-            Style: (FontSize: 16, TextColor: #55ffff, RenderBold: true);
-            Anchor: (Width: 55, Vertical: 0);
-          }
-          Label #ChalMonthlyCount {
-            Text: "";
-            Style: (FontSize: 15, TextColor: #55ffff);
-            Anchor: (Width: 110, Vertical: 0);
-          }
-          Label {
-            Text: "Chal All Time:";
-            Style: (FontSize: 16, TextColor: #aaaaaa);
-            Anchor: (Width: 140, Vertical: 0);
-          }
-          Label #ChalAllTimeRank {
-            Text: "-";
-            Style: (FontSize: 16, TextColor: #55ffff, RenderBold: true);
-            Anchor: (Width: 55, Vertical: 0);
-          }
-          Label #ChalAllTimeCount {
-            Text: "";
-            Style: (FontSize: 15, TextColor: #55ffff);
-            Anchor: (Width: 110, Vertical: 0);
-          }
+        Label #MonthlyRank {
+          Text: "-";
+          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 50, Vertical: 0);
+        }
+        Label #MonthlyCount {
+          Text: "";
+          Style: (FontSize: 15, TextColor: #aaaaaa);
+          Anchor: (Width: 110, Vertical: 0);
+        }
+        Label {
+          Text: "Quest All Time:";
+          Style: (FontSize: 16, TextColor: #aaaaaa);
+          Anchor: (Width: 140, Vertical: 0);
+        }
+        Label #AllTimeRank {
+          Text: "-";
+          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
+          Anchor: (Width: 50, Vertical: 0);
+        }
+        Label #AllTimeCount {
+          Text: "";
+          Style: (FontSize: 15, TextColor: #aaaaaa);
+          Anchor: (Width: 110, Vertical: 0);
+        }
+        Label {
+          Text: "Chal All Time:";
+          Style: (FontSize: 16, TextColor: #aaaaaa);
+          Anchor: (Width: 130, Vertical: 0);
+        }
+        Label #ChalAllTimeRank {
+          Text: "-";
+          Style: (FontSize: 16, TextColor: #cc77ff, RenderBold: true);
+          Anchor: (Width: 50, Vertical: 0);
+        }
+        Label #ChalAllTimeCount {
+          Text: "";
+          Style: (FontSize: 15, TextColor: #aaaaaa);
+          Anchor: (Vertical: 0);
         }
       }
 

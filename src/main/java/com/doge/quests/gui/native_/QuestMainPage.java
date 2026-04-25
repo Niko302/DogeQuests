@@ -182,7 +182,7 @@ public class QuestMainPage extends InteractiveCustomUIPage<QuestMainPage.Data> {
             manager.openChallengesHome(playerRef, ref, store);
         } else if ("suggestions".equals(data.tab)) {
             com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get();
-            if (sp != null) sp.openHome(playerRef, store, ref);
+            if (sp != null) sp.openHome(playerRef, store, ref, () -> manager.openQuestList(playerRef, ref, store));
         } else if ("close".equals(data.action)) {
             close();
         }

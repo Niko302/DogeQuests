@@ -50,10 +50,7 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
         List<LeaderboardEntry> monthlyFull = progressTracker.getLeaderboardMonthly();
         List<LeaderboardEntry> allTimeFull = progressTracker.getLeaderboardAllTime();
 
-        // Monthly reset countdown (shared)
-        String resetText = "Resets in " + monthlyResetText();
-        cmd.set("#MonthlyReset.Text", resetText);
-        cmd.set("#ChalMonthlyReset.Text", resetText);
+        cmd.set("#MonthlyReset.Text", "Resets in " + monthlyResetText());
 
         // Prizes
         List<QuestReward> prizes = monthlyTopRewards.stream()
@@ -73,10 +70,8 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
         buildEntries(cmd, "#MonthlyEntries", monthlyFull.stream().limit(10).toList(), "#ffaa00");
         buildEntries(cmd, "#AllTimeEntries", allTimeFull.stream().limit(10).toList(), "#ffaa00");
 
-        // Challenge leaderboard
-        List<ChallengeProgressStore.LeaderboardEntry> chalMonthlyFull = challengeProgressStore.getLeaderboardMonthly();
+        // Challenge all-time leaderboard
         List<ChallengeProgressStore.LeaderboardEntry> chalAllTimeFull = challengeProgressStore.getLeaderboardAllTime();
-        buildChallengeEntries(cmd, "#ChalMonthlyEntries", chalMonthlyFull.stream().limit(10).toList());
         buildChallengeEntries(cmd, "#ChalAllTimeEntries", chalAllTimeFull.stream().limit(10).toList());
 
         // Quest rank footer
@@ -93,17 +88,11 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
         cmd.set("#AllTimeCount.Text", allTimeRank > 0
             ? "(" + allTimeFull.get(allTimeRank - 1).completedCount() + " quests)" : "");
 
-        // Challenge rank footer
-        int chalMonthlyRank = findChallengeRank(chalMonthlyFull, uuid);
+        // Challenge all-time rank footer
         int chalAllTimeRank = findChallengeRank(chalAllTimeFull, uuid);
 
-        cmd.set("#ChalMonthlyRank.Text", chalMonthlyRank > 0 ? "#" + chalMonthlyRank : "—");
-        cmd.set("#ChalMonthlyRank.Style.TextColor", chalMonthlyRank > 0 ? "#55ffff" : "#aaaaaa");
-        cmd.set("#ChalMonthlyCount.Text", chalMonthlyRank > 0
-            ? "(" + chalMonthlyFull.get(chalMonthlyRank - 1).completedCount() + " chal.)" : "");
-
         cmd.set("#ChalAllTimeRank.Text", chalAllTimeRank > 0 ? "#" + chalAllTimeRank : "—");
-        cmd.set("#ChalAllTimeRank.Style.TextColor", chalAllTimeRank > 0 ? "#55ffff" : "#aaaaaa");
+        cmd.set("#ChalAllTimeRank.Style.TextColor", chalAllTimeRank > 0 ? "#cc77ff" : "#aaaaaa");
         cmd.set("#ChalAllTimeCount.Text", chalAllTimeRank > 0
             ? "(" + chalAllTimeFull.get(chalAllTimeRank - 1).completedCount() + " chal.)" : "");
 
@@ -157,7 +146,7 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
             cmd.append(group, "Pages/DogeQuests/QuestJournal_LeaderEntry.ui");
             cmd.set(group + "[" + i + "] #Rank.Text", "#" + rank);
             cmd.set(group + "[" + i + "] #Rank.Style.TextColor", switch (rank) {
-                case 1  -> "#55ffff";
+                case 1  -> "#cc77ff";
                 case 2  -> "#cccccc";
                 case 3  -> "#cc7744";
                 default -> "#ffffff";
@@ -178,7 +167,7 @@ public class QuestLeaderboardPage extends InteractiveCustomUIPage<QuestLeaderboa
             manager.openChallengesHome(playerRef, ref, store);
         } else if ("suggestions".equals(data.tab)) {
             com.doge.quests.SuggestionsProvider sp = com.doge.quests.SuggestionsProvider.Registry.get();
-            if (sp != null) sp.openHome(playerRef, store, ref);
+            if (sp != null) sp.openHome(playerRef, store, ref, () -> manager.openLeaderboard(playerRef, ref, store));
         } else if ("close".equals(data.action)) {
             close();
         }

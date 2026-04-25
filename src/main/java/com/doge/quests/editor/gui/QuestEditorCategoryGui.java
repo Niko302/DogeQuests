@@ -38,7 +38,18 @@ public class QuestEditorCategoryGui extends InteractiveCustomUIPage<QuestEditorC
         CategoryDraft cat = session.getCurrentCategory();
         if (cat == null) return;
 
+        // Consume pending icon from icon picker
+        if (session.pendingDisplayIcon != null) {
+            cat.icon = session.pendingDisplayIcon;
+            session.pendingDisplayIcon = null;
+        }
+
         cmd.set("#CategoryNameField.Value", cat.categoryName);
+
+        if (cat.icon != null && !cat.icon.isBlank()) {
+            cmd.set("#CategoryIconPreview.ItemId", cat.icon);
+            cmd.set("#CategoryIconLabel.Text", cat.icon);
+        }
 
         for (int i = 0; i < cat.challenges.size(); i++) {
             ChallengeDraft ch = cat.challenges.get(i);
@@ -62,6 +73,8 @@ public class QuestEditorCategoryGui extends InteractiveCustomUIPage<QuestEditorC
 
         evt.addEventBinding(CustomUIEventBindingType.ValueChanged, "#CategoryNameField",
             EventData.of("@CategoryName", "#CategoryNameField.Value"), false);
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#SetIconButton",
+            EventData.of("Button", "SetIcon"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#AddChallengeButton",
             EventData.of("Button", "AddChallenge"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#SaveButton",
@@ -83,6 +96,13 @@ public class QuestEditorCategoryGui extends InteractiveCustomUIPage<QuestEditorC
         if (data.button == null) return;
 
         switch (data.button) {
+            case "SetIcon" -> {
+                session.iconPickerContext = "category";
+                session.targetSearch = "";
+                var player = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                player.getPageManager().openCustomPage(ref, store,
+                    new QuestEditorIconPickerGui(playerRef, manager, 0));
+            }
             case "EditChallenge" -> {
                 if (data.challengeIdx != null) {
                     int idx = Integer.parseInt(data.challengeIdx);

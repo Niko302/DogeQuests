@@ -63,6 +63,7 @@ public class QuestWriter {
         m.put("name",        q.name);
         m.put("name-color",  q.nameColor);
         m.put("description", q.description);
+        if (q.displayIcon != null && !q.displayIcon.isBlank()) m.put("display-icon", q.displayIcon);
         m.put("type",        q.type.name());
 
         if (q.type == QuestType.GLOBAL && q.participationMin > 0) {

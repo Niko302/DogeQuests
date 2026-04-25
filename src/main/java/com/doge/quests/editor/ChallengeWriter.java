@@ -31,6 +31,7 @@ public class ChallengeWriter {
         Map<String, Object> category = new LinkedHashMap<>();
         category.put("id",   draft.categoryId);
         category.put("name", draft.categoryName);
+        if (draft.icon != null && !draft.icon.isBlank()) category.put("icon", draft.icon);
         root.put("category", category);
 
         List<Map<String, Object>> challengesList = new ArrayList<>();
@@ -56,6 +57,7 @@ public class ChallengeWriter {
         m.put("name",        ch.name);
         m.put("name-color",  ch.nameColor);
         m.put("description", ch.description);
+        if (ch.displayIcon != null && !ch.displayIcon.isBlank()) m.put("display-icon", ch.displayIcon);
 
         List<Map<String, Object>> objs = new ArrayList<>();
         for (ObjectiveDraft obj : ch.objectives) {

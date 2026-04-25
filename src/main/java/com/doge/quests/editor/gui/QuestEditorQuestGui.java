@@ -36,6 +36,12 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         QuestDraft q = session.getCurrentQuest();
         if (q == null) return;
 
+        // Consume pending icon from icon picker
+        if (session.pendingDisplayIcon != null) {
+            q.displayIcon = session.pendingDisplayIcon;
+            session.pendingDisplayIcon = null;
+        }
+
         // Pre-fill inline text fields
         cmd.set("#QuestTitle.Text", q.name);
         cmd.set("#NameField.Value", q.name);
@@ -43,6 +49,11 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
         cmd.set("#DescField.Value", q.description);
         cmd.set("#ToggleTypeButton.Text", typeLabel(q.type));
         cmd.set("#PartMinField.Value", String.valueOf(q.participationMin));
+
+        if (q.displayIcon != null && !q.displayIcon.isBlank()) {
+            cmd.set("#DisplayIconPreview.ItemId", q.displayIcon);
+            cmd.set("#DisplayIconLabel.Text", "Display Image: " + q.displayIcon);
+        }
 
         // Objectives
         for (int i = 0; i < q.objectives.size(); i++) {
@@ -111,6 +122,8 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                 .append("@RewCmd", "#RewCmdField.Value")
                 .append("@RewDisplay", "#RewDisplayField.Value"), false);
 
+        evt.addEventBinding(CustomUIEventBindingType.Activating, "#SetIconButton",
+            EventData.of("Button", "SetIcon"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#SaveFileButton",
             EventData.of("Button", "SaveFile"), false);
         evt.addEventBinding(CustomUIEventBindingType.Activating, "#BackButton",
@@ -218,6 +231,13 @@ public class QuestEditorQuestGui extends InteractiveCustomUIPage<QuestEditorQues
                             session.currentFileId, session.currentQuestIdx);
                     }
                 }
+            }
+            case "SetIcon" -> {
+                session.iconPickerContext = "quest";
+                session.targetSearch = "";
+                var p2 = store.getComponent(ref, com.hypixel.hytale.server.core.entity.entities.Player.getComponentType());
+                p2.getPageManager().openCustomPage(ref, store,
+                    new QuestEditorIconPickerGui(playerRef, manager, 0));
             }
             case "AddObj" -> manager.openObjActionPicker(playerRef, store, ref, session.world);
             case "AddRew" -> {

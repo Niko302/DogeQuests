@@ -7,6 +7,13 @@ $C = "../../Common.ui";
   Sounds: ()
 );
 
+@BtnActive = TextButtonStyle(
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #ffaa00, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Sounds: ()
+);
+
 $C.@PageOverlay {
   $C.@DecoratedContainer {
     Anchor: (Width: 1080, Height: 700);
@@ -31,8 +38,8 @@ $C.@PageOverlay {
         TextButton #TabChallenges {
           FlexWeight: 1;
           Anchor: (Height: 34, Right: 5);
-          Text: "» Challenges";
-          Style: @Btn;
+          Text: "Challenges";
+          Style: @BtnActive;
         }
         TextButton #TabLeaderboard {
           FlexWeight: 1;

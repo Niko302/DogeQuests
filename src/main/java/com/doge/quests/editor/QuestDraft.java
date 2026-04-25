@@ -10,6 +10,7 @@ public class QuestDraft {
     public String    name             = "New Quest";
     public String    nameColor        = "#FFAA00";
     public String    description      = "";
+    public String    displayIcon      = "";
     public QuestType type             = QuestType.INDIVIDUAL;
     public int       participationMin = 0;
 
@@ -23,6 +24,7 @@ public class QuestDraft {
         c.name             = name + " (Copy)";
         c.nameColor        = nameColor;
         c.description      = description;
+        c.displayIcon      = displayIcon;
         c.type             = type;
         c.participationMin = participationMin;
         for (ObjectiveDraft o : objectives) c.objectives.add(o.copy());

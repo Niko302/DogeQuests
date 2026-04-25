@@ -36,6 +36,16 @@ $C.@PageOverlay {
         }
       }
 
+      // Category Image row
+      Group {
+        LayoutMode: Left;
+        Anchor: (Height: 38, Bottom: 8);
+        Label { Text: "Category Image:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 140, Vertical: 0); }
+        ItemIcon #CategoryIconPreview { Anchor: (Width: 28, Height: 28, Right: 6, Vertical: 0); }
+        Label #CategoryIconLabel { Text: "none"; Style: (FontSize: 13, TextColor: #888888); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #SetIconButton { Anchor: (Width: 120, Height: 30, Vertical: 0); Padding: (Horizontal: 6); Text: "+ Set Image"; Style: @Btn; }
+      }
+
       Label {
         Text: "Challenges:";
         Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true);

@@ -9,6 +9,7 @@ public class ChallengeDraft {
     public String name        = "New Challenge";
     public String nameColor   = "#FFAA00";
     public String description = "";
+    public String displayIcon = "";
 
     public List<ObjectiveDraft> objectives = new ArrayList<>();
     public List<RewardDraft>    rewards    = new ArrayList<>();
@@ -21,6 +22,7 @@ public class ChallengeDraft {
         c.name        = name + " (Copy)";
         c.nameColor   = nameColor;
         c.description = description;
+        c.displayIcon = displayIcon;
         for (ObjectiveDraft o : objectives) c.objectives.add(o.copy());
         for (RewardDraft r : rewards)       c.rewards.add(new RewardDraft(r.command, r.display));
         return c;

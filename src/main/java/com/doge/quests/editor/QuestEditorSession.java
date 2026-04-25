@@ -60,6 +60,13 @@ public class QuestEditorSession {
 
     public String awaitingChatInput;
 
+    // ── Icon picker state ─────────────────────────────────────────────────────
+
+    /** Temporary icon selection from the icon picker; consumed in the editor GUI's build(). */
+    public String pendingDisplayIcon = null;
+    /** Which editor to return to after icon picker Confirm: "quest", "challenge", "category". */
+    public String iconPickerContext  = null;
+
     // ── GUI context stored for reopening ──────────────────────────────────────
 
     public Store<EntityStore> store;

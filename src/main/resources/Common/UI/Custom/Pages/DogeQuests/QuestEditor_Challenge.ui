@@ -145,6 +145,14 @@ $C.@PageOverlay {
 
       Group {
         LayoutMode: Left;
+        Anchor: (Height: 34, Bottom: 6, Top: 4);
+        ItemIcon #DisplayIconPreview { Anchor: (Width: 28, Height: 28, Right: 6, Vertical: 0); }
+        Label #DisplayIconLabel { Text: "Display Image: none"; Style: (FontSize: 13, TextColor: #888888); FlexWeight: 1; Anchor: (Vertical: 0); }
+        TextButton #SetIconButton { Anchor: (Width: 140, Height: 28); Padding: (Horizontal: 6); Text: "+ Display Image"; Style: @Btn; }
+      }
+
+      Group {
+        LayoutMode: Left;
         Anchor: (Height: 44, Top: 4);
 
         TextButton #SaveFileButton {

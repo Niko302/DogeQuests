@@ -7,6 +7,7 @@ public class CategoryDraft {
 
     public String categoryId;
     public String categoryName;
+    public String icon = "";
 
     public List<ChallengeDraft> challenges = new ArrayList<>();
 

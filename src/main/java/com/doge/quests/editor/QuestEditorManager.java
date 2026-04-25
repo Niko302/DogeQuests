@@ -333,6 +333,7 @@ public class QuestEditorManager {
                           if (catId == null) return;
 
                           CategoryDraft cat = new CategoryDraft(catId, catName);
+                          cat.icon = str(catMap, "icon", "");
 
                           List<Map<String, Object>> rawChallenges =
                               (List<Map<String, Object>>) root.get("challenges");
@@ -358,10 +359,11 @@ public class QuestEditorManager {
     @SuppressWarnings("unchecked")
     private ChallengeDraft parseChallengeDraft(Map<String, Object> m) {
         ChallengeDraft ch = new ChallengeDraft();
-        ch.localId      = str(m, "id",          "new_challenge");
-        ch.name         = str(m, "name",         "Challenge");
-        ch.nameColor    = str(m, "name-color",   "#FFAA00");
-        ch.description  = str(m, "description",  "");
+        ch.localId      = str(m, "id",           "new_challenge");
+        ch.name         = str(m, "name",          "Challenge");
+        ch.nameColor    = str(m, "name-color",    "#FFAA00");
+        ch.description  = str(m, "description",   "");
+        ch.displayIcon  = str(m, "display-icon",  "");
 
         List<Map<String, Object>> rawObjs = (List<Map<String, Object>>) m.get("objectives");
         if (rawObjs != null) {
@@ -438,9 +440,10 @@ public class QuestEditorManager {
     @SuppressWarnings("unchecked")
     private QuestDraft parseQuestDraft(Map<String, Object> m) {
         QuestDraft q = new QuestDraft();
-        q.name        = str(m, "name",        "Quest");
-        q.nameColor   = str(m, "name-color",  "#FFAA00");
-        q.description = str(m, "description", "");
+        q.name        = str(m, "name",         "Quest");
+        q.nameColor   = str(m, "name-color",   "#FFAA00");
+        q.description = str(m, "description",  "");
+        q.displayIcon = str(m, "display-icon", "");
 
         String typeStr = str(m, "type", "INDIVIDUAL");
         try { q.type = com.doge.quests.model.QuestType.valueOf(typeStr.toUpperCase()); }

@@ -55,8 +55,7 @@ public class ChallengeConfigLoader {
         new String[]{"hunting",   "Hunting"},
         new String[]{"logging",   "Logging"},
         new String[]{"mining",    "Mining"},
-        new String[]{"exploring", "Exploring"},
-        new String[]{"parkour",   "Parkour"}
+        new String[]{"exploring", "Exploring"}
     );
 
     public List<ChallengeCategory> loadCategories() {

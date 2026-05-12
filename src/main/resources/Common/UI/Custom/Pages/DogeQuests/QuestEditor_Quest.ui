@@ -34,16 +34,14 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 660, Height: 720);
+    Anchor: (Width: 660, Height: 800);
 
     #Title {
       $C.@Title { @Text = "Edit Quest"; }
     }
 
     #Content {
-      LayoutMode: TopScrolling;
-      ScrollbarStyle: $C.@DefaultScrollbarStyle;
-      Anchor: (FlexWeight: 1);
+      LayoutMode: Top;
 
       Label #QuestTitle {
         Text: "Quest Name";

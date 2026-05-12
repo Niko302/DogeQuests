@@ -41,7 +41,9 @@ $C.@PageOverlay {
     }
 
     #Content {
-      LayoutMode: Top;
+      LayoutMode: TopScrolling;
+      ScrollbarStyle: $C.@DefaultScrollbarStyle;
+      Anchor: (FlexWeight: 1);
 
       Label #QuestTitle {
         Text: "Quest Name";

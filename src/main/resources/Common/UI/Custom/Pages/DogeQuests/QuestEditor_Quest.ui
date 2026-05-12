@@ -34,7 +34,7 @@ $C = "../../Common.ui";
 
 $C.@PageOverlay {
   $C.@DecoratedContainer {
-    Anchor: (Width: 660, Height: 800);
+    Anchor: (Width: 660, Height: 826);
 
     #Title {
       $C.@Title { @Text = "Edit Quest"; }

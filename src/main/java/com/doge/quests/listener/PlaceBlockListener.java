@@ -59,7 +59,7 @@ public class PlaceBlockListener extends EntityEventSystem<EntityStore, PlaceBloc
         // Record position for natural-blocks anti-abuse (BREAK objectives check this)
         var target = event.getTargetBlock();
         if (target != null) {
-            PlacedBlockTracker.getInstance().recordPlace(target.getX(), target.getY(), target.getZ());
+            PlacedBlockTracker.getInstance().recordPlace(target.x, target.y, target.z);
         }
 
         dispatcher.dispatch(playerRef.getUuid(), QuestAction.PLACE, itemId);

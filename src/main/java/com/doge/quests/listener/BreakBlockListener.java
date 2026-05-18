@@ -58,7 +58,7 @@ public class BreakBlockListener extends EntityEventSystem<EntityStore, BreakBloc
         // and pass coords so the dispatcher can run the natural-blocks anti-abuse check.
         var target = event.getTargetBlock();
         if (target != null) {
-            int x = target.getX(), y = target.getY(), z = target.getZ();
+            int x = target.x, y = target.y, z = target.z;
             PlacedBlockTracker.getInstance().removeBlock(x, y, z);
             dispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId, x, y, z);
             challengeDispatcher.dispatch(playerRef.getUuid(), QuestAction.BREAK, blockId);

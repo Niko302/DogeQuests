@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "com.doge"
-version = "3.13.2"
+version = "3.14.0"
 val javaVersion = 25
 
 repositories {
@@ -23,9 +23,9 @@ repositories {
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("org.jspecify:jspecify:1.0.0")
-    compileOnly("com.hypixel.hytale:Server:+")
+    compileOnly(files("C:/Users/niko/.gradle/caches/modules-2/files-2.1/com.hypixel.hytale/Server/2026.05.07-5efa15f6d/a450bcb2751a66d415ef47e15cc3c2a6f61f3ac0/Server-2026.05.07-5efa15f6d.jar"))
     // HyCitizens — optional dependency for NPC linking. Drop HyCitizens-*.jar into libs/
-    compileOnly(fileTree("libs") { include("HyCitizens-*.jar", "DogeGui-*.jar", "MultipleHUD-*.jar") })
+    compileOnly(fileTree("libs") { include("HyCitizens-*.jar", "DogeGui-*.jar") })
     implementation("org.yaml:snakeyaml:2.3")
     implementation("com.google.code.gson:gson:2.10.1")
 }

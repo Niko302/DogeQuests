@@ -1,34 +1,34 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
 @BtnEasy = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #44cc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #44cc44, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #66ee66, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 @BtnMedium = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #cccc22, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #cccc22, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #eeee44, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 @BtnHard = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #ee4444, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #ee4444, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #ff6666, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 @BtnImpossible = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #aa2222, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 13, TextColor: #aa2222, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 13, TextColor: #cc3333, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -45,7 +45,7 @@ $C.@PageOverlay {
 
       Label #ChallengeTitle {
         Text: "Challenge Name";
-        Style: (FontSize: 19, TextColor: #ffaa00, RenderBold: true);
+        Style: (FontSize: 19, TextColor: #ffaa00);
         Anchor: (Bottom: 6);
       }
 
@@ -53,7 +53,7 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
-        Label { Text: "ID:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label { Text: "ID:"; Style: (FontSize: 15, TextColor: #cccccc); Anchor: (Width: 120, Vertical: 0); }
         $C.@TextField #IdField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "unique_id (e.g. first_stone)"; }
       }
 
@@ -61,7 +61,7 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
-        Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label { Text: "Name:"; Style: (FontSize: 15, TextColor: #cccccc); Anchor: (Width: 120, Vertical: 0); }
         $C.@TextField #NameField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Challenge name…"; MaxLength: 25; }
       }
 
@@ -69,7 +69,7 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 3);
-        Label { Text: "Color:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label { Text: "Color:"; Style: (FontSize: 15, TextColor: #cccccc); Anchor: (Width: 120, Vertical: 0); }
         $C.@TextField #ColorField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "#FFAA00"; }
       }
 
@@ -77,11 +77,11 @@ $C.@PageOverlay {
       Group {
         LayoutMode: Left;
         Anchor: (Height: 34, Bottom: 8);
-        Label { Text: "Description:"; Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true); Anchor: (Width: 120, Vertical: 0); }
+        Label { Text: "Description:"; Style: (FontSize: 15, TextColor: #cccccc); Anchor: (Width: 120, Vertical: 0); }
         $C.@TextField #DescField { FlexWeight: 1; Anchor: (Height: 28); Style: (FontSize: 14, TextColor: #ffffff); PlaceholderText: "Challenge description…"; }
       }
 
-      Label { Text: "Objectives:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }
+      Label { Text: "Objectives:"; Style: (FontSize: 16, TextColor: #ffffff); Anchor: (Bottom: 3); }
 
       Group #ObjList {
         Anchor: (Height: 110);
@@ -98,7 +98,7 @@ $C.@PageOverlay {
         Style: @Btn;
       }
 
-      Label { Text: "Rewards:"; Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true); Anchor: (Bottom: 3); }
+      Label { Text: "Rewards:"; Style: (FontSize: 16, TextColor: #ffffff); Anchor: (Bottom: 3); }
 
       Group #RewList {
         Anchor: (Height: 80);

@@ -20,6 +20,7 @@ import com.hypixel.hytale.server.core.NameMatching;
 import com.hypixel.hytale.server.core.command.system.CommandContext;
 import com.hypixel.hytale.server.core.command.system.basecommands.AbstractPlayerCommand;
 import com.hypixel.hytale.server.core.entity.entities.Player;
+import com.hypixel.hytale.server.core.permissions.PermissionsModule;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
@@ -160,7 +161,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                             Ref<EntityStore> ref,
                             String[] args) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -188,7 +189,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                               Ref<EntityStore> ref,
                               String[] args) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -209,7 +210,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                              Store<EntityStore> store,
                              Ref<EntityStore> ref) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -233,7 +234,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                                    Ref<EntityStore> ref,
                                    String[] args) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -287,7 +288,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                                       Ref<EntityStore> ref,
                                       String[] args) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -337,7 +338,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                               Store<EntityStore> store,
                               Ref<EntityStore> ref) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -350,7 +351,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                               Store<EntityStore> store,
                               Ref<EntityStore> ref) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You don't have permission to use this command.").color(Color.RED));
             return;
         }
@@ -371,7 +372,7 @@ public class DogeQuestsCommand extends AbstractPlayerCommand {
                               World world,
                               String[] args) {
         Player player = store.getComponent(ref, Player.getComponentType());
-        if (player == null || !player.hasPermission("dogequests.admin")) {
+        if (player == null || PermissionsModule.get() == null || !PermissionsModule.get().hasPermission(playerRef.getUuid(), "dogequests.admin")) {
             playerRef.sendMessage(Message.raw("You need dogequests.admin to use the editor.").color(Color.RED));
             return;
         }

@@ -73,8 +73,8 @@ public class WalkSwimListener extends EntityTickingSystem<EntityStore> {
         }
 
         var pos = transform.getPosition();
-        double cx = pos.getX();
-        double cz = pos.getZ();
+        double cx = pos.x();
+        double cz = pos.z();
 
         double[] prev = lastPos.get(uuid);
         if (prev == null) {

@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -20,7 +20,7 @@ $C.@PageOverlay {
 
       Label #ObjActionLabel {
         Text: "Action";
-        Style: (FontSize: 17, TextColor: #ffaa00, RenderBold: true);
+        Style: (FontSize: 17, TextColor: #ffaa00);
         Anchor: (Bottom: 6);
       }
 
@@ -32,7 +32,7 @@ $C.@PageOverlay {
 
       Label {
         Text: "Targets:";
-        Style: (FontSize: 14, TextColor: #ffffff, RenderBold: true);
+        Style: (FontSize: 14, TextColor: #ffffff);
         Anchor: (Bottom: 4);
       }
 

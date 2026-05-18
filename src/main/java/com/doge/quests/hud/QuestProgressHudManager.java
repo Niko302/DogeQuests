@@ -1,6 +1,5 @@
 package com.doge.quests.hud;
 
-import com.buuz135.mhud.MultipleHUD;
 import com.doge.quests.model.Quest;
 import com.doge.quests.model.QuestObjective;
 import com.doge.quests.model.QuestType;
@@ -58,12 +57,7 @@ public class QuestProgressHudManager {
     }
 
     public static boolean isAvailable() {
-        try {
-            Class.forName("com.buuz135.mhud.MultipleHUD");
-            return true;
-        } catch (ClassNotFoundException e) {
-            return false;
-        }
+        return true;
     }
 
     /** Toggles the HUD on/off for a player. Returns true if now visible. */
@@ -72,7 +66,10 @@ public class QuestProgressHudManager {
         if (!wasHidden) {
             hiddenPlayers.add(uuid);
             Player player = players.get(uuid);
-            if (player != null) MultipleHUD.getInstance().hideCustomHud(player, HUD_ID);
+            PlayerRef playerRef = playerRefs.get(uuid);
+            if (player != null && playerRef != null && player.getWorld() != null) {
+                player.getWorld().execute(() -> player.getHudManager().removeCustomHud(playerRef, HUD_ID));
+            }
         } else {
             refresh(uuid);
         }
@@ -95,15 +92,18 @@ public class QuestProgressHudManager {
         QuestProgressHud hud = huds.get(uuid);
         Player player = players.get(uuid);
         PlayerRef playerRef = playerRefs.get(uuid);
-        if (hud == null || player == null || playerRef == null) return;
+        if (hud == null || player == null || playerRef == null || player.getWorld() == null) return;
 
         List<QuestProgressHud.QuestEntry> entries = buildEntries(uuid);
         hud.setEntries(entries);
 
         if (entries.isEmpty()) {
-            MultipleHUD.getInstance().hideCustomHud(player, HUD_ID);
+            player.getWorld().execute(() -> player.getHudManager().removeCustomHud(playerRef, HUD_ID));
         } else {
-            MultipleHUD.getInstance().setCustomHud(player, playerRef, HUD_ID, hud);
+            player.getWorld().execute(() -> {
+                player.getHudManager().removeCustomHud(playerRef, HUD_ID);
+                player.getHudManager().addCustomHud(playerRef, hud);
+            });
         }
     }
 
@@ -124,9 +124,11 @@ public class QuestProgressHudManager {
 
     public void removePlayer(UUID uuid) {
         Player player = players.remove(uuid);
-        if (player != null) MultipleHUD.getInstance().hideCustomHud(player, HUD_ID);
+        PlayerRef playerRef = playerRefs.remove(uuid);
+        if (player != null && playerRef != null && player.getWorld() != null) {
+            player.getWorld().execute(() -> player.getHudManager().removeCustomHud(playerRef, HUD_ID));
+        }
         huds.remove(uuid);
-        playerRefs.remove(uuid);
     }
 
     private void load() {

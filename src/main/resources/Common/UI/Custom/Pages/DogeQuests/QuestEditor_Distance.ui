@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 15, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -20,7 +20,7 @@ $C.@PageOverlay {
 
       Label #ActionLabel {
         Text: "Walk Distance";
-        Style: (FontSize: 16, TextColor: #aaaaaa, RenderBold: true);
+        Style: (FontSize: 16, TextColor: #aaaaaa);
         Anchor: (Bottom: 10);
       }
 

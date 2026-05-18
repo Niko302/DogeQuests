@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -14,7 +14,7 @@ Group {
 
   Label #ChallengeName {
     Text: "Challenge";
-    Style: (FontSize: 27, TextColor: #ffffff, RenderBold: true);
+    Style: (FontSize: 27, TextColor: #ffffff);
     Anchor: (Bottom: 3);
   }
 
@@ -24,7 +24,7 @@ Group {
 
   Label #RewardsLabel {
     Text: "Rewards:";
-    Style: (FontSize: 20, TextColor: #ffaa00, RenderBold: true);
+    Style: (FontSize: 20, TextColor: #ffaa00);
     Anchor: (Top: 6, Bottom: 2);
   }
 
@@ -34,7 +34,7 @@ Group {
 
   Label #ClaimedLabel {
     Text: "";
-    Style: (FontSize: 23, TextColor: #55ff55, RenderBold: true);
+    Style: (FontSize: 23, TextColor: #55ff55);
     Anchor: (Top: 4);
   }
 }

@@ -2,7 +2,7 @@ package com.doge.quests.sound;
 
 import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.math.vector.Transform;
-import com.hypixel.hytale.math.vector.Vector3d;
+import org.joml.Vector3d;
 import com.hypixel.hytale.protocol.Position;
 import com.hypixel.hytale.protocol.packets.world.PlaySoundEvent3D;
 import com.hypixel.hytale.server.core.asset.type.soundevent.config.SoundEvent;
@@ -53,7 +53,7 @@ public class QuestSoundPlayer {
         try {
             Transform transform = playerRef.getTransform();
             Vector3d vec = transform.getPosition();
-            Position pos = new Position(vec.getX(), vec.getY(), vec.getZ());
+            Position pos = new Position(vec.x(), vec.y(), vec.z());
             playerRef.getPacketHandler().write(
                 new PlaySoundEvent3D(soundIndex, com.hypixel.hytale.protocol.SoundCategory.SFX, pos, 1.5f, 1.0f));
         } catch (Exception e) {

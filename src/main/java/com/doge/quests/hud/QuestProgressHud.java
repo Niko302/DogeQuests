@@ -18,7 +18,7 @@ public class QuestProgressHud extends CustomUIHud {
     private List<QuestEntry> entries = new ArrayList<>();
 
     public QuestProgressHud(@Nonnull PlayerRef playerRef) {
-        super(playerRef);
+        super(playerRef, QuestProgressHudManager.HUD_ID);
     }
 
     public void setEntries(List<QuestEntry> newEntries) {

@@ -1,16 +1,16 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
 @BtnActive = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #ffaa00, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #ffaa00, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #ffcc44, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -63,7 +63,7 @@ $C.@PageOverlay {
 
         Label #PrizesTitle {
           Text: "Quest Monthly Prizes";
-          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true, HorizontalAlignment: Center);
+          Style: (FontSize: 21, TextColor: #ffaa00, HorizontalAlignment: Center);
           Anchor: (Bottom: 4);
         }
 
@@ -77,7 +77,7 @@ $C.@PageOverlay {
 
         Label #MonthlyTitle {
           Text: "Quest Monthly Rankings";
-          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00);
           Anchor: (Bottom: 4);
         }
 
@@ -97,7 +97,7 @@ $C.@PageOverlay {
 
         Label #AllTimeTitle {
           Text: "Quest All Time Rankings";
-          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00);
           Anchor: (Bottom: 6);
         }
 
@@ -111,7 +111,7 @@ $C.@PageOverlay {
 
         Label #ChalAllTimeTitle {
           Text: "Challenges All Time Rankings";
-          Style: (FontSize: 21, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 21, TextColor: #ffaa00);
           Anchor: (Bottom: 6);
         }
 
@@ -132,7 +132,7 @@ $C.@PageOverlay {
         }
         Label #MonthlyRank {
           Text: "-";
-          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 16, TextColor: #ffaa00);
           Anchor: (Width: 50, Vertical: 0);
         }
         Label #MonthlyCount {
@@ -147,7 +147,7 @@ $C.@PageOverlay {
         }
         Label #AllTimeRank {
           Text: "-";
-          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 16, TextColor: #ffaa00);
           Anchor: (Width: 50, Vertical: 0);
         }
         Label #AllTimeCount {
@@ -162,7 +162,7 @@ $C.@PageOverlay {
         }
         Label #ChalAllTimeRank {
           Text: "-";
-          Style: (FontSize: 16, TextColor: #ffaa00, RenderBold: true);
+          Style: (FontSize: 16, TextColor: #ffaa00);
           Anchor: (Width: 50, Vertical: 0);
         }
         Label #ChalAllTimeCount {

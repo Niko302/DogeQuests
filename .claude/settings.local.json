@@ -245,7 +245,13 @@
       "Bash(cp C:/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-2.12.7.jar C:/Users/niko/IdeaProjects/DogeStaff/libs/DogeQuests-2.12.7.jar)",
       "Bash(rm -f C:/Users/niko/IdeaProjects/DogeStaff/libs/DogeQuests-2.12.6.jar)",
       "Bash(cp \"C:/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-2.12.9.jar\" \"C:/Users/niko/IdeaProjects/DogeSuggestions/libs/\")",
-      "Bash(rm \"C:/Users/niko/IdeaProjects/DogeSuggestions/libs/DogeQuests-2.12.8.jar\")"
+      "Bash(rm \"C:/Users/niko/IdeaProjects/DogeSuggestions/libs/DogeQuests-2.12.8.jar\")",
+      "Bash(dir C:\\\\Users\\\\niko\\\\IdeaProjects\\\\DogeStaff\\\\libs *)",
+      "Bash(cmd *)",
+      "PowerShell(& \"C:\\\\Users\\\\niko\\\\IdeaProjects\\\\DogeQuests\\\\gradlew.bat\" jar 2>&1)",
+      "Bash(unzip -p \"/c/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-3.13.1.jar\" \"Common/UI/Custom/Pages/DogeQuests/QuestEditor_Quest.ui\")",
+      "Bash(sort -t: -k3)",
+      "Bash(unzip -p \"/c/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-3.13.2.jar\" \"Common/UI/Custom/Pages/DogeQuests/QuestEditor_Quest.ui\")"
     ]
   }
 }

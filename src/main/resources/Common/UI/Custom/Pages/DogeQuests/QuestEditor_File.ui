@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 14, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -25,7 +25,7 @@ $C.@PageOverlay {
 
         Label {
           Text: "NPC Name:";
-          Style: (FontSize: 15, TextColor: #cccccc);
+          Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
           Anchor: (Width: 110, Vertical: 0);
         }
         $C.@TextField #NpcNameField {
@@ -43,7 +43,7 @@ $C.@PageOverlay {
 
         Label {
           Text: "Rotation:";
-          Style: (FontSize: 15, TextColor: #cccccc);
+          Style: (FontSize: 15, TextColor: #cccccc, RenderBold: true);
           Anchor: (Width: 110, Vertical: 0);
         }
         TextButton #ToggleRotationButton {
@@ -57,7 +57,7 @@ $C.@PageOverlay {
 
       Label {
         Text: "Quest Variants:";
-        Style: (FontSize: 16, TextColor: #ffffff);
+        Style: (FontSize: 16, TextColor: #ffffff, RenderBold: true);
         Anchor: (Bottom: 4);
       }
 

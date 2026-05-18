@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -13,7 +13,7 @@ Group {
 
   Label #Rank {
     Text: "#1";
-    Style: (FontSize: 18, TextColor: #ffaa00);
+    Style: (FontSize: 18, TextColor: #ffaa00, RenderBold: true);
     Anchor: (Width: 54, Vertical: 0);
   }
   Label #PlayerName {

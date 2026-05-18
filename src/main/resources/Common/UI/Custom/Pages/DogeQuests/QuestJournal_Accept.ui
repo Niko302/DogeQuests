@@ -1,9 +1,9 @@
 $C = "../../Common.ui";
 
 @Btn = TextButtonStyle(
-  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
-  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Default: (Background: $C.@DefaultSquareButtonDefaultBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Hovered: (Background: $C.@DefaultSquareButtonHoveredBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
+  Pressed: (Background: $C.@DefaultSquareButtonPressedBackground, LabelStyle: (FontSize: 21, TextColor: #bfcdd5, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center)),
   Sounds: ()
 );
 
@@ -20,7 +20,7 @@ $C.@PageOverlay {
 
       Label #QuestName {
         Text: "Quest Name";
-        Style: (FontSize: 30, TextColor: #ffaa00);
+        Style: (FontSize: 30, TextColor: #ffaa00, RenderBold: true);
         Anchor: (Bottom: 6);
       }
 
@@ -44,7 +44,7 @@ $C.@PageOverlay {
 
         Label {
           Text: "Objectives:";
-          Style: (FontSize: 24, TextColor: #ffffff);
+          Style: (FontSize: 24, TextColor: #ffffff, RenderBold: true);
           Anchor: (Bottom: 4);
         }
 
@@ -55,7 +55,7 @@ $C.@PageOverlay {
 
         Label {
           Text: "Rewards:";
-          Style: (FontSize: 24, TextColor: #ffffff);
+          Style: (FontSize: 24, TextColor: #ffffff, RenderBold: true);
           Anchor: (Bottom: 4);
         }
 

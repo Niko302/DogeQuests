@@ -1,10 +1,11 @@
-plugins {
+﻿plugins {
     `maven-publish`
     id("hytale-mod") version "0.+"
 }
 
 group = "com.doge"
-version = "3.14.1"
+version = "3.14.2"
+val hytaleVersion: String by project
 val javaVersion = 25
 
 repositories {
@@ -20,11 +21,14 @@ repositories {
     }
 }
 
+val hytaleApi by configurations.creating { isTransitive = false }
+
 dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("org.jspecify:jspecify:1.0.0")
-    compileOnly(files("C:/Users/niko/.gradle/caches/modules-2/files-2.1/com.hypixel.hytale/Server/2026.05.07-5efa15f6d/a450bcb2751a66d415ef47e15cc3c2a6f61f3ac0/Server-2026.05.07-5efa15f6d.jar"))
-    // HyCitizens — optional dependency for NPC linking. Drop HyCitizens-*.jar into libs/
+    hytaleApi("com.hypixel.hytale:Server:$hytaleVersion")
+    compileOnly(files(hytaleApi.resolvedConfiguration.resolvedArtifacts.first().file))
+    // HyCitizens â€” optional dependency for NPC linking. Drop HyCitizens-*.jar into libs/
     compileOnly(fileTree("libs") { include("HyCitizens-*.jar", "DogeGui-*.jar") })
     implementation("org.yaml:snakeyaml:2.3")
     implementation("com.google.code.gson:gson:2.10.1")

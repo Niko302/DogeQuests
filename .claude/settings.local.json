@@ -251,7 +251,16 @@
       "PowerShell(& \"C:\\\\Users\\\\niko\\\\IdeaProjects\\\\DogeQuests\\\\gradlew.bat\" jar 2>&1)",
       "Bash(unzip -p \"/c/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-3.13.1.jar\" \"Common/UI/Custom/Pages/DogeQuests/QuestEditor_Quest.ui\")",
       "Bash(sort -t: -k3)",
-      "Bash(unzip -p \"/c/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-3.13.2.jar\" \"Common/UI/Custom/Pages/DogeQuests/QuestEditor_Quest.ui\")"
+      "Bash(unzip -p \"/c/Users/niko/IdeaProjects/DogeQuests/build/libs/DogeQuests-3.13.2.jar\" \"Common/UI/Custom/Pages/DogeQuests/QuestEditor_Quest.ui\")",
+      "PowerShell(gh repo *)",
+      "Bash(.\\\\gradlew.bat jar *)",
+      "Bash(dir \"C:\\\\Users\\\\niko\\\\IdeaProjects\")",
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\niko\\\\IdeaProjects\\\\DogeGui\\\\src\\\\main\\\\java\" -Recurse -Directory)",
+      "Bash(Select-Object -ExpandProperty FullName)",
+      "Bash(mkdir -p /tmp/hytale-pack)",
+      "Bash(tar -xzf \"/mnt/c/Users/niko/Downloads/archive-2026-05-24T011355+0200.tar.gz\" -C /tmp/hytale-pack)",
+      "Read(//tmp/**)",
+      "PowerShell(Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = [System.IO.Compression.ZipFile]::OpenRead\\(\"C:\\\\Users\\\\niko\\\\AppData\\\\Roaming\\\\Hytale\\\\install\\\\pre-release\\\\package\\\\game\\\\latest\\\\Assets.zip\"\\); $entry = $zip.Entries | Where-Object { $_.FullName -eq \"Server/Item/Items/Armor/Bronze/Armor_Bronze_Chest.json\" } | Select-Object -First 1; $stream = $entry.Open\\(\\); $reader = New-Object System.IO.StreamReader\\($stream\\); $content = $reader.ReadToEnd\\(\\); $reader.Close\\(\\); $zip.Dispose\\(\\); $content)"
     ]
   }
 }
